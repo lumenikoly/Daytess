@@ -24,6 +24,14 @@ Daytess — Android-приложение с русскоязычным инте�
 
 Готовый APK находится в `app/build/outputs/apk/openband/debug/app-openband-debug.apk`. Его можно установить рядом с Gadgetbridge благодаря отдельному идентификатору `app.openband.android`.
 
+## Release APK через GitHub Actions
+
+Опубликуйте тег нужной версии, например v1.0.0. Workflow должен находиться в основной ветке репозитория.
+
+В GitHub откройте Actions → Build release APK → Run workflow и укажите существующий тег в поле release_tag. Будет собран вариант openbandRelease из этого тега. APK доступен в артефакте Daytess-release-apk на странице завершённого запуска.
+
+Release APK создаётся без подписи. Перед установкой и распространением подпишите его собственным постоянным ключом. Для обновлений приложения используйте тот же ключ. Версия внутри APK задаётся в app/build.gradle.kts выбранного тега.
+
 ## Разработка интерфейса с Live Edit
 
 Для обновления Compose-интерфейса на телефоне без переустановки APK используйте [Live Edit в Android Studio](https://developer.android.com/develop/ui/compose/tooling/iterative-development#live-edit).
