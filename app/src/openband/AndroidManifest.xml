@@ -1,0 +1,167 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="cyanogenmod.permission.ACCESS_WEATHER_MANAGER" tools:node="remove" />
+    <uses-permission android:name="cyanogenmod.permission.READ_WEATHER" tools:node="remove" />
+    <uses-permission android:name="lineageos.permission.ACCESS_WEATHER_MANAGER" tools:node="remove" />
+    <uses-permission android:name="lineageos.permission.READ_WEATHER" tools:node="remove" />
+    <uses-permission android:name="org.omnirom.omnijaws.READ_WEATHER" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_SLEEP" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_TOTAL_CALORIES_BURNED" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_DISTANCE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_VO2_MAX" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_HEART_RATE_VARIABILITY" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_WEIGHT" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_OXYGEN_SATURATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_BODY_TEMPERATURE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_SKIN_TEMPERATURE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_ELEVATION_GAINED" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_SPEED" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_POWER" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE_ROUTE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_RESPIRATORY_RATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_RESTING_HEART_RATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_BASAL_METABOLIC_RATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_BLOOD_GLUCOSE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_BLOOD_PRESSURE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_HYDRATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_STEPS_CADENCE" tools:node="remove" />
+    <uses-permission android:name="android.permission.health.WRITE_CYCLING_PEDALING_CADENCE" tools:node="remove" />
+    <uses-permission android:name="nodomain.freeyourgadget.internethelper.INTERNET" tools:node="remove" />
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" tools:node="remove" />
+    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" tools:node="remove" />
+    <uses-permission android:name="android.permission.PROCESS_OUTGOING_CALLS" tools:node="remove" />
+    <uses-permission android:name="android.permission.CALL_PHONE" tools:node="remove" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.SEND_SMS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" tools:node="remove" />
+    <uses-permission android:name="me.hackerchick.catima.READ_CARDS" tools:node="remove" />
+    <uses-permission android:name="me.hackerchick.catima.debug.READ_CARDS" tools:node="remove" />
+    <uses-permission android:name="nz.eloque.foss_wallet.READ_CARDS" tools:node="remove" />
+    <uses-permission android:name="nz.eloque.foss_wallet.dev.READ_CARDS" tools:node="remove" />
+    <uses-permission android:name="app.comaps.permission.READ_NAVIGATION_DATA" tools:node="remove" />
+    <uses-permission android:name="app.comaps.fdroid.permission.READ_NAVIGATION_DATA" tools:node="remove" />
+    <uses-permission android:name="app.comaps.google.permission.READ_NAVIGATION_DATA" tools:node="remove" />
+
+    <application android:icon="@drawable/openband_launcher" android:roundIcon="@drawable/openband_launcher"
+        tools:replace="android:icon,android:roundIcon">
+        <activity android:name="app.openband.android.OpenBandActivity" android:exported="true" android:launchMode="singleTop">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".activities.ControlCenterv2" tools:node="remove" />
+        <activity android:name="app.openband.android.BandKeyActivity" android:exported="false" />
+        <activity android:name=".activities.AuthKeyActivity" tools:node="remove" />
+        <activity-alias android:name=".activities.AuthKeyActivity" android:exported="false"
+            android:targetActivity="app.openband.android.BandKeyActivity" />
+        <!-- Upstream notifications and parent-activity links target this component explicitly. -->
+        <activity-alias android:name=".activities.ControlCenterv2" android:exported="false"
+            android:targetActivity="app.openband.android.OpenBandActivity" />
+
+        <activity android:name=".activities.fit.FitViewerActivity" tools:node="remove" />
+        <activity android:name=".activities.automations.AutomationsSettingsActivity" tools:node="remove" />
+        <activity android:name=".activities.automations.AutoExportDbSettingsActivity" tools:node="remove" />
+        <activity android:name=".activities.automations.AutoExportZipSettingsActivity" tools:node="remove" />
+        <activity android:name=".activities.automations.AutoExportGpxSettingsActivity" tools:node="remove" />
+        <activity android:name=".activities.automations.AutoExportFitSettingsActivity" tools:node="remove" />
+        <activity android:name=".activities.SleepAsAndroidPreferencesActivity" tools:node="remove" />
+        <activity android:name=".activities.InternetHelperPreferencesActivity" tools:node="remove" />
+        <activity android:name=".activities.internet.InternetFirewallActivity" tools:node="remove" />
+        <activity android:name=".activities.preferences.HealthConnectPreferencesActivity" tools:node="remove" />
+        <activity android:name=".activities.externalservices.OnlineFitnessTrackersPreferencesActivity" tools:node="remove" />
+        <activity android:name=".activities.loyaltycards.LoyaltyCardsSettingsActivity" tools:node="remove" />
+        <activity android:name=".devices.garmin.GarminRealtimeSettingsActivity" tools:node="remove" />
+        <activity android:name=".devices.garmin.GarminAuthExpiredActivity" tools:node="remove" />
+        <activity android:name=".devices.huawei.ui.HuaweiStressCalibrationActivity" tools:node="remove" />
+        <activity android:name=".devices.test.TestFeaturesActivity" tools:node="remove" />
+        <activity android:name=".activities.appmanager.PebbleAppStoreActivity" tools:node="remove" />
+        <activity android:name=".devices.vesc.VescControlActivity" tools:node="remove" />
+        <activity android:name=".activities.UsbAccessoryConnectActivity" tools:node="remove" />
+        <activity android:name=".devices.idasen.IdasenControlActivity" tools:node="remove" />
+        <activity android:name=".devices.ultrahuman.UltrahumanBreathingActivity" tools:node="remove" />
+        <activity android:name=".devices.generic_scale.GenericWeightScaleMeasurementActivity" tools:node="remove" />
+        <activity android:name=".devices.thermalprinter.SendToPrinterActivity" tools:node="remove" />
+        <activity android:name=".activities.vendorimport.VendorDataImportDeviceActivity" tools:node="remove" />
+        <activity android:name=".activities.vendorimport.VendorDataImportActivity" tools:node="remove" />
+        <activity android:name=".activities.soundpeats.SoundpeatsEqEditorActivity" tools:node="remove" />
+        <activity android:name=".devices.banglejs.AppsManagementActivity" tools:node="remove" />
+        <activity android:name=".activities.multipoint.MultipointPairingActivity" tools:node="remove" />
+        <activity android:name=".activities.aawireless.AAWirelessPairedPhonesActivity" tools:node="remove" />
+        <activity android:name=".devices.miband.MiBandPairingActivity" tools:node="remove" />
+        <activity android:name=".devices.pebble.PebblePairingActivity" tools:node="remove" />
+        <activity android:name=".devices.evenrealities.G1PairingActivity" tools:node="remove" />
+        <activity android:name=".devices.gree.GreeAcPairingActivity" tools:node="remove" />
+        <activity android:name=".devices.lenovo.watch9.Watch9PairingActivity" tools:node="remove" />
+        <activity android:name=".devices.lenovo.watch9.Watch9CalibrationActivity" tools:node="remove" />
+        <activity android:name=".devices.lenovo.watchxplus.LenovoWatchPairingActivity" tools:node="remove" />
+        <activity android:name=".devices.lenovo.watchxplus.LenovoWatchCalibrationActivity" tools:node="remove" />
+        <activity android:name=".activities.casio.CasioIntervalTimerActivity" tools:node="remove" />
+        <activity android:name=".activities.casio.CasioLocationIndicatorActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.WidgetSettingsActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.CalibrationActivity" tools:node="remove" />
+        <activity android:name=".devices.withingssteelhr.WithingsCalibrationActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.CommuteActionsActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.HybridHRWatchfaceDesignerActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.HybridHRWatchfaceSettingsActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.HybridHRWatchfaceWidgetActivity" tools:node="remove" />
+        <activity android:name=".activities.hipee.XiaomiHipeeP1HistoryActivity" tools:node="remove" />
+        <activity android:name=".activities.hipee.XiaomiHipeeP1LivePostureActivity" tools:node="remove" />
+        <activity android:name=".devices.garmin.actions.GarminWaypointMapActivity" tools:node="remove" />
+        <activity android:name=".activities.quicksettings.QuickSettingsTilesActivity" tools:node="remove" />
+        <activity android:name=".activities.install.FileInstallerActivity" tools:node="remove" />
+        <activity android:name=".activities.dashboard.LauncherWidgetConfigureActivity" tools:node="remove" />
+        <activity android:name=".activities.ExternalPebbleJSActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.QHybridNotificationsConfigActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.QHybridAppChooserActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.HRConfigActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.ImageEditActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.FileManagementActivity" tools:node="remove" />
+        <activity android:name=".devices.qhybrid.AppsManagementActivity" tools:node="remove" />
+        <activity android:name=".devices.um25.Activity.DataActivity" tools:node="remove" />
+        <activity android:name=".devices.supercars.ControlActivity" tools:node="remove" />
+        <activity android:name=".devices.SolarEquipmentStatusActivity" tools:node="remove" />
+        <activity android:name=".devices.binary_sensor.activity.DataActivity" tools:node="remove" />
+        <activity android:name=".activities.GpxReceiverActivity" tools:node="remove" />
+        <activity android:name=".activities.TextReceiverActivity" tools:node="remove" />
+        <activity android:name=".externalevents.opentracks.OpenTracksController" tools:node="remove" />
+        <activity android:name=".devices.cycling_sensor.activity.CyclingLiveDataActivity" tools:node="remove" />
+        <activity android:name=".devices.garmin.actions.GarminSendWaypointActivity" tools:node="remove" />
+        <activity android:name=".externalservices.ExternalServiceOAuthCallbackActivity" tools:node="remove" />
+        <activity android:name=".activities.PermissionsRationaleActivity" tools:node="remove" />
+        <activity android:name=".activities.quicksettings.QuickSettingsPreferencesActivity" tools:node="remove" />
+
+        <activity-alias android:name="ViewPermissionUsageActivity" tools:node="remove" />
+
+        <receiver android:name=".externalevents.GenericWeatherReceiver" tools:node="remove" />
+        <receiver android:name=".externalevents.UsbAttachReceiver" tools:node="remove" />
+        <receiver android:name=".SleepAlarmWidget" tools:node="remove" />
+        <receiver android:name=".Widget" tools:node="remove" />
+        <receiver android:name=".widgets.launcher.LauncherWidgetProvider" tools:node="remove" />
+
+        <provider android:name=".contentprovider.PebbleContentProvider" tools:node="remove" />
+
+        <service android:name=".service.devices.pebble.webview.PebbleJsService" tools:node="remove" />
+        <service android:name=".devices.pinetime.PineTimeDFUService" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService0" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService1" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService2" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService3" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService4" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService5" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService6" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService7" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService8" tools:node="remove" />
+        <service android:name=".activities.quicksettings.DeviceTileService9" tools:node="remove" />
+    </application>
+</manifest>

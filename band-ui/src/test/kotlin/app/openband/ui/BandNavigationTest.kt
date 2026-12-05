@@ -1,0 +1,185 @@
+package app.openband.ui
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
+import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import app.openband.api.*
+import java.io.File
+import java.time.LocalDate
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "ru-w390dp-h844dp-mdpi")
+class BandNavigationTest {
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
+
+    @Test fun personalRangeUsesSelectedHistoricalWindow() {
+        val date = LocalDate.of(2026, 11, 1)
+        val state = BandScreenState(through = date, goals = DailyGoals(8000, 350, 12), loading = false)
+        val queried = mutableListOf<LocalDate>()
+        compose.setContent {
+            ProfilePanel(state, Metric.STEPS) { end ->
+                queried += end
+                (0L..6L).map { offset -> BandDay(end.minusDays(offset), 1200, emptyList(), emptyList(), emptyList()) }
+            }
+        }
+        compose.onNodeWithText("Посмотреть личный диапазон").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("Дней с данными: 7 из 7", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("30 д.").performClick()
+        compose.waitUntil(5000) { compose.onAllNodesWithText("Дней с данными: 30 из 30", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        org.junit.Assert.assertTrue(queried.all { it < date })
+    }
+
+    @Test fun dashboardOpensGoalsHealthHistoryAndRecordedWorkout() {
+        val today = LocalDate.now()
+        val midnight = today.atStartOfDay(java.time.ZoneId.systemDefault()).toEpochSecond()
+        val morning = midnight + 8 * 3600
+        val day = BandDay(today, 6432, (7..17).map { StepInterval(midnight + it * 3600, listOf(120, 330, 840, 240, 560, 940, 1360, 630, 400, 780, 232)[it - 7]) },
+            listOf(Night((midnight - 1800) * 1000, (midnight + 24000) * 1000, 430, 250, 90, 90)),
+            (0..20).map { Pulse(morning + it * 300, listOf(64, 68, 72, 66, 70, 75, 69)[it % 7]) }, kcal = 215, standing = 7, distanceKm = 4.71,
+            oxygen = listOf(Measurement(morning, 98)), stress = listOf(Measurement(morning, 26)),
+            workouts = listOf(Workout(morning * 1000, (morning + 2100) * 1000, "Бег", 5100.0, 330, 141)))
+        val state = BandScreenState(BandStatus(Connection.OFFLINE, 72), days = listOf(day),
+            goals = DailyGoals(8000, 350, 12), loading = false)
+        compose.setContent { BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }) }
+        snapshot("today")
+        compose.onNodeWithContentDescription("Изменить цели").performScrollTo().performClick()
+        compose.onNodeWithText("Сохранить").assertIsEnabled()
+        compose.onNodeWithContentDescription("Закрыть").performClick()
+        compose.onNodeWithText("Кислород в крови").performScrollTo()
+        snapshot("health")
+        compose.onNodeWithText("Кислород в крови").performScrollTo().performClick()
+        compose.onAllNodesWithText("98 %").onLast().assertExists()
+        compose.onNodeWithContentDescription("Измерений: 1; диапазон: 98–98").performTouchInput { click(center) }
+        compose.onNodeWithText("08:00 · 98").assertExists()
+        compose.onNodeWithText("Открыть историю").performScrollTo().performClick()
+        snapshot("history")
+        compose.onNodeWithContentDescription("Тренировки").performClick()
+        compose.onNodeWithText("Бег").performClick()
+        compose.onNodeWithText("141 уд/мин").assertExists()
+        compose.onNodeWithContentDescription("Назад").performClick()
+        snapshot("workouts")
+    }
+
+    @Test fun weeklyBarOpensItsDateAndMetric() {
+        val today = LocalDate.now()
+        val yesterday = today.minusDays(1)
+        val day = BandDay(yesterday, 1234, emptyList(), emptyList(), emptyList())
+        val week = listOf(6100L, 3700L, null, 7200L, 0L, 1234L, 4800L).mapIndexed { index, steps ->
+            day.copy(date = today.minusDays(6L - index), steps = steps)
+        }
+        var state by mutableStateOf(BandScreenState(BandStatus(Connection.OFFLINE), week,
+            goals = DailyGoals(8000, 350, 12), loading = false))
+        compose.setContent {
+            BandApp(state, { state = state.copy(through = it) }, {}, {}, {}, {}, {}, {}, { _, _ -> })
+        }
+        compose.onNodeWithContentDescription("История").performClick()
+        compose.onNodeWithText("Неделя").performClick()
+        snapshot("week")
+        compose.onNodeWithContentDescription("${yesterday.format(dateText)} · ${formatMetric(1234, Metric.STEPS)}")
+            .performScrollTo().performClick()
+        compose.onNodeWithText("Открыть день").performScrollTo().performClick()
+        compose.onNodeWithText("1 234").assertExists()
+        org.junit.Assert.assertEquals(yesterday, state.through)
+    }
+
+    @Test fun historyKeepsItsDateWhileHomeAlwaysShowsToday() {
+        val today = LocalDate.now()
+        val yesterday = today.minusDays(1)
+        val day = BandDay(yesterday, 1234, emptyList(), emptyList(), emptyList())
+        var state by mutableStateOf(BandScreenState(BandStatus(Connection.READY, 80), listOf(day),
+            goals = DailyGoals(8000, 350, 12), loading = false))
+        compose.setContent {
+            BandApp(state, { date -> state = state.copy(through = date) }, {}, {}, {}, {}, {}, {}, { _, _ -> })
+        }
+        compose.onNodeWithContentDescription("Предыдущий день").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Следующий день").assertDoesNotExist()
+        compose.onNodeWithContentDescription("История").performClick()
+        compose.onNodeWithContentDescription("Следующий день").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Предыдущий день").performClick()
+        compose.onNodeWithText("1 234").assertExists()
+        compose.onNodeWithContentDescription("Сегодня").performClick()
+        compose.onNodeWithContentDescription("Предыдущий день").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Следующий день").assertDoesNotExist()
+        compose.onNodeWithText("1 234").assertDoesNotExist()
+        compose.onNodeWithText("День без записей").assertExists()
+        org.junit.Assert.assertEquals(today, state.through)
+        compose.onNodeWithContentDescription("История").performClick()
+        compose.onNodeWithText("1 234").assertExists()
+        org.junit.Assert.assertEquals(yesterday, state.through)
+        compose.onNodeWithText("Сегодня").performClick()
+        compose.onNodeWithContentDescription("Следующий день").assertIsNotEnabled()
+        compose.onNodeWithText("Нет данных за этот день").assertExists()
+    }
+
+    @Test fun onboardingExplainsFirstSyncAndDoesNotInventMeasurements() {
+        val state = BandScreenState(goals = DailyGoals(8000, 350, 12), loading = false)
+        var paired = false
+        compose.setContent { BandApp(state, {}, {}, {}, {}, { paired = true }, {}, {}, { _, _ -> }) }
+        compose.onNodeWithText("Дневник самочувствия").assertDoesNotExist()
+        compose.onNodeWithText("Личный эксперимент").assertDoesNotExist()
+        snapshot("onboarding")
+        compose.onNodeWithText("Добавить браслет").performScrollTo().performClick()
+        org.junit.Assert.assertTrue(paired)
+        compose.onNodeWithText("Движение").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "ru-w320dp-h740dp-night-mdpi")
+    fun largeFontDashboardKeepsEmptyMetricsReachable() {
+        val state = BandScreenState(BandStatus(Connection.OFFLINE, 72),
+            days = listOf(BandDay(LocalDate.now(), 0, emptyList(), emptyList(), emptyList())),
+            goals = DailyGoals(8000, 350, 12), loading = false)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.4f)) {
+                BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
+            }
+        }
+        compose.onNodeWithText("Кислород в крови").performScrollTo().assertIsDisplayed()
+        snapshot("health-dark-large-font")
+        compose.onNodeWithText("Кислород в крови").performClick()
+        compose.onNodeWithText("Нет данных за этот день").assertExists()
+    }
+
+    @Test
+    @Config(qualifiers = "ru-w320dp-h740dp-night-mdpi")
+    fun narrowDarkScreenShowsSettingsAndKeepsOfflineSwitchDisabled() {
+        val state = BandScreenState(
+            BandStatus(Connection.OFFLINE, settings = mapOf(BandSetting.MOVE_REMINDERS to true)),
+            goals = DailyGoals(8000, 350, 12), loading = false)
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.4f)) {
+                BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
+            }
+        }
+        compose.onNodeWithContentDescription("Браслет").performClick()
+        compose.onNodeWithText("Напоминать о разминке").performScrollTo().assertIsNotEnabled()
+        snapshot("device-dark")
+    }
+
+    private fun snapshot(name: String) {
+        val file = File("build/reports/openband-ui/$name.png")
+        requireNotNull(file.parentFile).mkdirs()
+        compose.runOnIdle {
+            val view = compose.activity.findViewById<View>(android.R.id.content)
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+}

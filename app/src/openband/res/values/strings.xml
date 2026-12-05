@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name" translatable="false">Daytess</string>
+    <string name="openband_choose_device">Выберите свой Mi Band 10</string>
+    <string name="title_activity_controlcenter" translatable="false">@string/app_name</string>
+    <string name="about_activity_title">О приложении Daytess</string>
+    <string name="about_description">Приложение для Xiaomi Smart Band 10 на базе Gadgetbridge.</string>
+    <string name="gadgetbridge_running">Daytess работает</string>
+    <string name="pebble_content_provider" translatable="false">app.openband.android.pebble</string>
+</resources>
