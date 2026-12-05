@@ -1,28 +1,106 @@
+<div align="center">
+
 # Daytess
 
-Daytess — Android-приложение с русскоязычным интерфейсом для Xiaomi Smart Band 10. Оно использует Bluetooth и драйверы Gadgetbridge. История активности хранится на телефоне.
+**Активность, сон и путешествия — с Xiaomi Smart Band 10.**
 
-В приложении есть дневные цели по активности, история сна и показателей здоровья, журнал тренировок и экран управления браслетом. Сборка и автоматические проверки пройдены. Проверка сопряжения и фоновой синхронизации с физическим браслетом ещё предстоит. [План реализации](IMPLEMENTATION_PLAN.md)
+Android 7.0+ · Kotlin & Jetpack Compose · Данные на телефоне
 
-На экране «Сегодня» видны шаги относительно цели и последние измерения. В «Истории» можно нажать на столбец недели и открыть этот день. Личный диапазон рассчитывается на телефоне. [Обзор экранов](ANALYTICS_CHECKLIST.md)
+[Возможности](#возможности) · [Сборка](#сборка) · [Разработка](#разработка) · [Лицензия](#исходный-проект-и-лицензия)
+
+</div>
+
+Daytess — приложение для браслета с русскоязычным интерфейсом. Показывает, как прошёл день, хранит историю измерений и тренировок, собирает итоги поездок. Подключение и синхронизация работают на базе Gadgetbridge; история и расчёты остаются на телефоне.
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/today.png" alt="Сегодня: ночной пейзаж, шаги и дневная цель" width="220" /></td>
+    <td align="center" width="25%"><img src="docs/screenshots/history.png" alt="История: длительность и фазы сна" width="220" /></td>
+    <td align="center" width="25%"><img src="docs/screenshots/training.png" alt="Тренировки: недельная сводка и журнал занятий" width="220" /></td>
+    <td align="center" width="25%"><img src="docs/screenshots/band.png" alt="Браслет: заряд, синхронизация и будильники" width="220" /></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Сегодня</b></td>
+    <td align="center"><b>История</b></td>
+    <td align="center"><b>Тренировки</b></td>
+    <td align="center"><b>Браслет</b></td>
+  </tr>
+</table>
+
+<sub>Скриншоты приложения на телефоне. Показаны демонстрационные данные отладочной сборки.</sub>
+
+## Возможности
+
+- **День в одном экране.** Шаги и цель, сон, пульс, стресс и кислород. Пейзаж меняется вместе со временем суток.
+- **История измерений.** Графики за день, неделю и 30 дней. Выбор точки на графике, фазы сна и привычное время засыпания и подъёма.
+- **Личный диапазон.** Сравнение с собственной историей: сколько обычно спишь, как меняется пульс и темп ходьбы. Пропуски измерений не считаются нулями.
+- **Журнал тренировок.** Длительность, расстояние, калории и пульс; сводки по видам спорта и подробности каждого занятия.
+- **Путешествия.** Дневник поездки, общие шаги и расстояние, самый активный день, сон и архив итогов.
+- **Управление браслетом.** Синхронизация, поиск устройства, будильники, настройки измерений и уведомлений, циферблаты и приложения.
+
+Проект развивается. Сопряжение и фоновая синхронизация с физическим Smart Band 10 ещё требуют проверки. Доступность настроек зависит от возможностей браслета.
 
 ## Сборка
 
-Понадобятся Git, JDK 21 и Android SDK. Установите платформу `platforms;android-37.0` и Build Tools `build-tools;36.0.0`, укажите каталоги JDK и SDK в `JAVA_HOME` и `ANDROID_HOME`.
+Нужны **JDK 21**, Android SDK с платформой `platforms;android-37.0` и Build Tools `build-tools;36.0.0`. Укажите пути в `JAVA_HOME` и `ANDROID_HOME` либо задайте SDK через `local.properties`.
 
-Из корня клонированного репозитория запустите в PowerShell:
+В корне репозитория:
 
 ```powershell
-.\gradlew.bat :band-api:test :band-ui:testDebugUnitTest :app:assembleOpenbandDebug
+# Windows / PowerShell
+.\gradlew.bat :app:assembleOpenbandDebug
 ```
-
-Для Linux и macOS команда выглядит так:
 
 ```sh
-./gradlew :band-api:test :band-ui:testDebugUnitTest :app:assembleOpenbandDebug
+# Linux / macOS
+./gradlew :app:assembleOpenbandDebug
 ```
 
-Готовый APK находится в `app/build/outputs/apk/openband/debug/app-openband-debug.apk`. Его можно установить рядом с Gadgetbridge благодаря отдельному идентификатору `app.openband.android`.
+APK: `app/build/outputs/apk/openband/debug/app-openband-debug.apk`.
+
+Установка на подключённый телефон:
+
+```sh
+adb install -r app/build/outputs/apk/openband/debug/app-openband-debug.apk
+```
+
+Идентификатор приложения — `app.openband.android`: Daytess можно установить рядом с Gadgetbridge.
+
+## Разработка
+
+| Модуль | Назначение |
+| --- | --- |
+| `band-ui` | Экраны и графики на Jetpack Compose |
+| `band-api` | Модели данных и контракты |
+| `app/src/openband` | Интеграция Daytess с Gadgetbridge |
+| `app` | Android-приложение, Bluetooth и драйверы устройств |
+
+Для работы над интерфейсом без браслета соберите вариант с демонстрационными данными:
+
+```powershell
+.\gradlew.bat :app:assembleOpenbandDebug -PdaytessDemo=true
+```
+
+Демонстрационные записи включаются только в debug-сборке и при отсутствии сопряжённого Mi Band 10. По умолчанию этот режим выключен.
+
+Проверки модулей:
+
+```powershell
+.\gradlew.bat :band-api:test :band-ui:testDebugUnitTest
+```
+
+В Linux и macOS используйте `./gradlew` вместо `.\gradlew.bat`.
+
+<details>
+<summary>Обновление интерфейса через Live Edit</summary>
+
+Откройте проект в Android Studio и выберите вариант `openbandDebug` модуля `app`. В `Settings → Editor → Live Edit` включите `Push Edits Automatically`, затем запустите приложение на телефоне с Android 11 или новее кнопкой `Run`.
+
+Изменения тел Compose-функций применяются к запущенному приложению. После изменения сигнатур, зависимостей или ресурсов запустите `Run` ещё раз.
+
+</details>
+
+Подробнее: [устройство экранов](docs/design/wellness-screens.md) · [режим путешествия](TRAVEL_MODE.md) · [аналитика](ANALYTICS_CHECKLIST.md) · [план реализации](IMPLEMENTATION_PLAN.md).
 
 ## Release APK через GitHub Actions
 
@@ -31,15 +109,6 @@ Daytess — Android-приложение с русскоязычным инте�
 В GitHub откройте Actions → Build release APK → Run workflow и укажите существующий тег в поле release_tag. Будет собран вариант openbandRelease из этого тега. APK доступен в артефакте Daytess-release-apk на странице завершённого запуска.
 
 Release APK создаётся без подписи. Перед установкой и распространением подпишите его собственным постоянным ключом. Для обновлений приложения используйте тот же ключ. Версия внутри APK задаётся в app/build.gradle.kts выбранного тега.
-
-## Разработка интерфейса с Live Edit
-
-Для обновления Compose-интерфейса на телефоне без переустановки APK используйте [Live Edit в Android Studio](https://developer.android.com/develop/ui/compose/tooling/iterative-development#live-edit).
-
-1. Откройте проект в Android Studio Rabbit 1 или новее и дождитесь синхронизации Gradle. Укажите установленный Android SDK и JDK для Gradle.
-2. В `Settings → Editor → Live Edit` выберите `Live Edit → Push Edits Automatically`.
-3. Подключите телефон с Android 11 или новее через ADB, выберите вариант сборки `openbandDebug` для модуля `app` и запустите приложение кнопкой `Run` в Studio.
-4. Меняйте тела Compose-функций в редакторе Studio: изменения применяются к запущенному приложению автоматически. После изменения сигнатур, зависимостей или ресурсов снова нажмите `Run`.
 
 ## Исходный проект и лицензия
 
