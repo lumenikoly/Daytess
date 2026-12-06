@@ -21,6 +21,9 @@ package nodomain.freeyourgadget.gadgetbridge.externalevents;
 import android.app.NotificationManager;
 import android.app.NotificationManager.Policy;
 import android.app.Service;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.content.ContextCompat;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -33,6 +36,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import nodomain.freeyourgadget.gadgetbridge.GBApplication;
+import nodomain.freeyourgadget.gadgetbridge.BuildConfig;
+import nodomain.freeyourgadget.gadgetbridge.R;
 import nodomain.freeyourgadget.gadgetbridge.model.CallSpec;
 import nodomain.freeyourgadget.gadgetbridge.util.Prefs;
 
@@ -69,6 +74,19 @@ public class PhoneCallReceiver extends BroadcastReceiver {
                 LOG.error("SecurityException when trying to set ringer (no permission granted :/ ?), not setting it then.");
             }
             mRestoreMutedCall = true;
+        } else if (BuildConfig.OPENBAND && TelephonyManager.ACTION_PHONE_STATE_CHANGED.equals(intent.getAction())) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+                unscheduleAllOnSetCallState();
+                return;
+            }
+            // PHONE_STATE still reports state when the number is hidden or READ_CALL_LOG is denied.
+            String state = intent.getStringExtra(TelephonyManager.EXTRA_STATE);
+            int callState;
+            if (TelephonyManager.EXTRA_STATE_RINGING.equals(state)) callState = TelephonyManager.CALL_STATE_RINGING;
+            else if (TelephonyManager.EXTRA_STATE_OFFHOOK.equals(state)) callState = TelephonyManager.CALL_STATE_OFFHOOK;
+            else if (TelephonyManager.EXTRA_STATE_IDLE.equals(state)) callState = TelephonyManager.CALL_STATE_IDLE;
+            else return;
+            onCallStateChanged(context, callState, intent.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER));
         } else {
             if (intent.hasExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)) {
                 String number = intent.getExtras().getString(TelephonyManager.EXTRA_INCOMING_NUMBER);
@@ -79,7 +97,9 @@ public class PhoneCallReceiver extends BroadcastReceiver {
     }
 
     public void onCallStateChanged(Context context, int state, String number) {
-        if (mLastState == state) {
+        boolean callerUpdated = BuildConfig.OPENBAND && state == TelephonyManager.CALL_STATE_RINGING &&
+                number != null && !number.isEmpty() && !number.equals(mSavedNumber);
+        if (mLastState == state && !callerUpdated) {
             LOG.debug("Call state changed to same state {}, ignoring", state);
             return;
         }
@@ -89,7 +109,7 @@ public class PhoneCallReceiver extends BroadcastReceiver {
         int callCommand = CallSpec.CALL_UNDEFINED;
         switch (state) {
             case TelephonyManager.CALL_STATE_RINGING:
-                mSavedNumber = number;
+                if (!BuildConfig.OPENBAND || mLastState != state || number != null) mSavedNumber = number;
                 callCommand = CallSpec.CALL_INCOMING;
                 break;
             case TelephonyManager.CALL_STATE_OFFHOOK:
@@ -110,13 +130,22 @@ public class PhoneCallReceiver extends BroadcastReceiver {
                 if (mRestoreMutedCall) {
                     mRestoreMutedCall = false;
                     AudioManager audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-                    audioManager.setRingerMode(mLastRingerMode);
+                    try {
+                        audioManager.setRingerMode(mLastRingerMode);
+                    } catch (SecurityException e) {
+                        LOG.warn("Cannot restore the phone ringer mode", e);
+                    }
                 }
                 break;
         }
         if (callCommand != CallSpec.CALL_UNDEFINED) {
+            boolean ending = callCommand == CallSpec.CALL_END || callCommand == CallSpec.CALL_START;
+            if (BuildConfig.OPENBAND) {
+                mLastState = state;
+                if (ending || callerUpdated) unscheduleAllOnSetCallState();
+            }
             Prefs prefs = GBApplication.getPrefs();
-            if ("never".equals(prefs.getString("notification_mode_calls", "always"))) {
+            if ("never".equals(prefs.getString("notification_mode_calls", "always")) && !(BuildConfig.OPENBAND && ending)) {
                 return;
             }
             int dndSuppressed = 0;
@@ -134,11 +163,15 @@ public class PhoneCallReceiver extends BroadcastReceiver {
                     // FIXME: Handle Repeat callers if it is enabled in Do Not Disturb
                     dndSuppressed = 1;
             }
-            if (prefs.getBoolean("notification_filter", false) && dndSuppressed == 1) {
+            if (prefs.getBoolean("notification_filter", false) && dndSuppressed == 1 && !(BuildConfig.OPENBAND && ending)) {
                 return;
             }
             CallSpec callSpec = new CallSpec();
             callSpec.setNumber(mSavedNumber);
+            if (BuildConfig.OPENBAND && (mSavedNumber == null || mSavedNumber.isEmpty())) {
+                callSpec.setNumber("");
+                callSpec.setName(context.getString(R.string.daytess_incoming_call));
+            }
             callSpec.setCommand(callCommand);
             callSpec.setDndSuppressed(dndSuppressed);
 
@@ -166,6 +199,9 @@ public class PhoneCallReceiver extends BroadcastReceiver {
     private void scheduleOnSetCallState(final CallSpec callSpec, final int delaySeconds) {
         final Runnable runnable = new Runnable() {
             @Override public void run() {
+                if (BuildConfig.OPENBAND && (mLastState != TelephonyManager.CALL_STATE_RINGING ||
+                        "never".equals(GBApplication.getPrefs().getString("notification_mode_calls", "always")) ||
+                        ContextCompat.checkSelfPermission(GBApplication.getContext(), Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED)) return;
                 GBApplication.deviceService().onSetCallState(callSpec);
             }
         };

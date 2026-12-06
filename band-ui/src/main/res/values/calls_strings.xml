@@ -1,0 +1,16 @@
+<resources>
+<string name="daytess_calls_title">"Calls"</string>
+<string name="daytess_calls_summary">"Incoming calls and caller names"</string>
+<string name="daytess_calls_phone">"Incoming phone calls"</string>
+<string name="daytess_calls_phone_hint">"Show a call on your band, even when the number is hidden"</string>
+<string name="daytess_calls_allow">"Allow phone access"</string>
+<string name="daytess_calls_permission">"Phone permission is needed to detect when a call starts and ends"</string>
+<string name="daytess_calls_settings">"Open phone settings"</string>
+<string name="daytess_calls_caller">"Caller name and number"</string>
+<string name="daytess_calls_caller_hint">"Optional: allow call log and contacts access to show who is calling"</string>
+<string name="daytess_calls_caller_partial">"Some permissions are unavailable. Calls still appear without a name or number"</string>
+<string name="daytess_calls_caller_allow">"Show caller details"</string>
+<string name="daytess_calls_ready">"Ready"</string>
+<string name="daytess_calls_voip">"Messenger calls"</string>
+<string name="daytess_calls_voip_hint">"Requires notification access; support depends on the messenger"</string>
+</resources>

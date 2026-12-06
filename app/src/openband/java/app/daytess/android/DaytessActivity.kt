@@ -109,6 +109,7 @@ class DaytessActivity : ComponentActivity() {
     private fun configureBand(section: BandConfig) {
         val app = application as GBApplication
         val device = app.daytessBand()
+        if (section == BandConfig.CALLS) { startActivity(Intent(this, CallsActivity::class.java)); return }
         if (section == BandConfig.BACKUP) { startActivity(Intent(this, BackupActivity::class.java)); return }
         if (section == BandConfig.INSTALL_WATCHFACE || section == BandConfig.INSTALL_APP) {
             if (device == null && !nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO || device != null && (!device.isInitialized || device.isBusy)) {

@@ -153,6 +153,17 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                             }
                         }
                     }
+                    if (screen.key in listOf("pref_screen_notifications", "pref_screen_calls_and_notifications") || screen.key == null) {
+                        item {
+                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), CallsActivity::class.java)) },
+                                shape = RoundedCornerShape(22.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(l(UiR.string.daytess_calls_title), style = MaterialTheme.typography.bodyLarge)
+                                    Text(l(UiR.string.daytess_calls_summary), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
                     items(entries.filterNot { it in advanced }) { pref ->
                         if (pref is PreferenceCategory) Text(pref.title?.toString().orEmpty(), Modifier.padding(top = 16.dp, bottom = 4.dp),
                             style = MaterialTheme.typography.titleSmall, color = scheme.primary)

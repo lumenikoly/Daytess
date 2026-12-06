@@ -1,0 +1,16 @@
+<resources>
+<string name="daytess_calls_title">"Звонки"</string>
+<string name="daytess_calls_summary">"Входящие звонки и имена контактов"</string>
+<string name="daytess_calls_phone">"Входящие звонки"</string>
+<string name="daytess_calls_phone_hint">"Показывать звонок на браслете, даже если номер скрыт"</string>
+<string name="daytess_calls_allow">"Разрешить доступ к телефону"</string>
+<string name="daytess_calls_permission">"Для начала и завершения звонка нужен доступ к состоянию телефона"</string>
+<string name="daytess_calls_settings">"Открыть настройки телефона"</string>
+<string name="daytess_calls_caller">"Имя и номер звонящего"</string>
+<string name="daytess_calls_caller_hint">"Необязательно: доступ к звонкам и контактам позволяет показать, кто звонит"</string>
+<string name="daytess_calls_caller_partial">"Часть разрешений недоступна. Звонки всё равно появятся, но без имени или номера"</string>
+<string name="daytess_calls_caller_allow">"Показывать, кто звонит"</string>
+<string name="daytess_calls_ready">"Готово"</string>
+<string name="daytess_calls_voip">"Звонки мессенджеров"</string>
+<string name="daytess_calls_voip_hint">"Нужен доступ к уведомлениям; работа зависит от мессенджера"</string>
+</resources>

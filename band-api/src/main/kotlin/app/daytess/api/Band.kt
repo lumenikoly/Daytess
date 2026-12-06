@@ -15,7 +15,7 @@ fun pairingKey(input: String): String? =
     input.trim().removePrefix("0x").takeIf(hexKey::matches)
 
 enum class BandSetting { SLEEP_MONITORING, STRESS_MONITORING, MOVE_REMINDERS, STRESS_REMINDERS }
-enum class BandConfig { BACKUP, NOTIFICATION_APPS, DISPLAY, HEALTH, QUIET, NOTIFICATIONS, ALARMS, ALL, WATCHFACES, APPS, INSTALL_WATCHFACE, INSTALL_APP }
+enum class BandConfig { CALLS, BACKUP, NOTIFICATION_APPS, DISPLAY, HEALTH, QUIET, NOTIFICATIONS, ALARMS, ALL, WATCHFACES, APPS, INSTALL_WATCHFACE, INSTALL_APP }
 data class BandAlarm(val slot: Int, val hour: Int, val minute: Int, val days: Int = 0,
                      val enabled: Boolean = true, val smart: Boolean = false)
 

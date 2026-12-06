@@ -140,6 +140,7 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
         }
         if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_notifications), if (status.notificationAccess) l(R.string.daytess_choose_notifications_for_your_band)
             else l(R.string.daytess_grant_permission_on_your_phone), R.drawable.band_dashboard, colors) { if (demo || status.notificationAccess) openConfig(BandConfig.NOTIFICATIONS) else notifications() }
+        if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_calls_title), l(R.string.daytess_calls_summary), R.drawable.band_watch, colors) { configure(BandConfig.CALLS) }
         if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_health_and_tracking), l(R.string.daytess_tracking_frequency_and_reminders), R.drawable.band_heart, colors) { openConfig(BandConfig.HEALTH) }
         if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_all_band_settings), l(R.string.daytess_all_available_features), R.drawable.band_bar_chart, colors) { openConfig(BandConfig.ALL) }
         HistoryAction(l(R.string.daytess_backup), l(R.string.daytess_save_to_a_file_or_restore), R.drawable.band_sync, colors) { configure(BandConfig.BACKUP) }
