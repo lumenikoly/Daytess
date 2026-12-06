@@ -18,21 +18,21 @@ internal data class DailyInsight(val title: String, val body: String, val metric
 internal fun dailyInsight(day: BandDay?, days: List<BandDay>): DailyInsight {
     if (day == null || listOf(day.steps, day.sleepMinutes, metricValue(day, Metric.PULSE),
             metricValue(day, Metric.OXYGEN), metricValue(day, Metric.STRESS), day.kcal?.toLong()).all { it == null }) {
-        return DailyInsight("У каждого дня\nсвой ритм.", "Синхронизируйте браслет — здесь появится сводка ваших показателей.")
+        return DailyInsight(l(R.string.daytess_no_nrecords_yet), l(R.string.daytess_sync_data_from_your_band))
     }
     val earlier = days.filter { it.travelId == null && it.date < day.date }.mapNotNull { it.sleepMinutes }
     val sleep = day.sleepMinutes
     if (sleep != null && earlier.size >= 3) {
         val delta = sleep - earlier.average().toLong()
-        if (abs(delta) >= 20) return DailyInsight(if (delta > 0) "Больше времени\nна восстановление." else "У сна свой ритм.",
-            "Сон ${if (delta > 0) "дольше" else "короче"} на ${duration(abs(delta))}, чем в среднем за ${earlier.size} предыдущих ночей. Сегодня — ${duration(sleep)}.", Metric.SLEEP)
+        if (abs(delta) >= 20) return DailyInsight(if (delta > 0) l(R.string.daytess_more_sleep_nthan_usual) else l(R.string.daytess_less_sleep_than_usual),
+            l(R.string.daytess_sleep_was_1_by_2_compared_with_the_previous_3_nights_today_4, if (delta > 0) l(R.string.daytess_longer) else l(R.string.daytess_shorter), duration(abs(delta)), earlier.size, duration(sleep)), Metric.SLEEP)
     }
     val steps = day.steps
-    return DailyInsight("В своём ритме.", when {
-        steps != null && sleep != null -> "${number(steps)} шагов и ${duration(sleep)} сна."
-        steps != null -> "${number(steps)} шагов ${if (day.date == LocalDate.now()) "за сегодня" else "за день"}."
-        sleep != null -> "${duration(sleep)} сна. Посмотрите, как прошла ночь, и следите за своим ритмом."
-        else -> "Первые измерения уже здесь. Больше наблюдений появится по мере накопления истории."
+    return DailyInsight(l(R.string.daytess_your_day), when {
+        steps != null && sleep != null -> l(R.string.daytess_text_1_steps_and_2_of_sleep, number(steps), duration(sleep))
+        steps != null -> l(R.string.daytess_text_1_steps_2, number(steps), if (day.date == LocalDate.now()) l(R.string.daytess_today) else l(R.string.daytess_that_day))
+        sleep != null -> l(R.string.daytess_text_1_of_sleep, duration(sleep))
+        else -> l(R.string.daytess_your_first_readings_are_here)
     }, if (day.steps == null && sleep != null) Metric.SLEEP else Metric.STEPS)
 }
 
@@ -43,15 +43,15 @@ internal fun DateSelector(date: LocalDate, week: Boolean, read: (LocalDate) -> U
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(if (week) "${date.minusDays(6).format(dateText)} — ${date.format(dateText)}"
-                else "${date.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, russian).replaceFirstChar { it.uppercase() }}, ${date.format(dateText)}",
+                else "${date.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, appLocale).replaceFirstChar { it.uppercase() }}, ${date.format(dateText)}",
                 style = MaterialTheme.typography.labelLarge)
-            if (date != today) LinkAction("Вернуться к сегодня") { read(today) }
+            if (date != today) LinkAction(l(R.string.daytess_today_0120)) { read(today) }
         }
         IconButton(onClick = { read(date.minusDays(shift)) }) {
-            Icon(painterResource(R.drawable.band_chevron_left), if (week) "Предыдущая неделя" else "Предыдущий день")
+            Icon(painterResource(R.drawable.band_chevron_left), if (week) l(R.string.daytess_previous_week) else l(R.string.daytess_previous_day))
         }
         IconButton(onClick = { read(minOf(today, date.plusDays(shift))) }, enabled = date < today) {
-            Icon(painterResource(R.drawable.band_arrow_forward), if (week) "Следующая неделя" else "Следующий день")
+            Icon(painterResource(R.drawable.band_arrow_forward), if (week) l(R.string.daytess_next_week) else l(R.string.daytess_next_day))
         }
     }
 }

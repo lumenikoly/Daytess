@@ -23,21 +23,21 @@ fun ComponentActivity.showPairingKey(previous: String, onSubmit: (String) -> Uni
             var visible by remember { mutableStateOf(false) }
             Column(Modifier.safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                ActionIcon(R.drawable.band_close, "Отменить подключение", { finish() })
-                Text("Ключ браслета", style = MaterialTheme.typography.headlineLarge)
-                Text("Введите ключ, с которым этот Xiaomi Smart Band 10 подключался к Gadgetbridge.")
+                ActionIcon(R.drawable.band_close, l(R.string.daytess_cancel_connection), { finish() })
+                Text(l(R.string.daytess_band_key), style = MaterialTheme.typography.headlineLarge)
+                Text(l(R.string.daytess_paste_your_band_s_connection_key))
                 OutlinedTextField(text, { text = it; invalid = false }, modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Ключ подключения") }, singleLine = true, isError = invalid, shape = DaytessSpace.control,
+                    label = { Text(l(R.string.daytess_connection_key)) }, singleLine = true, isError = invalid, shape = DaytessSpace.control,
                     visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    supportingText = { Text(if (invalid) "Проверьте ключ: нужны 32 символа 0–9 и A–F. Допустим префикс 0x."
-                        else "32 символа · можно вставить из буфера обмена") })
-                LinkAction(if (visible) "Скрыть ключ" else "Показать ключ") { visible = !visible }
+                    supportingText = { Text(if (invalid) l(R.string.daytess_check_the_key_enter_32_characters_using_digits_0_9_and_letters_a)
+                        else l(R.string.daytess_text_32_characters)) })
+                LinkAction(if (visible) l(R.string.daytess_hide_key) else l(R.string.daytess_show_key)) { visible = !visible }
                 Button(onClick = {
                     val key = pairingKey(text)
                     if (key == null) invalid = true else onSubmit(key)
                 }, enabled = text.isNotBlank(), modifier = Modifier.fillMaxWidth(),
-                    shape = DaytessSpace.control) { Text("Подключить") }
+                    shape = DaytessSpace.control) { Text(l(R.string.daytess_connect_0388)) }
             }
         }
     }

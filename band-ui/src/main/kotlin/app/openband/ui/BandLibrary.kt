@@ -24,13 +24,13 @@ internal fun BandLibrary(kind: BandConfig, demo: Boolean, editable: Boolean, con
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
-    var selected by remember { mutableStateOf(prefs.getString("library_active_$kind", "Тихий свет")) }
-    HomeSheet(if (faces) "Циферблаты" else "Приложения", dismiss) {
+    var selected by remember { mutableStateOf(prefs.getString("library_active_${kind}", l(R.string.daytess_soft_glow))) }
+    HomeSheet(if (faces) l(R.string.daytess_watch_faces) else l(R.string.daytess_apps), dismiss) {
         if (demo) {
-            val names = (if (faces) listOf("Тихий свет", "Цифры", "Пульс") else listOf("Таймер", "Заметки")) +
+            val names = (if (faces) listOf(l(R.string.daytess_soft_glow), l(R.string.daytess_digits), l(R.string.daytess_heart_rate)) else listOf(l(R.string.daytess_timer), l(R.string.daytess_notes))) +
                 remember(revision, faces) { prefs.getStringSet(if (faces) "watchface_files" else "app_files", emptySet()).orEmpty().sorted() }
             names.forEachIndexed { index, name ->
-                Surface(onClick = { selected = name; prefs.edit().putString("library_active_$kind", name).apply() },
+                Surface(onClick = { selected = name; prefs.edit().putString("library_active_${kind}", name).apply() },
                     shape = DaytessSpace.metric, color = if (selected == name) colors.surface else MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -44,10 +44,10 @@ internal fun BandLibrary(kind: BandConfig, demo: Boolean, editable: Boolean, con
                     }
                 }
             }
-        } else HistoryAction("На браслете", if (faces) "Выбрать и удалить циферблаты" else "Открыть, настроить и удалить приложения",
+        } else HistoryAction(l(R.string.daytess_on_your_band), if (faces) l(R.string.daytess_choose_and_delete_watch_faces) else l(R.string.daytess_open_configure_and_delete_apps),
             if (faces) R.drawable.band_watch else R.drawable.band_dashboard, colors) { configure(kind) }
         Button(onClick = { configure(if (faces) BandConfig.INSTALL_WATCHFACE else BandConfig.INSTALL_APP) }, enabled = editable,
             shape = CircleShape, modifier = Modifier.fillMaxWidth().heightIn(min = 46.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.accent)) { Text("Загрузить из файла") }
+            colors = ButtonDefaults.buttonColors(containerColor = colors.accent)) { Text(l(R.string.daytess_upload_from_file)) }
     }
 }

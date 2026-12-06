@@ -55,7 +55,7 @@ internal fun SamplePlot(samples: List<Measurement>, category: Category, modifier
         detectHorizontalDragGestures(onDragStart = { pick(it.x) }) { change, _ -> change.consume(); pick(change.position.x) }
     } else Modifier
     Canvas(modifier.fillMaxWidth().height(height).padding(vertical = 6.dp).then(touch)
-        .semantics { contentDescription = "Измерений: ${sorted.size}; диапазон: ${sorted.minOf { it.value }}–${sorted.maxOf { it.value }}" }) {
+        .semantics { contentDescription = l(R.string.daytess_readings_1_range_2_3, sorted.size, sorted.minOf { it.value }, sorted.maxOf { it.value }) }) {
         val bottom = size.height - 2.dp.toPx()
         drawLine(colors.accent.copy(alpha = .10f), Offset(0f, bottom), Offset(size.width, bottom), .7f.dp.toPx())
         if (height >= 100.dp) drawLine(colors.accent.copy(alpha = .06f), Offset(0f, size.height * .45f), Offset(size.width, size.height * .45f), .7f.dp.toPx())
@@ -92,7 +92,7 @@ internal fun SamplePlot(samples: List<Measurement>, category: Category, modifier
                 surface, measurer, tooltipStyle) }
         }
     }
-    if (interactive) Text(selected?.let { "${time(it.epochSeconds)} · ${it.value}" } ?: "Коснись графика, чтобы посмотреть измерение",
+    if (interactive) Text(selected?.let { "${time(it.epochSeconds)} · ${it.value}" } ?: l(R.string.daytess_touch_the_chart_to_view_a_reading),
         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
@@ -102,7 +102,7 @@ internal fun StepBars(intervals: List<StepInterval>, modifier: Modifier = Modifi
     val hours = intervals.groupBy { Instant.ofEpochSecond(it.epochSeconds).atZone(ZoneId.systemDefault()).hour }
         .mapValues { (_, values) -> values.sumOf { it.steps.coerceAtLeast(0).toLong() } }
     val peak = maxOf(1L, hours.values.maxOrNull() ?: 1L)
-    Canvas(modifier.fillMaxWidth().height(barHeight).semantics { contentDescription = "Шаги по часам, записано часов: ${hours.size}" }) {
+    Canvas(modifier.fillMaxWidth().height(barHeight).semantics { contentDescription = l(R.string.daytess_hourly_steps_hours_recorded_1, hours.size) }) {
         val slot = size.width / 24
         repeat(24) { hour ->
             val value = hours[hour]
@@ -125,7 +125,7 @@ internal fun SleepStages(night: Night) {
     val stages = listOf(night.deepMinutes to colors.deep, night.lightMinutes to colors.light,
         night.remMinutes to colors.rem, night.awakeMinutes to colors.awake)
     if (stages.none { it.first > 0 }) return
-    Row(Modifier.fillMaxWidth().height(12.dp).semantics { contentDescription = "Длительность фаз сна; подробности в истории сна" },
+    Row(Modifier.fillMaxWidth().height(12.dp).semantics { contentDescription = l(R.string.daytess_sleep_stage_durations_details_in_sleep_statistics) },
         horizontalArrangement = Arrangement.spacedBy(3.dp)) {
         stages.filter { it.first > 0 }.forEach { (minutes, color) ->
             Spacer(Modifier.weight(minutes.toFloat()).fillMaxHeight().background(Brush.linearGradient(listOf(color, lerp(color, MaterialTheme.colorScheme.surface, .22f))), RoundedCornerShape(6.dp)))

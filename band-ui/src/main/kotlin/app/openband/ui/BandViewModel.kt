@@ -25,11 +25,16 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
     fun refresh(reload: Boolean = false) {
         val before = mutable.value.status
         val now = repository.status()
+        if (before.source != now.source) {
+            find(false)
+            finishWaiting(null)
+            initialSyncRequested = false
+        }
         mutable.update { it.copy(status = now, days = if (before.source != now.source) emptyList() else it.days, finding = it.finding && now.connection == Connection.READY) }
         if (mutable.value.awaitingSync) {
             when {
                 now.lastTransferMillis != before.lastTransferMillis -> finishWaiting(null)
-                now.connection != Connection.READY -> finishWaiting("Связь прервана. Подключите браслет и повторите обмен.")
+                now.connection != Connection.READY -> finishWaiting(l(R.string.daytess_connection_lost_connect_your_band_and_sync_again))
             }
         }
         if (!initialSyncRequested && now.connection == Connection.READY && now.busy == null && now.lastTransferMillis == null) {
@@ -67,7 +72,7 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
                 throw cancelled
             } catch (failure: Exception) {
                 Log.e("OpenBand", "Could not read local history", failure)
-                mutable.update { it.copy(loading = false, error = "Не удалось прочитать историю") }
+                mutable.update { it.copy(loading = false, error = l(R.string.daytess_could_not_load_history)) }
             }
         }
     }
@@ -76,10 +81,16 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
         repository.setSetting(setting, enabled)
         refresh()
     }
+    fun selectDevice(source: String) {
+        if (source == mutable.value.status.source) return
+        find(false)
+        repository.selectDevice(source)
+        refresh(reload = true)
+    }
     fun saveAlarm(alarm: BandAlarm, delete: Boolean) {
         try { repository.saveAlarm(alarm, delete); mutable.update { it.copy(syncMessage =
-            if (it.status.source == DEMO_SOURCE) "Будильник сохранён" else "Настройки будильника отправлены") }; refresh() }
-        catch (failure: Exception) { mutable.update { it.copy(syncMessage = failure.message ?: "Не удалось сохранить будильник") } }
+            if (it.status.source == DEMO_SOURCE) l(R.string.daytess_alarm_saved) else l(R.string.daytess_alarm_settings_sent)) }; refresh() }
+        catch (failure: Exception) { mutable.update { it.copy(syncMessage = failure.message ?: l(R.string.daytess_could_not_save_alarm)) } }
     }
 
     fun saveGoals(goals: DailyGoals) {
@@ -94,7 +105,7 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
     }
     fun sync() {
         if (mutable.value.awaitingSync || repository.status().connection != Connection.READY) return
-        mutable.update { it.copy(awaitingSync = true, syncMessage = "Запрос отправлен") }
+        mutable.update { it.copy(awaitingSync = true, syncMessage = l(R.string.daytess_request_sent)) }
         repository.sync()
         if (mutable.value.status.source == DEMO_SOURCE) { refresh(); return }
         waiting = viewModelScope.launch {
@@ -102,7 +113,7 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
             // Transfers can take minutes when the band has several days of history.
             while (repository.status().busy != null) delay(5_000)
             refresh()
-            if (mutable.value.awaitingSync) finishWaiting("Нет подтверждения обмена. Можно повторить запрос.")
+            if (mutable.value.awaitingSync) finishWaiting(l(R.string.daytess_your_band_did_not_respond_try_syncing_again))
         }
     }
 

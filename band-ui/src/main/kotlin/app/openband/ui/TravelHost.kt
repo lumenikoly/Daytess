@@ -43,7 +43,7 @@ internal fun TravelRecorder(store: TravelStore, state: BandScreenState, load: su
                 store.record(trip.id, aggregates)
             }
         } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Exception) { error = "Не все записи удалось обновить" }
+        catch (_: Exception) { error = l(R.string.daytess_some_records_could_not_be_updated) }
         finally { loading = false }
     }
     return loading to error

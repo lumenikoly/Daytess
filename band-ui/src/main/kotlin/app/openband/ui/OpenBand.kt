@@ -9,6 +9,8 @@ import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -54,33 +56,36 @@ import java.util.Locale
 import kotlinx.coroutines.flow.StateFlow
 import kotlin.math.abs
 
-internal enum class Page(val title: String, val icon: Int) {
-    TODAY("Сегодня", R.drawable.band_dashboard), HISTORY("История", R.drawable.band_bar_chart),
-    SPORT("Тренировки", R.drawable.band_activity_running), BAND("Браслет", R.drawable.band_watch)
+internal enum class Page(private val titleRes: Int, val icon: Int) {
+    TODAY(R.string.daytess_today_0120, R.drawable.band_dashboard), HISTORY(R.string.daytess_statistics, R.drawable.band_bar_chart),
+    SPORT(R.string.daytess_workouts, R.drawable.band_activity_running), BAND(R.string.daytess_band, R.drawable.band_watch);
+    val title: String get() = l(titleRes)
 }
-internal enum class Metric(val title: String) {
-    STEPS("Шаги"), ENERGY("Калории"), STANDING("Разминка"), SLEEP("Сон"), PULSE("Пульс"), OXYGEN("SpO₂"), STRESS("Стресс")
+internal enum class Metric(private val titleRes: Int) {
+    STEPS(R.string.daytess_steps_0290), ENERGY(R.string.daytess_calories_0334), STANDING(R.string.daytess_move_hours_0335),
+    SLEEP(R.string.daytess_sleep), PULSE(R.string.daytess_heart_rate), OXYGEN(R.string.daytess_oxygen_symbol), STRESS(R.string.daytess_stress);
+    val title: String get() = l(titleRes)
 }
-internal val russian = Locale.forLanguageTag("ru")
-// Some Android date providers use the standalone (nominative) month for MMMM.
-internal val dateText: DateTimeFormatter = java.time.format.DateTimeFormatterBuilder()
+internal val appLocale: Locale get() = DaytessStrings.locale
+internal val dateText: DateTimeFormatter get() = if (appLocale.language == "ru") java.time.format.DateTimeFormatterBuilder()
     .appendPattern("d ")
     .appendText(java.time.temporal.ChronoField.MONTH_OF_YEAR,
-        listOf("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа",
-            "сентября", "октября", "ноября", "декабря").mapIndexed { i, month -> i + 1L to month }.toMap())
-    .toFormatter(russian)
+        listOf("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря")
+            .mapIndexed { i, month -> i + 1L to month }.toMap())
+    .toFormatter(appLocale) else DateTimeFormatter.ofPattern("d MMMM", appLocale)
 private val clockText = DateTimeFormatter.ofPattern("HH:mm")
 internal fun time(seconds: Long) = Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).format(clockText)
-internal fun number(value: Long) = NumberFormat.getIntegerInstance(russian).format(value)
+internal fun number(value: Long) = NumberFormat.getIntegerInstance(appLocale).format(value)
 internal fun duration(minutes: Long) = when {
-    minutes < 60 -> "$minutes мин"
-    minutes % 60 == 0L -> "${minutes / 60} ч"
-    else -> "${minutes / 60} ч ${minutes % 60} мин"
+    minutes < 60 -> l(R.string.daytess_text_1_min, minutes)
+    minutes % 60 == 0L -> l(R.string.daytess_text_1_h, minutes / 60)
+    else -> l(R.string.daytess_text_1_h_2_min, minutes / 60, minutes % 60)
 }
 
 @Preview(name = "Сегодня", locale = "ru", showBackground = true)
 @Composable
 private fun TodayPreview() {
+    DaytessStrings.initialize(androidx.compose.ui.platform.LocalContext.current)
     val day = BandDay(LocalDate.now(), 6432, emptyList(), listOf(Night(0, 0, 436)),
         listOf(Pulse(1_796_264_400, 68)))
     BandTheme {
@@ -91,10 +96,10 @@ private fun TodayPreview() {
     }
 }
 internal fun Connection.label() = when (this) {
-    Connection.READY -> "На связи"
-    Connection.CONNECTING -> "Подключение…"
-    Connection.OFFLINE -> "Браслет отключён"
-    Connection.UNPAIRED -> "Браслет не добавлен"
+    Connection.READY -> l(R.string.daytess_connected)
+    Connection.CONNECTING -> l(R.string.daytess_connecting)
+    Connection.OFFLINE -> l(R.string.daytess_band_disconnected)
+    Connection.UNPAIRED -> l(R.string.daytess_no_band_added)
 }
 
 fun ComponentActivity.showOpenBand(
@@ -103,9 +108,13 @@ fun ComponentActivity.showOpenBand(
     saveGoals: (DailyGoals) -> Unit, setSetting: (BandSetting, Boolean) -> Unit,
     loadHistory: suspend (LocalDate) -> List<BandDay>,
     saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
+    selectDevice: (String) -> Unit = {}, yearPreview: Int? = null,
+    language: String = "default", changeLanguage: (String) -> Unit = {},
 ) = setContent {
     val data by state.collectAsState()
-    BandApp(data, read, connect, sync, find, pair, notifications, saveGoals, setSetting, loadHistory, saveAlarm, configureBand)
+    CompositionLocalProvider(LocalLanguageControl provides LanguageControl(language, changeLanguage)) {
+        BandApp(data, read, connect, sync, find, pair, notifications, saveGoals, setSetting, loadHistory, saveAlarm, configureBand, selectDevice, yearPreview)
+    }
 }
 
 @Composable
@@ -114,7 +123,8 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                      sync: () -> Unit, find: (Boolean) -> Unit, pair: () -> Unit, notifications: () -> Unit,
                      saveGoals: (DailyGoals) -> Unit, setSetting: (BandSetting, Boolean) -> Unit,
                      rawLoadHistory: suspend (LocalDate) -> List<BandDay> = { emptyList() },
-                     saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {}) {
+                     saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
+                     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val travel = remember(appContext) { TravelStore(appContext) }
     val source = rawData.status.source
@@ -145,6 +155,13 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     val pageStates = rememberSaveableStateHolder()
     val historyWindows = remember(source, travelRevision) { HistoryWindowCache() }
     var editingGoals by rememberSaveable { mutableStateOf(false) }
+    var recommendationsOpen by rememberSaveable(source) { mutableStateOf(false) }
+    var weeklyRecapDate by rememberSaveable(source) { mutableStateOf<Long?>(null) }
+    var weeklyRecapVisible by rememberSaveable(source) { mutableStateOf(false) }
+    fun openWeeklyRecap(date: LocalDate) { weeklyRecapDate = date.toEpochDay(); weeklyRecapVisible = true }
+    var yearReviewYear by rememberSaveable(source) { mutableStateOf<Int?>(null) }
+    var yearReviewVisible by rememberSaveable(source) { mutableStateOf(false) }
+    fun openYearReview(year: Int) { yearReviewYear = year; yearReviewVisible = true }
     var startingTravel by rememberSaveable(source) { mutableStateOf(false) }
     var travelDetail by rememberSaveable(source) { mutableStateOf<String?>(null) }
     var travelRecapPreview by rememberSaveable(source) { mutableStateOf(false) }
@@ -158,6 +175,14 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     val activeJourney = trips.lastOrNull { it.ended == null }
     val now = sceneClock()
     val today = now.atZone(ZoneId.systemDefault()).toLocalDate()
+    val yearBanner = app.openband.analytics.yearReviewBannerYear(now.atZone(ZoneId.systemDefault()))
+        ?: yearPreview?.takeIf { source == DEMO_SOURCE && it in 1970 until today.year }
+    val yearCache = remember(source, data.status.lastTransferMillis, data.goals.steps,
+        trips.map { listOf(it.id, it.name, it.startDate.toString(), it.endDate.toString()) }) { YearReviewCache() }
+    val recapEnd = app.openband.analytics.latestRecapEnd(now.atZone(ZoneId.systemDefault()))
+    val weeklyBanner = app.openband.analytics.weeklyBannerEnd(now.atZone(ZoneId.systemDefault()))
+    fun analyticsTrip(date: LocalDate): String? = activeJourney?.takeIf { date in it.startDate..it.endDate }?.id
+        ?: trips.lastOrNull { date < today && date in it.startDate..it.endDate }?.id
     val selectedDate = when (page) {
         Page.TODAY -> today
         Page.HISTORY -> LocalDate.ofEpochDay(historyDate)
@@ -232,15 +257,25 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                                 openHistory = { selected, weekly, date -> openMetricHistory(selected, if (weekly) HistoryPeriod.WEEK else HistoryPeriod.DAY, date) },
                                 now = now, journey = activeJourney,
                                 travelTile = { activeJourney?.let { trip -> TravelMainSummary(trip) { travelRecapPreview = false; travelDetail = trip.id } } },
-                                travelBlocks = { activeJourney?.let { trip -> TravelMainInsights(trip, now) { travelRecapPreview = false; travelDetail = trip.id } } })
+                                travelBlocks = { activeJourney?.let { trip -> TravelMainInsights(trip, now) { travelRecapPreview = false; travelDetail = trip.id } } },
+                                weeklyTile = { AnimatedVisibility(weeklyBanner != null,
+                                    enter = expandVertically(tween(420)) + fadeIn(tween(300)),
+                                    exit = shrinkVertically(tween(300)) + fadeOut(tween(200))) {
+                                    WeeklyBanner(recapEnd, Modifier.padding(horizontal = DaytessSpace.page)) { openWeeklyRecap(recapEnd) }
+                                } }, yearlyTile = { AnimatedVisibility(yearBanner != null,
+                                    enter = expandVertically(tween(600)) + fadeIn(tween(450)),
+                                    exit = shrinkVertically(tween(300)) + fadeOut(tween(200))) {
+                                    YearBanner(yearBanner ?: (today.year - 1), Modifier.padding(horizontal = DaytessSpace.page)) { openYearReview(yearBanner ?: (today.year - 1)) }
+                                } })
                         }
-                        Page.HISTORY -> key(historyWindows) { HistoryScreen(pageData, metric, historyPeriod, { metric = it }, { historyPeriod = it }, ::selectHistoryDate, loadHistory, historyWindows) }
+                        Page.HISTORY -> key(historyWindows) { HistoryScreen(pageData, metric, historyPeriod, { metric = it }, { historyPeriod = it }, ::selectHistoryDate, loadHistory, historyWindows,
+                            recommendations = { recommendationsOpen = true }, weekly = { openWeeklyRecap(recapEnd) }, tripId = analyticsTrip(pageData.through)) }
                         Page.SPORT -> {
-                            key(historyWindows) { TrainingScreen(pageData, ::selectTrainingDate, loadHistory, ::openWorkout, historyWindows) { navigate(Page.BAND) } }
+                            key(historyWindows) { TrainingScreen(pageData, ::selectTrainingDate, loadHistory, ::openWorkout, historyWindows, tripId = analyticsTrip(pageData.through)) { navigate(Page.BAND) } }
                         }
                         Page.BAND -> {
                             DeviceScreen(data, connect, sync, find, pair, notifications, setSetting,
-                                retry = { read(data.through) }, saveAlarm = saveAlarm, configure = configureBand,
+                                retry = { read(data.through) }, saveAlarm = saveAlarm, configure = configureBand, selectDevice = selectDevice,
                                 travel = { DeviceTravelEntry(activeJourney, trips.any { it.ended != null }, open = {
                                     startingTravel = true
                                 }, archive = { travelArchive = true }) })
@@ -249,6 +284,33 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                 }
             }
             DaytessNavigation(page, metric, ::navigate, Modifier.align(Alignment.BottomCenter))
+            AnimatedVisibility(recommendationsOpen, modifier = Modifier.fillMaxSize(),
+                enter = fadeIn(tween(280)) + slideInVertically(tween(500, easing = LinearOutSlowInEasing)) { it / 12 },
+                exit = fadeOut(tween(200)) + slideOutVertically(tween(320)) { it / 16 }) {
+                key(historyWindows) { WellnessScreen(pageData, loadHistory, historyWindows, back = { recommendationsOpen = false }, openMetric = { selected, date ->
+                    recommendationsOpen = false
+                    openMetricHistory(selected, HistoryPeriod.WEEK, date)
+                }, goals = { editingGoals = true }, device = { recommendationsOpen = false; navigate(Page.BAND) }, setSetting = setSetting,
+                    tripId = analyticsTrip(pageData.through)) }
+            }
+            AnimatedVisibility(weeklyRecapVisible, modifier = Modifier.fillMaxSize(),
+                enter = fadeIn(tween(300)) + slideInVertically(tween(500, easing = LinearOutSlowInEasing)) { it / 12 },
+                exit = fadeOut(tween(200)) + slideOutVertically(tween(300)) { it / 16 }) {
+                weeklyRecapDate?.let { stamp -> key(historyWindows) {
+                    WeeklyRecapScreen(data, LocalDate.ofEpochDay(stamp), now, activeJourney, loadHistory, historyWindows,
+                        back = { weeklyRecapVisible = false }, changeWeek = { weeklyRecapDate = it.toEpochDay() },
+                        openMetric = { selected, end -> weeklyRecapVisible = false; openMetricHistory(selected, HistoryPeriod.WEEK, end) })
+                } }
+            }
+            AnimatedVisibility(yearReviewVisible, modifier = Modifier.fillMaxSize(),
+                enter = fadeIn(tween(450)) + scaleIn(tween(700, easing = LinearOutSlowInEasing), initialScale = .94f),
+                exit = fadeOut(tween(300)) + scaleOut(tween(400), targetScale = .97f)) {
+                yearReviewYear?.let { year ->
+                    val actualTrips = trips.map { app.openband.analytics.YearTrip(it.id, it.name, it.startDate, it.endDate) }
+                    val yearlyTrips = actualTrips + if (source == DEMO_SOURCE && year >= today.year - 2) demoYearJourneys(year) else emptyList()
+                    key(yearCache) { YearStoryScreen(year, data, yearlyTrips, yearCache, loadHistory) { yearReviewVisible = false } }
+                }
+            }
             key(source) {
             AnimatedVisibility(visible = travelDetail != null, enter = fadeIn(tween(420)) + scaleIn(tween(500), initialScale = .96f),
                 exit = fadeOut(tween(240)), modifier = Modifier.fillMaxSize()) {
@@ -270,7 +332,7 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
                                     if (recap) TravelRecapScreen(trip, travelActionError, firstPageHeight, back = ::backRecap, resume = {
                                         runCatching { travel.resume(trip.id) }.onSuccess { closeTravel(); travelActionError = null }
-                                            .onFailure { travelActionError = "Не удалось продолжить поездку" }
+                                            .onFailure { travelActionError = l(R.string.daytess_could_not_resume_the_trip) }
                                     }, openDay = { date, selected -> travelDetail = null; travelRecapPreview = false; openMetricHistory(selected, HistoryPeriod.DAY, date) })
                                     else TravelScreen(trip, now, travelLoading, travelActionError ?: travelError,
                                         back = ::closeTravel,
@@ -279,7 +341,7 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                                                 travel.finish(trip.id)
                                                 travelActionError = null; finishCovered = false; finishOrigin = origin; finishingJourney = trip
                                                 true
-                                            } catch (_: Exception) { travelActionError = "Не удалось сохранить итоги"; false }
+                                            } catch (_: Exception) { travelActionError = l(R.string.daytess_could_not_save_the_recap); false }
                                         }, finishCovered = finishCovered,
                                         recap = { travelRecapPreview = true }, retry = { travelActionError = null; travelRetry++ },
                                         openDay = { date, selected -> travelDetail = null; openMetricHistory(selected, HistoryPeriod.DAY, date) })

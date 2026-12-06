@@ -51,16 +51,16 @@ internal fun HistoryFact(label: String, value: String, modifier: Modifier = Modi
 internal fun HistoryDayFacts(day: BandDay, metric: Metric, select: (Metric) -> Unit) {
     when (metric) {
         Metric.STEPS -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            HistoryFact("Расстояние", day.distanceKm?.let(::kilometers) ?: "—", Modifier.weight(1f))
-            HistoryFact("Калории ↗", day.kcal?.let { "$it ккал" } ?: "—", Modifier.weight(1f)) { select(Metric.ENERGY) }
-            HistoryFact("Разминка ↗", day.standing?.let { "$it ч" } ?: "—", Modifier.weight(1f)) { select(Metric.STANDING) }
+            HistoryFact(l(R.string.daytess_distance), day.distanceKm?.let(::kilometers) ?: "—", Modifier.weight(1f))
+            HistoryFact(l(R.string.daytess_calories), day.kcal?.let { l(R.string.daytess_text_1_kcal, it) } ?: "—", Modifier.weight(1f)) { select(Metric.ENERGY) }
+            HistoryFact(l(R.string.daytess_move_hours), day.standing?.let { l(R.string.daytess_text_1_h, it) } ?: "—", Modifier.weight(1f)) { select(Metric.STANDING) }
         }
         Metric.PULSE, Metric.OXYGEN, Metric.STRESS -> {
             val samples = historySamples(day, metric)
             if (samples.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                HistoryFact("Минимум", samples.minOf { it.value }.toString(), Modifier.weight(1f))
-                HistoryFact("Максимум", samples.maxOf { it.value }.toString(), Modifier.weight(1f))
-                HistoryFact("Замеров", number(samples.size.toLong()), Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_minimum), samples.minOf { it.value }.toString(), Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_maximum), samples.maxOf { it.value }.toString(), Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_readings), number(samples.size.toLong()), Modifier.weight(1f))
             }
         }
         else -> Unit
@@ -105,13 +105,13 @@ internal fun HistoryNight(night: Night, open: () -> Unit) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(time(night.startMillis / 1000) + " — " + time(night.endMillis / 1000), style = MaterialTheme.typography.titleSmall)
-                    Text(duration(night.sleepMinutes) + " сна", style = MaterialTheme.typography.bodySmall, color = colors.text)
+                    Text(duration(night.sleepMinutes) + l(R.string.daytess_of_sleep_0213), style = MaterialTheme.typography.bodySmall, color = colors.text)
                 }
-                Icon(painterResource(R.drawable.band_arrow_forward), "Подробнее о сне", Modifier.size(18.dp), tint = colors.accent)
+                Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_sleep_details), Modifier.size(18.dp), tint = colors.accent)
             }
             SleepStages(night)
             if (listOf(night.deepMinutes, night.lightMinutes, night.remMinutes).any { it > 0 }) {
-                Text("Глубокий · ${duration(night.deepMinutes)}    REM · ${duration(night.remMinutes)}",
+                Text(l(R.string.daytess_deep_1_rem_2, duration(night.deepMinutes), duration(night.remMinutes)),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }

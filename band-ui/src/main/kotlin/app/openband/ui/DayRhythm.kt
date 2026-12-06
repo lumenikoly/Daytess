@@ -61,13 +61,13 @@ internal fun HomeDayFlow(day: BandDay, now: Instant) {
     Surface(shape = DaytessSpace.metric, color = scheme.surface, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Ритм дня", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                if (ongoing) Text("Сейчас " + now.atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm")),
+                Text(l(R.string.daytess_daily_rhythm), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                if (ongoing) Text(l(R.string.daytess_now) + now.atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm")),
                     style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Canvas(Modifier.fillMaxWidth().height(28.dp).semantics {
-                    contentDescription = "Ритм дня по часам: сон, движение и тренировки. Движение отмечено в часах, когда записаны шаги."
+                    contentDescription = l(R.string.daytess_daily_timeline_sleep_movement_and_workouts_movement_marks_hours_w)
                 }) {
                     fun x(stamp: Long) = (stamp - start) / elapsed * size.width
                     val top = 7.dp.toPx()
@@ -115,7 +115,7 @@ internal fun HomeDayFlow(day: BandDay, now: Instant) {
             }
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(DayMoment.SLEEP to "Сон", DayMoment.MOVEMENT to "Движение", DayMoment.TRAINING to "Тренировка")
+                listOf(DayMoment.SLEEP to l(R.string.daytess_sleep), DayMoment.MOVEMENT to l(R.string.daytess_movement), DayMoment.TRAINING to l(R.string.daytess_workout))
                     .filter { (kind, _) -> spans.any { it.kind == kind } }.forEach { (kind, label) ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             Canvas(Modifier.size(7.dp).clip(CircleShape)) { drawCircle(palette.getValue(kind)) }

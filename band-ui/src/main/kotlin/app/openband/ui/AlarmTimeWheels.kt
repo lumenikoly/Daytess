@@ -28,9 +28,9 @@ internal fun AlarmTimeWheels(hour: Int, minute: Int, enabled: Boolean, changeHou
         Box(Modifier.align(Alignment.Center).width(212.dp).height(cell).clip(DaytessSpace.softControl).background(colors.surface))
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TimeWheel(24, hour, "Часы", cell, enabled, changeHour)
+            TimeWheel(24, hour, l(R.string.daytess_hours), cell, enabled, changeHour)
             Text(":", style = MaterialTheme.typography.headlineMedium, color = colors.text)
-            TimeWheel(60, minute, "Минуты", cell, enabled, changeMinute)
+            TimeWheel(60, minute, l(R.string.daytess_minutes), cell, enabled, changeMinute)
         }
     }
 }
@@ -54,8 +54,8 @@ private fun TimeWheel(count: Int, value: Int, label: String, cell: Dp, enabled: 
             contentDescription = label
             stateDescription = "%02d".format(value)
             if (enabled) customActions = listOf(
-                CustomAccessibilityAction("Увеличить") { scope.launch { list.animateScrollToItem((value + 1).coerceAtMost(count - 1)) }; true },
-                CustomAccessibilityAction("Уменьшить") { scope.launch { list.animateScrollToItem((value - 1).coerceAtLeast(0)) }; true })
+                CustomAccessibilityAction(l(R.string.daytess_increase)) { scope.launch { list.animateScrollToItem((value + 1).coerceAtMost(count - 1)) }; true },
+                CustomAccessibilityAction(l(R.string.daytess_decrease)) { scope.launch { list.animateScrollToItem((value - 1).coerceAtLeast(0)) }; true })
         }) {
         items(count, key = { it }) { number ->
             Box(Modifier.fillMaxWidth().height(cell).clickable(enabled = enabled) {

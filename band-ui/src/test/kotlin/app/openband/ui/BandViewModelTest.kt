@@ -64,6 +64,23 @@ class BandViewModelTest {
         assertEquals(goals, BandViewModel(band).state.value.goals)
     }
 
+    @Test fun switchingBandsClearsOldHistoryAndPendingSync() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.READY, source = "old")
+        model.refresh()
+        runCurrent()
+        assertTrue(model.state.value.awaitingSync)
+        assertFalse(model.state.value.days.isEmpty())
+        model.selectDevice("new")
+        assertEquals("new", model.state.value.status.source)
+        assertTrue(model.state.value.days.isEmpty())
+        assertFalse(model.state.value.awaitingSync)
+        assertNull(model.state.value.syncMessage)
+        runCurrent()
+        assertEquals(9L, model.state.value.days.single().steps)
+        advanceTimeBy(46_000)
+        assertNull(model.state.value.syncMessage)
+    }
+
     private class FakeBand : BandRepository {
         var saved = DailyGoals(8000, 350, 12)
         override fun setSetting(setting: BandSetting, enabled: Boolean) {}
@@ -75,7 +92,10 @@ class BandViewModelTest {
         override fun connect() {}
         override fun sync() { requests++ }
         override fun find(start: Boolean) {}
+        override fun selectDevice(source: String) {
+            current = BandStatus(Connection.OFFLINE, source = source)
+        }
         override suspend fun history(through: LocalDate) =
-            listOf(BandDay(through, 0, emptyList(), emptyList(), emptyList()))
+            listOf(BandDay(through, if (current.source == "new") 9 else 0, emptyList(), emptyList(), emptyList()))
     }
 }

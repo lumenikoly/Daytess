@@ -36,12 +36,12 @@ private fun patternViews(days: List<BandDay>, end: LocalDate): List<PatternView>
     return associations(records).sortedByDescending { abs(it.rho) }.mapNotNull { result ->
         val up = result.rho > 0
         val wording = when (result.kind) {
-            "sleep_steps" -> Triple(if (up) "Больше сна чаще совпадает с большим числом шагов" else "После более долгого сна шагов чаще меньше", "Сон", "Шаги")
-            "steps_sleep" -> Triple(if (up) "После подвижных дней сон чаще дольше" else "После подвижных дней сон чаще короче", "Шаги", "Сон следующей ночи")
-            "stress_sleep" -> Triple(if (up) "При высоких замерах стресса следующая ночь чаще длиннее" else "При высоких замерах стресса следующая ночь чаще короче", "Стресс", "Сон следующей ночи")
-            "workout_sleep" -> Triple(if (up) "После дней с занятиями сон чаще дольше" else "После дней с занятиями сон чаще короче", "Занятия", "Сон следующей ночи")
-            "workout_pulse" -> Triple(if (up) "После дней с занятиями ночной пульс чаще выше" else "После дней с занятиями ночной пульс чаще ниже", "Занятия", "Пульс следующей ночью")
-            "stress_steps" -> Triple(if (up) "Больше шагов чаще совпадает с более высокими замерами стресса" else "Больше шагов чаще совпадает с меньшим стрессом", "Стресс", "Шаги")
+            "sleep_steps" -> Triple(if (up) l(R.string.daytess_more_steps_tend_to_follow_longer_sleep) else l(R.string.daytess_fewer_steps_tend_to_follow_longer_sleep), l(R.string.daytess_sleep), l(R.string.daytess_steps_0290))
+            "steps_sleep" -> Triple(if (up) l(R.string.daytess_sleep_tends_to_be_longer_after_active_days) else l(R.string.daytess_sleep_tends_to_be_shorter_after_active_days), l(R.string.daytess_steps_0290), l(R.string.daytess_sleep_the_following_night))
+            "stress_sleep" -> Triple(if (up) l(R.string.daytess_sleep_tends_to_be_longer_after_high_stress_days) else l(R.string.daytess_sleep_tends_to_be_shorter_after_high_stress_days), l(R.string.daytess_stress), l(R.string.daytess_sleep_the_following_night))
+            "workout_sleep" -> Triple(if (up) l(R.string.daytess_sleep_tends_to_be_longer_after_workouts) else l(R.string.daytess_sleep_tends_to_be_shorter_after_workouts), l(R.string.daytess_sessions), l(R.string.daytess_sleep_the_following_night))
+            "workout_pulse" -> Triple(if (up) l(R.string.daytess_night_heart_rate_tends_to_be_higher_after_workouts) else l(R.string.daytess_night_heart_rate_tends_to_be_lower_after_workouts), l(R.string.daytess_sessions), l(R.string.daytess_heart_rate_the_following_night))
+            "stress_steps" -> Triple(if (up) l(R.string.daytess_stress_tends_to_be_higher_on_days_with_more_steps) else l(R.string.daytess_stress_tends_to_be_lower_on_days_with_more_steps), l(R.string.daytess_stress), l(R.string.daytess_steps_0290))
             else -> return@mapNotNull null
         }
         PatternView(result, patternPairs(result.kind, records), wording.first, wording.second, wording.third,
@@ -63,21 +63,21 @@ internal fun PatternInsights(state: BandScreenState, load: suspend (LocalDate) -
         catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) { failed = true }
     }
-    HomeSheet("Что повторяется", dismiss) {
+    HomeSheet(l(R.string.daytess_patterns), dismiss) {
         when {
             context.loading || (views == null && !failed) -> {
                 PatternMotif()
-                Text("Смотрим на твои дни вместе", style = MaterialTheme.typography.titleMedium)
+                Text(l(R.string.daytess_comparing_records), style = MaterialTheme.typography.titleMedium)
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
             context.failed || failed -> {
-                Text("Не удалось собрать историю", style = MaterialTheme.typography.titleMedium)
-                TextButton(onClick = { retry++ }) { Text("Попробовать ещё раз") }
+                Text(l(R.string.daytess_could_not_load_history_0405), style = MaterialTheme.typography.titleMedium)
+                TextButton(onClick = { retry++ }) { Text(l(R.string.daytess_try_again_0406)) }
             }
             views.isNullOrEmpty() -> {
                 PatternMotif()
-                Text("Пока без явных связей", style = MaterialTheme.typography.headlineSmall)
-                Text("По мере накопления записей здесь появятся наблюдения.", style = MaterialTheme.typography.bodyMedium,
+                Text(l(R.string.daytess_no_patterns_yet), style = MaterialTheme.typography.headlineSmall)
+                Text(l(R.string.daytess_keep_wearing_your_band_to_build_up_data_for_comparison), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> {
@@ -86,11 +86,11 @@ internal fun PatternInsights(state: BandScreenState, load: suspend (LocalDate) -
                     HistoryCard(colors) {
                         Text(view.title, style = MaterialTheme.typography.titleMedium)
                         PatternDots(view, colors)
-                        Text("${view.association.count} дней в истории", style = MaterialTheme.typography.labelSmall,
+                        Text(l(R.string.daytess_text_1_days_in_history, view.association.count), style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                Text("Связь в записях не объясняет её причину.", style = MaterialTheme.typography.bodySmall,
+                Text(l(R.string.daytess_a_connection_does_not_mean_one_causes_the_other), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
@@ -122,7 +122,7 @@ private fun PatternDots(view: PatternView, colors: MetricColors) {
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(view.y + " ↑", style = MaterialTheme.typography.labelSmall, color = colors.text)
         Canvas(Modifier.fillMaxWidth().height(116.dp).semantics {
-            contentDescription = "Совместные наблюдения: ${view.x}, ${view.y}. Точек: ${sorted.size}"
+            contentDescription = l(R.string.daytess_paired_observations_1_2_points_3, view.x, view.y, sorted.size)
         }) {
             val margin = 8.dp.toPx()
             val bottom = size.height - margin

@@ -25,7 +25,7 @@ private fun metricComparison(state: BandScreenState, metric: Metric, now: Instan
         Metric.SLEEP -> {
             current = day.sleepMinutes?.takeIf { it > 0 } ?: return null
             history.forEach { record -> record.sleepMinutes?.takeIf { it > 0 }?.let { reference[record.date] = it.toDouble() } }
-            caption = "По предыдущим ночам"
+            caption = l(R.string.daytess_based_on_previous_nights)
         }
         Metric.STEPS -> {
             val hour = now.atZone(zone).hour
@@ -45,7 +45,7 @@ private fun metricComparison(state: BandScreenState, metric: Metric, now: Instan
             }
             current = prefix(day) ?: return null
             history.forEach { record -> prefix(record)?.let { reference[record.date] = it.toDouble() } }
-            caption = "Шаги к %02d:00 в прошлые дни".format(hour)
+            caption = l(R.string.daytess_steps_by_02d_00_on_previous_days).format(hour)
         }
         Metric.PULSE, Metric.STRESS, Metric.OXYGEN -> {
             val samples = historySamples(day, metric).filter { it.epochSeconds <= now.epochSecond }
@@ -66,7 +66,7 @@ private fun metricComparison(state: BandScreenState, metric: Metric, now: Instan
                 if (matching.size >= minimum && (minimum == 1 || matching.last().epochSeconds - matching.first().epochSeconds >= 1200))
                     distribution(matching.map { it.value })?.median?.let { reference[record.date] = it }
             }
-            caption = "Обычно в %02d:%02d–%02d:%02d".format(from / 60, from % 60, until / 60, until % 60)
+            caption = l(R.string.daytess_usually_at_02d_02d_02d_02d).format(from / 60, from % 60, until / 60, until % 60)
         }
         else -> return null
     }
@@ -76,11 +76,11 @@ private fun metricComparison(state: BandScreenState, metric: Metric, now: Instan
     val high = current > profile.high && delta >= threshold
     val low = current < profile.low && delta <= -threshold
     val title = when (metric) {
-        Metric.SLEEP -> when { high -> "Сна больше обычного"; low -> "Сна меньше обычного"; else -> "Сон как обычно" }
-        Metric.STEPS -> when { high -> "Шагов больше обычного"; low -> "Шагов меньше обычного"; else -> "В привычном темпе" }
-        Metric.STRESS -> when { high -> "Стресс выше обычного"; low -> "Стресс ниже обычного"; else -> "Стресс как обычно" }
-        Metric.PULSE -> when { high -> "Пульс выше обычного"; low -> "Пульс ниже обычного"; else -> "Пульс как обычно" }
-        else -> when { high -> "Кислород выше обычного"; low -> "Кислород ниже обычного"; else -> "Кислород как обычно" }
+        Metric.SLEEP -> when { high -> l(R.string.daytess_more_sleep_than_usual); low -> l(R.string.daytess_less_sleep_than_usual_0305); else -> l(R.string.daytess_sleep_as_usual) }
+        Metric.STEPS -> when { high -> l(R.string.daytess_more_steps_than_usual); low -> l(R.string.daytess_fewer_steps_than_usual); else -> l(R.string.daytess_at_your_usual_pace) }
+        Metric.STRESS -> when { high -> l(R.string.daytess_stress_above_usual); low -> l(R.string.daytess_stress_below_usual); else -> l(R.string.daytess_stress_as_usual) }
+        Metric.PULSE -> when { high -> l(R.string.daytess_heart_rate_above_usual); low -> l(R.string.daytess_heart_rate_below_usual); else -> l(R.string.daytess_heart_rate_as_usual) }
+        else -> when { high -> l(R.string.daytess_oxygen_above_usual); low -> l(R.string.daytess_oxygen_below_usual); else -> l(R.string.daytess_oxygen_as_usual) }
     }
     return MetricComparison(current, profile, title, caption)
 }
@@ -93,17 +93,17 @@ internal fun HomeMetricInsight(state: BandScreenState, metric: Metric) {
     fun value(amount: Long) = when (metric) {
         Metric.SLEEP -> duration(amount)
         Metric.STEPS -> number(amount)
-        Metric.OXYGEN -> "$amount %"
-        Metric.PULSE -> "$amount уд/мин"
-        else -> "$amount из 100"
+        Metric.OXYGEN -> "${amount} %"
+        Metric.PULSE -> l(R.string.daytess_text_1_bpm, amount)
+        else -> l(R.string.daytess_text_1_out_of_100, amount)
     }
     val low = comparison.profile.low.roundToLong()
     val high = comparison.profile.high.roundToLong()
     val range = when (metric) {
         Metric.SLEEP -> value(low) + " — " + value(high)
-        Metric.PULSE -> "$low–$high уд/мин"
-        Metric.OXYGEN -> "$low–$high %"
-        Metric.STRESS -> "$low–$high из 100"
+        Metric.PULSE -> l(R.string.daytess_text_1_2_bpm, low, high)
+        Metric.OXYGEN -> "${low}–${high} %"
+        Metric.STRESS -> l(R.string.daytess_text_1_2_out_of_100, low, high)
         else -> number(low) + "–" + number(high)
     }
     HistoryCard(colors, spacing = 10.dp) {
@@ -111,12 +111,12 @@ internal fun HomeMetricInsight(state: BandScreenState, metric: Metric) {
         IntervalPlot(comparison.profile.low, comparison.profile.high, comparison.value.toDouble(), comparison.title, colors.accent)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(when (metric) { Metric.SLEEP -> "Сегодня"; Metric.STEPS -> "К этому часу"; Metric.OXYGEN -> "Последний замер"; else -> "Типичный замер за час" },
+                Text(when (metric) { Metric.SLEEP -> l(R.string.daytess_today_0120); Metric.STEPS -> l(R.string.daytess_by_this_time); Metric.OXYGEN -> l(R.string.daytess_latest_reading); else -> l(R.string.daytess_typical_reading_this_hour) },
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(value(comparison.value), style = MaterialTheme.typography.titleMedium)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text("Обычный диапазон", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(l(R.string.daytess_usual_range), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(range, style = MaterialTheme.typography.titleSmall)
             }
         }

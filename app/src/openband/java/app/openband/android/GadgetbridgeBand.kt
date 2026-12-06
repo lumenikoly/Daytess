@@ -1,5 +1,8 @@
 package app.openband.android
 
+import app.openband.ui.l
+import app.openband.ui.R as UiR
+
 import app.openband.api.*
 import nodomain.freeyourgadget.gadgetbridge.BuildConfig
 import app.openband.analytics.HourlyStepCache
@@ -47,7 +50,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
         }
     }
     private fun demoAlarms(): List<BandAlarm> = (0 until 10).mapNotNull { slot ->
-        val raw = demoPrefs.getString("alarm_$slot", if (slot == 0) "7,30,31,true,false" else if (slot == 1) "9,0,96,false,false" else null) ?: return@mapNotNull null
+        val raw = demoPrefs.getString("alarm_${slot}", if (slot == 0) "7,30,31,true,false" else if (slot == 1) "9,0,96,false,false" else null) ?: return@mapNotNull null
         if (raw == "deleted") return@mapNotNull null
         val parts = raw.split(',')
         if (parts.size != 5) return@mapNotNull null
@@ -61,14 +64,14 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                 "${alarm.hour},${alarm.minute},${alarm.days},${alarm.enabled},${alarm.smart}").apply()
             return
         }
-        val device = checkNotNull(band()?.takeIf { it.isInitialized && !it.isBusy }) { "Подключи браслет для сохранения" }
+        val device = checkNotNull(band()?.takeIf { it.isInitialized && !it.isBusy }) { l(UiR.string.daytess_connect_your_band_to_save) }
         val alarms = DBHelper.getAlarms(device).toMutableList()
         if (alarms.isEmpty()) {
             alarms += nodomain.freeyourgadget.gadgetbridge.util.AlarmUtils.readAlarmsFromPrefs(device)
             alarms.forEach { DBHelper.store(it) }
         }
         DBHelper.fillMissingAlarms(device, alarms)
-        val target = checkNotNull(alarms.find { it.position == alarm.slot }) { "Нет свободного места для будильника" }
+        val target = checkNotNull(alarms.find { it.position == alarm.slot }) { l(UiR.string.daytess_no_free_alarm_slots) }
         target.hour = alarm.hour; target.minute = alarm.minute; target.repetition = alarm.days
         target.enabled = !delete && alarm.enabled; target.unused = delete
         target.smartWakeup = device.deviceCoordinator.supportsSmartWakeup(device, alarm.slot) && alarm.smart
@@ -82,12 +85,18 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
     private data class CachedDay(val input: DayInput, val result: BandDay)
     private val dayCache = android.util.LruCache<DayKey, CachedDay>(21)
 
-    private fun band() = app.deviceManager.devices.firstOrNull { it.type == DeviceType.MIBAND10 }
+    private fun band() = app.daytessBand()
+
+    override fun selectDevice(source: String) {
+        if (app.daytessBands().none { it.address == source }) return
+        app.defaultSharedPreferences.edit().putString(ACTIVE_BAND, source).apply()
+    }
 
     private val settingKeys = mapOf(
         BandSetting.SLEEP_MONITORING to Pref.PREF_HEARTRATE_USE_FOR_SLEEP_DETECTION,
         BandSetting.STRESS_MONITORING to Pref.PREF_HEARTRATE_STRESS_MONITORING,
         BandSetting.MOVE_REMINDERS to Pref.PREF_INACTIVITY_ENABLE,
+        BandSetting.STRESS_REMINDERS to Pref.PREF_HEARTRATE_STRESS_RELAXATION_REMINDER,
     )
 
     override fun setSetting(setting: BandSetting, enabled: Boolean) {
@@ -104,7 +113,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
         val device = band() ?: return if (demo) BandStatus(Connection.READY, battery = 78,
             lastTransferMillis = demoPrefs.getLong("transfer", demoInitialTransfer), notificationAccess = true,
             source = DEMO_SOURCE, settings = BandSetting.entries.associateWith { demoPrefs.getBoolean(it.name, it != BandSetting.MOVE_REMINDERS) },
-            alarms = demoAlarms(), alarmSlots = 10, smartAlarm = true) else BandStatus()
+            alarms = demoAlarms(), alarmSlots = 10, smartAlarm = true, deviceName = "Smart Band 10") else BandStatus()
         val connection = when {
             device.isInitialized -> Connection.READY
             device.isConnecting || device.isConnected -> Connection.CONNECTING
@@ -119,7 +128,10 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
             settings, device.address, alarms = DBHelper.getAlarms(device).ifEmpty {
                 nodomain.freeyourgadget.gadgetbridge.util.AlarmUtils.readAlarmsFromPrefs(device) }.filter { !it.unused }.map {
                 BandAlarm(it.position, it.hour, it.minute, it.repetition, it.enabled, it.smartWakeup) },
-            alarmSlots = device.deviceCoordinator.getAlarmSlotCount(device), smartAlarm = device.deviceCoordinator.supportsSmartWakeup(device, 0))
+            alarmSlots = device.deviceCoordinator.getAlarmSlotCount(device), smartAlarm = device.deviceCoordinator.supportsSmartWakeup(device, 0),
+            deviceName = app.getString(device.deviceCoordinator.deviceNameResource),
+            devices = app.daytessBands().map { BandDevice(it.address, it.aliasOrName) },
+            experimental = device.deviceCoordinator.isExperimental)
     }
 
     override fun goals() = ActivityUser().let { DailyGoals(it.stepsGoal, it.caloriesBurntGoal, it.standingTimeGoalHours) }
@@ -240,7 +252,8 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                     val input = DayInput(samples.flatMap {
                         listOf(it.timestamp, it.rawKind, it.kind.ordinal, it.steps, it.distanceCm, it.activeCalories, it.heartRate)
                     }, overlapping, dayWorkouts, summary.flatMap { listOf(it.steps, it.activeCalories, it.standing,
-                        it.spo2Avg, it.stressAvg, it.hrResting) }, dayOxygen, dayStress, stepLength)
+                        it.spo2Avg, it.stressAvg, it.hrResting, it.vitalityCurrent, it.vitalityIncreaseLight,
+                        it.vitalityIncreaseModerate, it.vitalityIncreaseHigh) }, dayOxygen, dayStress, stepLength)
                     dayCache.get(key)?.takeIf { it.input == input }?.let { return@map it.result }
                     val pulse = samples.filter { HeartRateUtils.getInstance().isValidHeartRateValue(it.heartRate) }
                         .map { Pulse(it.timestamp.toLong(), it.heartRate) }.sortedBy { it.epochSeconds }
@@ -271,7 +284,13 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                         zoneId = dayZone.id,
                         restingBpm = summary.firstNotNullOfOrNull { it.hrResting?.takeIf { bpm -> bpm in 1..249 } },
                         averageOxygen = summary.firstNotNullOfOrNull { it.spo2Avg?.takeIf { value -> value in 1..100 } },
-                        averageStress = summary.firstNotNullOfOrNull { it.stressAvg?.takeIf { value -> value in 1..100 } }).also { dayCache.put(key, CachedDay(input, it)) }
+                        averageStress = summary.firstNotNullOfOrNull { it.stressAvg?.takeIf { value -> value in 1..100 } },
+                        vitality = Vitality(
+                            summary.firstNotNullOfOrNull { it.vitalityCurrent?.takeIf { value -> value in 0..10000 } },
+                            summary.firstNotNullOfOrNull { it.vitalityIncreaseLight?.takeIf { value -> value in 0..255 } },
+                            summary.firstNotNullOfOrNull { it.vitalityIncreaseModerate?.takeIf { value -> value in 0..255 } },
+                            summary.firstNotNullOfOrNull { it.vitalityIncreaseHigh?.takeIf { value -> value in 0..255 } },
+                        ).takeIf { it.score != null || it.gained != null }).also { dayCache.put(key, CachedDay(input, it)) }
                 }
             }
         }

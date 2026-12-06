@@ -14,10 +14,12 @@ private val hexKey = Regex("[0-9a-fA-F]{32}")
 fun pairingKey(input: String): String? =
     input.trim().removePrefix("0x").takeIf(hexKey::matches)
 
-enum class BandSetting { SLEEP_MONITORING, STRESS_MONITORING, MOVE_REMINDERS }
-enum class BandConfig { DISPLAY, HEALTH, QUIET, NOTIFICATIONS, ALARMS, ALL, WATCHFACES, APPS, INSTALL_WATCHFACE, INSTALL_APP }
+enum class BandSetting { SLEEP_MONITORING, STRESS_MONITORING, MOVE_REMINDERS, STRESS_REMINDERS }
+enum class BandConfig { BACKUP, NOTIFICATION_APPS, DISPLAY, HEALTH, QUIET, NOTIFICATIONS, ALARMS, ALL, WATCHFACES, APPS, INSTALL_WATCHFACE, INSTALL_APP }
 data class BandAlarm(val slot: Int, val hour: Int, val minute: Int, val days: Int = 0,
                      val enabled: Boolean = true, val smart: Boolean = false)
+
+data class BandDevice(val source: String, val name: String)
 
 data class BandStatus(
     val connection: Connection = Connection.UNPAIRED,
@@ -32,6 +34,9 @@ data class BandStatus(
     val alarms: List<BandAlarm> = emptyList(),
     val alarmSlots: Int = 0,
     val smartAlarm: Boolean = false,
+    val deviceName: String = "Xiaomi Smart Band",
+    val devices: List<BandDevice> = emptyList(),
+    val experimental: Boolean = false,
 )
 
 data class Pulse(val epochSeconds: Long, val bpm: Int)
@@ -62,6 +67,11 @@ data class DailyGoals(val steps: Int, val kcal: Int, val standing: Int) {
     val valid get() = steps in 1..100000 && kcal in 1..10000 && standing in 1..24
 }
 
+/** Native Xiaomi values, not an estimate of the proprietary Vitality algorithm. */
+data class Vitality(val score: Int?, val light: Int?, val moderate: Int?, val high: Int?) {
+    val gained: Int? get() = if (light != null && moderate != null && high != null) light + moderate + high else null
+}
+
 fun standingHours(bitmap: Int): Int = Integer.bitCount(bitmap and 0xFFFFFF)
 
 data class BandDay(
@@ -88,11 +98,13 @@ data class BandDay(
     val timelineNights: List<Night> = nights,
     val restingBpm: Int? = null,
     val travelId: String? = null,
+    val vitality: Vitality? = null,
 ) {
     val sleepMinutes: Long? get() = nights.takeIf { it.isNotEmpty() }?.sumOf { it.sleepMinutes }
 }
 
 interface BandRepository {
+    fun selectDevice(source: String) {}
     fun saveAlarm(alarm: BandAlarm, delete: Boolean = false) {}
     fun setSetting(setting: BandSetting, enabled: Boolean)
     fun goals(): DailyGoals

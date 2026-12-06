@@ -52,15 +52,21 @@
     <uses-permission android:name="app.comaps.fdroid.permission.READ_NAVIGATION_DATA" tools:node="remove" />
     <uses-permission android:name="app.comaps.google.permission.READ_NAVIGATION_DATA" tools:node="remove" />
 
-    <application android:icon="@drawable/openband_launcher" android:roundIcon="@drawable/openband_launcher"
+    <application android:icon="@mipmap/daytess_launcher" android:roundIcon="@mipmap/daytess_launcher_round"
         tools:replace="android:icon,android:roundIcon">
-        <activity android:name="app.openband.android.OpenBandActivity" android:exported="true" android:launchMode="singleTop">
+        <provider android:name="app.openband.android.DaytessResourcesProvider"
+            android:authorities="${applicationId}.daytess-resources" android:exported="false" />
+        <activity android:name="app.openband.android.OpenBandActivity" android:exported="true" android:launchMode="singleTop" android:theme="@style/DaytessSplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
         <activity android:name=".activities.ControlCenterv2" tools:node="remove" />
+        <activity android:name="app.openband.android.BackupActivity" android:exported="false" />
+        <activity android:name="app.openband.android.BandVibrationsActivity" android:exported="false" />
+        <activity android:name="app.openband.android.NotificationAppsActivity" android:exported="false" />
+        <activity android:name="app.openband.android.BandSettingsActivity" android:exported="false" />
         <activity android:name="app.openband.android.BandKeyActivity" android:exported="false" />
         <activity android:name=".activities.AuthKeyActivity" tools:node="remove" />
         <activity-alias android:name=".activities.AuthKeyActivity" android:exported="false"

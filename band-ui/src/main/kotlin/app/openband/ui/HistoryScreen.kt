@@ -42,7 +42,8 @@ import kotlin.math.roundToLong
 @Composable
 internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: HistoryPeriod,
                            selectMetric: (Metric) -> Unit, selectPeriod: (HistoryPeriod) -> Unit,
-                           read: (LocalDate) -> Unit, loadHistory: suspend (LocalDate) -> List<BandDay>, windows: HistoryWindowCache) {
+                           read: (LocalDate) -> Unit, loadHistory: suspend (LocalDate) -> List<BandDay>, windows: HistoryWindowCache,
+                           recommendations: () -> Unit, weekly: () -> Unit, tripId: String? = null) {
     var choosingDate by rememberSaveable { mutableStateOf(false) }
     var profileOpen by rememberSaveable { mutableStateOf(false) }
     var nightStart by rememberSaveable(state.through) { mutableStateOf<Long?>(null) }
@@ -50,11 +51,11 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
     var retry by remember { mutableIntStateOf(0) }
     var movementMenu by remember { mutableStateOf(false) }
     var patternsOpen by rememberSaveable { mutableStateOf(false) }
-    var travelScope by rememberSaveable { mutableStateOf(TravelScope.ORDINARY) }
+    val travelScope = if (tripId != null) TravelScope.TRAVEL else TravelScope.ORDINARY
     val rawWindow = historyWindow(state, period, retry, loadHistory, cache = windows)
     val rawContext = analysisContext(state, 31, loadHistory, windows)
-    val window = rawWindow.copy(days = rawWindow.days.filter { period == HistoryPeriod.DAY || travelScope.includes(it) })
-    val context = rawContext.copy(days = rawContext.days.filter { period == HistoryPeriod.DAY || travelScope.includes(it) })
+    val window = rawWindow.copy(days = rawWindow.days.filter { period == HistoryPeriod.DAY || it.travelId == tripId })
+    val context = rawContext.copy(days = rawContext.days.filter { period == HistoryPeriod.DAY || it.travelId == tripId })
     val end = state.through
     val colors = categoryColors(metric.category())
     val day = window.days.lastOrNull { it.date == end }
@@ -79,34 +80,38 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("История", Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge.copy(
+            Text(l(R.string.daytess_statistics), Modifier.weight(1f), style = MaterialTheme.typography.headlineLarge.copy(
                 fontFamily = dayGreetingFont, fontStyle = FontStyle.Normal, fontWeight = FontWeight.SemiBold,
                 fontSize = 32.sp, letterSpacing = (-.8).sp))
-            if (end != LocalDate.now()) TextButton(onClick = { read(LocalDate.now()) }, shape = CircleShape) { Text("Сегодня") }
+            if (end != LocalDate.now()) TextButton(onClick = { read(LocalDate.now()) }, shape = CircleShape) { Text(l(R.string.daytess_today_0120)) }
             Surface(onClick = { choosingDate = true }, shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-                Box(Modifier.size(44.dp).semantics { contentDescription = "Выбрать дату" }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(44.dp).semantics { contentDescription = l(R.string.daytess_choose_a_date) }, contentAlignment = Alignment.Center) {
                     CalendarGlyph()
                 }
             }
         }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WellnessEntry(recommendations, Modifier.weight(1f))
+            WeeklyEntry(weekly, Modifier.weight(1f))
+        }
         HistoryMetrics(metric, selectMetric)
         HistorySegments(HistoryPeriod.entries, period, HistoryPeriod::title, colors, selectPeriod)
         HistoryDates(end, period, { choosingDate = true }, read)
-        if (period != HistoryPeriod.DAY && rawWindow.days.any { it.travelId != null })
-            HistorySegments(TravelScope.entries, travelScope, TravelScope::title, colors) { travelScope = it; selected = null }
-        if (period == HistoryPeriod.DAY && day?.travelId != null) Text("День путешествия",
+        if (period != HistoryPeriod.DAY && tripId != null) Text(l(R.string.daytess_travelling),
+            style = MaterialTheme.typography.labelSmall, color = colors.accent)
+        if (period == HistoryPeriod.DAY && day?.travelId != null) Text(l(R.string.daytess_travel_day),
             style = MaterialTheme.typography.labelSmall, color = colors.accent)
         if (state.error != null || window.failed) Row(Modifier.fillMaxWidth().clip(DaytessSpace.softControl)
             .background(MaterialTheme.colorScheme.errorContainer).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Не все записи удалось загрузить", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-            TextButton(onClick = { if (state.error != null) read(end) else retry++ }) { Text("Повторить") }
+            Text(l(R.string.daytess_some_records_could_not_be_loaded), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { if (state.error != null) read(end) else retry++ }) { Text(l(R.string.daytess_retry)) }
         }
         HistoryCard(colors, loading = window.loading) {
             Row(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(historyIcon(metric)), null, Modifier.size(19.dp), tint = colors.text)
                 Box(Modifier.weight(1f)) {
                     Row(Modifier.clip(CircleShape).then(if (metric.category() == Category.ACTIVITY)
-                        Modifier.clickable(role = Role.Button, onClickLabel = "Выбрать показатель движения") { movementMenu = true } else Modifier)
+                        Modifier.clickable(role = Role.Button, onClickLabel = l(R.string.daytess_choose_an_activity_metric)) { movementMenu = true } else Modifier)
                         .padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(metric.title, style = MaterialTheme.typography.titleSmall, color = colors.text)
                         if (metric.category() == Category.ACTIVITY) Icon(painterResource(R.drawable.band_chevron_left), null,
@@ -123,10 +128,10 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
                 if (selectedPoint?.date != null) Box(Modifier.height(32.dp).clip(CircleShape).clickable(role = Role.Button) {
                     selectPeriod(HistoryPeriod.DAY); read(selectedPoint.date)
                 }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                    Text("Открыть день", style = MaterialTheme.typography.labelSmall, color = colors.text)
+                    Text(l(R.string.daytess_open_day), style = MaterialTheme.typography.labelSmall, color = colors.text)
                 }
                 if (selected != null) Box(Modifier.height(32.dp).widthIn(min = 32.dp).clip(CircleShape).clickable(role = Role.Button) { selected = null }
-                    .semantics { contentDescription = "Снять выбор значения" }
+                    .semantics { contentDescription = l(R.string.daytess_clear_selection) }
                     .padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.band_close), null, Modifier.size(16.dp), colors.text)
                 }
@@ -134,11 +139,11 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(selectedPoint?.label ?: when {
                     period != HistoryPeriod.DAY && metric.isCumulative() && rawWindow.days.any { it.travelId != null } && travelScope != TravelScope.ALL ->
-                        if (travelScope == TravelScope.ORDINARY) "За обычные дни" else "В поездках за период"
-                    period != HistoryPeriod.DAY && metric.isCumulative() -> "Всего за ${period.days} дней"
-                    period != HistoryPeriod.DAY -> "В среднем по дням"
-                    metric in listOf(Metric.PULSE, Metric.OXYGEN, Metric.STRESS) -> "В среднем за день"
-                    else -> "За день"
+                        if (travelScope == TravelScope.ORDINARY) l(R.string.daytess_ordinary_days) else l(R.string.daytess_trips_in_this_period)
+                    period != HistoryPeriod.DAY && metric.isCumulative() -> l(R.string.daytess_total_over_1_days, period.days)
+                    period != HistoryPeriod.DAY -> l(R.string.daytess_daily_averages)
+                    metric in listOf(Metric.PULSE, Metric.OXYGEN, Metric.STRESS) -> l(R.string.daytess_daily_average)
+                    else -> l(R.string.daytess_daily_total_0230)
                 }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                     AnimatedContent(value, label = "History value", transitionSpec = { fadeIn(tween(160)).togetherWith(fadeOut(tween(100))) },
@@ -153,7 +158,7 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
             when {
                 period == HistoryPeriod.DAY && metric == Metric.SLEEP && !day?.nights.isNullOrEmpty() -> {
                     val night = day.nights.maxBy { it.sleepMinutes }
-                    Text(if (night.stages.isNotEmpty()) "Сон и пробуждения" else "Распределение фаз", style = MaterialTheme.typography.labelSmall, color = colors.text)
+                    Text(if (night.stages.isNotEmpty()) l(R.string.daytess_sleep_and_awakenings) else l(R.string.daytess_sleep_stages), style = MaterialTheme.typography.labelSmall, color = colors.text)
                     HomeSleepRibbon(night)
                     if (night.stages.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Text(time(night.startMillis / 1000), style = MaterialTheme.typography.labelSmall)
@@ -172,25 +177,25 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
                         HistoryChart(points, metric, period, selected, if (period == HistoryPeriod.DAY) null else goal,
                             gap = 600f / seconds, dayTicks = dayTicks) { selected = it }
                     }
-                    if (period != HistoryPeriod.DAY && goal != null) Text("Пунктир — ${number(goal.toLong())} ${historyUnit(metric)} в день",
+                    if (period != HistoryPeriod.DAY && goal != null) Text(l(R.string.daytess_dashed_line_1_2_per_day, number(goal.toLong()), historyUnit(metric)),
                         style = MaterialTheme.typography.labelSmall, color = colors.text)
-                    Text(if (measured.isEmpty() && !window.loading) "За этот период нет записей"
-                        else if (selected == null) (if (period == HistoryPeriod.DAY) "Коснись графика, чтобы посмотреть время" else "Выбери день на графике")
-                        else if (selectedPoint?.value == null && period != HistoryPeriod.DAY && rawWindow.days.any { it.date == selectedPoint?.date && !travelScope.includes(it) })
-                            "День вне выбранной группы"
-                        else if (selectedPoint?.value == null) "${if (period == HistoryPeriod.DAY) "За этот час" else "За этот день"} нет записи" else "Проведи по графику, чтобы сравнить",
+                    Text(if (measured.isEmpty() && !window.loading) l(R.string.daytess_no_records_for_this_period)
+                        else if (selected == null) (if (period == HistoryPeriod.DAY) l(R.string.daytess_touch_the_chart_to_view_the_time) else l(R.string.daytess_choose_a_day_on_the_chart))
+                        else if (selectedPoint?.value == null && period != HistoryPeriod.DAY && rawWindow.days.any { it.date == selectedPoint?.date && it.travelId != tripId })
+                            if (tripId == null) l(R.string.daytess_travel_day) else l(R.string.daytess_outside_this_trip)
+                        else if (selectedPoint?.value == null) l(R.string.daytess_text_1_no_record, if (period == HistoryPeriod.DAY) l(R.string.daytess_this_hour) else l(R.string.daytess_this_day)) else l(R.string.daytess_slide_along_the_chart_to_compare),
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                value == null && !window.loading -> Text("Нет данных за этот день", style = MaterialTheme.typography.bodyMedium,
+                value == null && !window.loading -> Text(l(R.string.daytess_no_data_for_this_day), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
-                metric == Metric.STEPS -> Text("Почасовых записей пока нет", style = MaterialTheme.typography.bodySmall,
+                metric == Metric.STEPS -> Text(l(R.string.daytess_no_hourly_records_yet), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (measured.isNotEmpty()) {
                 if (period != HistoryPeriod.DAY) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        HistoryFact("В среднем", historyNumber(measured.average().roundToLong(), metric), Modifier.weight(1f))
-                        HistoryFact("Дней с записями", "${measured.size} из ${period.days}", Modifier.weight(1f))
+                        HistoryFact(l(R.string.daytess_average), historyNumber(measured.average().roundToLong(), metric), Modifier.weight(1f))
+                        HistoryFact(l(R.string.daytess_days_recorded), l(R.string.daytess_text_1_of_2, measured.size, period.days), Modifier.weight(1f))
                     }
                 } else HistoryDayFacts(day!!, metric, selectMetric)
                 if (period == HistoryPeriod.DAY && goal != null && total != null) {
@@ -198,7 +203,7 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
                         LinearProgressIndicator(progress = { (total.toFloat() / goal.coerceAtLeast(1)).coerceIn(0f, 1f) },
                             modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape), color = colors.accent,
                             trackColor = colors.medium.copy(alpha = .2f), drawStopIndicator = {})
-                        Text("На день задумано ${number(goal.toLong())} ${historyUnit(metric)}", style = MaterialTheme.typography.labelSmall, color = colors.text)
+                        Text(l(R.string.daytess_daily_goal_1_2, number(goal.toLong()), historyUnit(metric)), style = MaterialTheme.typography.labelSmall, color = colors.text)
                     }
                 }
             }
@@ -212,11 +217,11 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
             HistoryNight(night) { nightStart = night.startMillis }
         }
         if (!context.loading && context.days.count { it.date < end && historyValue(it, metric) != null } < 5)
-            HistoryAction("Твой обычный диапазон", "Появится с накоплением записей", R.drawable.band_bar_chart, colors) { profileOpen = true }
-        HistoryAction("Что повторяется", "Связи между сном и активностью", R.drawable.band_bar_chart, colors) { patternsOpen = true }
+            HistoryAction(l(R.string.daytess_your_usual_range), l(R.string.daytess_not_enough_data_to_compare_yet), R.drawable.band_bar_chart, colors) { profileOpen = true }
+        HistoryAction(l(R.string.daytess_patterns), l(R.string.daytess_connections_between_sleep_and_activity), R.drawable.band_bar_chart, colors) { patternsOpen = true }
     }
     if (choosingDate) HomeDatePicker(end, { choosingDate = false }) { choosingDate = false; read(it) }
-    if (profileOpen) HistoryDetailsSheet("Твой обычный диапазон", { profileOpen = false }) {
+    if (profileOpen) HistoryDetailsSheet(l(R.string.daytess_your_usual_range), { profileOpen = false }) {
         ProfilePanel(state, metric, initiallyExpanded = true, showToggle = false, load = loadHistory)
     }
     if (patternsOpen) PatternInsights(state, loadHistory, windows) { patternsOpen = false }
@@ -242,7 +247,7 @@ private fun HistoryMetrics(metric: Metric, select: (Metric) -> Unit) {
                 Box(Modifier.size(38.dp).graphicsLayer { scaleX = scale; scaleY = scale }.background(fill, CircleShape), contentAlignment = Alignment.Center) {
                     Icon(painterResource(historyIcon(item)), null, Modifier.size(20.dp), tint = if (active) colors.text else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(if (item == Metric.STEPS) "Движение" else if (item == Metric.OXYGEN) "Кислород" else item.title,
+                Text(if (item == Metric.STEPS) l(R.string.daytess_movement) else if (item == Metric.OXYGEN) l(R.string.daytess_oxygen) else item.title,
                     style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
                     color = if (active) colors.text else MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -271,7 +276,7 @@ internal fun HistoryDates(date: LocalDate, period: HistoryPeriod, choose: () -> 
     val today = LocalDate.now()
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = { read(date.minusDays(period.days.toLong())) }) {
-            Icon(painterResource(R.drawable.band_chevron_left), if (period == HistoryPeriod.DAY) "Предыдущий день" else "Предыдущий период", Modifier.size(21.dp))
+            Icon(painterResource(R.drawable.band_chevron_left), if (period == HistoryPeriod.DAY) l(R.string.daytess_previous_day) else l(R.string.daytess_previous_period), Modifier.size(21.dp))
         }
         TextButton(onClick = choose, shape = CircleShape, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
             val start = date.minusDays(period.days - 1L)
@@ -281,7 +286,7 @@ internal fun HistoryDates(date: LocalDate, period: HistoryPeriod, choose: () -> 
                 color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
         }
         IconButton(onClick = { read(minOf(today, date.plusDays(period.days.toLong()))) }, enabled = date < today) {
-            Icon(painterResource(R.drawable.band_arrow_forward), if (period == HistoryPeriod.DAY) "Следующий день" else "Следующий период", Modifier.size(21.dp))
+            Icon(painterResource(R.drawable.band_arrow_forward), if (period == HistoryPeriod.DAY) l(R.string.daytess_next_day) else l(R.string.daytess_next_period), Modifier.size(21.dp))
         }
     }
 }

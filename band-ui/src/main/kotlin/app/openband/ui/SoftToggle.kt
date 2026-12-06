@@ -20,14 +20,14 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 internal fun SoftToggle(checked: Boolean, change: ((Boolean) -> Unit)?, enabled: Boolean = true,
-                        category: Category = Category.DEVICE, label: String = "Переключатель") {
+                        category: Category = Category.DEVICE, label: String = l(R.string.daytess_switch)) {
     val colors = categoryColors(category)
     val scheme = MaterialTheme.colorScheme
     val position by animateFloatAsState(if (checked) 1f else 0f, tween(180), label = "Toggle position")
     val track by animateColorAsState(if (checked) colors.medium.copy(alpha = .65f) else scheme.outlineVariant.copy(alpha = .55f), tween(180), label = "Toggle tint")
     val touch = if (change == null) Modifier.clearAndSetSemantics { } else Modifier
         .toggleable(checked, enabled = enabled, role = Role.Switch, onValueChange = change)
-        .semantics { contentDescription = label; stateDescription = if (checked) "Включено" else "Выключено" }
+        .semantics { contentDescription = label; stateDescription = if (checked) l(R.string.daytess_on) else l(R.string.daytess_off) }
     Box(Modifier.size(width = 56.dp, height = 44.dp).then(touch), contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(width = 46.dp, height = 27.dp)) {
             val alpha = if (enabled) 1f else .38f

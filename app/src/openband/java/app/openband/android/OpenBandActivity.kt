@@ -1,5 +1,8 @@
 package app.openband.android
 
+import app.openband.ui.l
+import app.openband.ui.R as UiR
+
 import android.content.BroadcastReceiver
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
@@ -17,19 +20,20 @@ import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import app.openband.ui.showOpenBand
 import app.openband.ui.BandViewModel
 import app.openband.api.BandConfig
-import nodomain.freeyourgadget.gadgetbridge.model.DeviceType
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.activities.discovery.DiscoveryRequirementsActivity
 import nodomain.freeyourgadget.gadgetbridge.devices.DeviceManager
 import nodomain.freeyourgadget.gadgetbridge.externalevents.NotificationListener
 
 class OpenBandActivity : ComponentActivity() {
+    private var receiverBound = false
     private var installAddress: String? = null
     private var installKind: String? = null
     private val packagePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -45,13 +49,13 @@ class OpenBandActivity : ComponentActivity() {
                 val prefs = getSharedPreferences("daytess_demo_band", 0)
                 val key = if (kind == BandConfig.INSTALL_WATCHFACE.name) "watchface_files" else "app_files"
                 prefs.edit().putStringSet(key, prefs.getStringSet(key, emptySet()).orEmpty() + name).apply()
-                Toast.makeText(this, "Файл добавлен", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, l(UiR.string.daytess_file_added), Toast.LENGTH_SHORT).show()
             } else if (device == null || !device.isInitialized || device.isBusy) {
-                Toast.makeText(this, "Подключи браслет и повтори выбор файла", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, l(UiR.string.daytess_connect_your_band_and_choose_the_file_again), Toast.LENGTH_LONG).show()
             } else {
                 val intent = runCatching { nodomain.freeyourgadget.gadgetbridge.activities.install.InstallLauncher.createIntent(this, device, listOf(uri), Bundle.EMPTY) }
                     .onFailure { android.util.Log.w("OpenBand", "Could not open selected package", it) }.getOrNull()
-                if (intent == null) Toast.makeText(this, "Файл не подходит для этого браслета", Toast.LENGTH_LONG).show()
+                if (intent == null) Toast.makeText(this, l(UiR.string.daytess_this_file_is_not_compatible_with_your_band), Toast.LENGTH_LONG).show()
                 else startActivity(intent)
             }
         }
@@ -62,7 +66,7 @@ class OpenBandActivity : ComponentActivity() {
 
     private val connectPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) connectBand()
-        else Toast.makeText(this, "Для подключения разрешите доступ к устройствам поблизости", Toast.LENGTH_LONG).show()
+        else Toast.makeText(this, l(UiR.string.daytess_allow_access_to_nearby_devices_to_connect), Toast.LENGTH_LONG).show()
     }
     private val model: BandViewModel by viewModels {
         viewModelFactory { initializer { BandViewModel(GadgetbridgeBand(application as GBApplication)) } }
@@ -74,24 +78,49 @@ class OpenBandActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        GBApplication.setLanguage(GBApplication.getPrefs().getString("language", "default") ?: "default")
+        nodomain.freeyourgadget.gadgetbridge.util.AndroidUtils.setLanguage(this, GBApplication.getLanguage())
+        val splash = installSplashScreen()
         super.onCreate(savedInstanceState)
+        splash.setOnExitAnimationListener { screen ->
+            screen.view.animate().alpha(0f).setDuration(280L)
+                .setInterpolator(android.view.animation.DecelerateInterpolator())
+                .withEndAction { screen.remove() }.start()
+        }
+        if (redirectPendingRestore()) return
         installAddress = savedInstanceState?.getString("installAddress")
         installKind = savedInstanceState?.getString("installKind")
         enableEdgeToEdge()
         showOpenBand(model.state, model::read, ::connectBand, model::sync, model::find,
             pair = { startActivity(Intent(this, DiscoveryRequirementsActivity::class.java)) },
             loadHistory = model::history, setSetting = model::setSetting, saveGoals = model::saveGoals, notifications = ::manageNotifications,
-            saveAlarm = model::saveAlarm, configureBand = ::configureBand)
+            saveAlarm = model::saveAlarm, configureBand = ::configureBand, selectDevice = model::selectDevice,
+            yearPreview = if (nodomain.freeyourgadget.gadgetbridge.BuildConfig.DEBUG && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO &&
+                (application as GBApplication).daytessBand() == null) intent.getIntExtra("daytess_year_preview", -1)
+                    .takeIf { it in 1970 until java.time.LocalDate.now().year } else null,
+            language = GBApplication.getPrefs().getString("language", "default") ?: "default",
+            changeLanguage = { code ->
+                GBApplication.getPrefs().preferences.edit().putString("language", code).apply()
+                GBApplication.setLanguage(code)
+                model.refresh(reload = true)
+                recreate()
+            })
     }
     private fun configureBand(section: BandConfig) {
         val app = application as GBApplication
-        val device = app.deviceManager.devices.firstOrNull { it.type == DeviceType.MIBAND10 }
+        val device = app.daytessBand()
+        if (section == BandConfig.BACKUP) { startActivity(Intent(this, BackupActivity::class.java)); return }
         if (section == BandConfig.INSTALL_WATCHFACE || section == BandConfig.INSTALL_APP) {
             if (device == null && !nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO || device != null && (!device.isInitialized || device.isBusy)) {
-                Toast.makeText(this, "Подключи браслет и дождись завершения обмена", Toast.LENGTH_LONG).show(); return
+                Toast.makeText(this, l(UiR.string.daytess_connect_your_band_and_wait_for_sync_to_finish), Toast.LENGTH_LONG).show(); return
             }
             installAddress = device?.address; installKind = section.name
             packagePicker.launch(arrayOf("*/*")); return
+        }
+        if (section == BandConfig.NOTIFICATION_APPS) {
+            startActivity(Intent(this, NotificationAppsActivity::class.java).putExtra("demo",
+                device == null && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DEBUG && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO))
+            return
         }
         if (device == null) return
         if (section == BandConfig.WATCHFACES || section == BandConfig.APPS) {
@@ -101,7 +130,7 @@ class OpenBandActivity : ComponentActivity() {
                 .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, device)
                 .putExtra(nodomain.freeyourgadget.gadgetbridge.activities.appmanager.AppManagerActivity.EXTRA_INITIAL_TAB,
                     if (section == BandConfig.WATCHFACES) "watchfaces" else "apps"))
-            else Toast.makeText(this, "Эта функция недоступна на браслете", Toast.LENGTH_LONG).show()
+            else Toast.makeText(this, l(UiR.string.daytess_this_feature_is_not_available_on_your_band), Toast.LENGTH_LONG).show()
             return
         }
         if (section == BandConfig.ALARMS) {
@@ -109,15 +138,11 @@ class OpenBandActivity : ComponentActivity() {
                 .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, device))
             return
         }
-        val key = when (section) {
-            BandConfig.DISPLAY -> "screen_brightness"
-            BandConfig.HEALTH -> nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsPreferenceConst.PREF_HEARTRATE_USE_FOR_SLEEP_DETECTION
-            BandConfig.QUIET -> "do_not_disturb"
-            BandConfig.NOTIFICATIONS -> "screen_on_on_notifications"
-            else -> null
-        }
-        if (key == null) nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity.start(this, device)
-        else nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity.start(this, device, key)
+        startActivity(Intent(this, BandSettingsActivity::class.java)
+            .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, device)
+            .putExtra(nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity.MENU_ENTRY_POINT,
+                nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity.MENU_ENTRY_POINTS.DEVICE_SETTINGS)
+            .putExtra("daytess_section", section.name))
     }
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("installAddress", installAddress)
@@ -149,8 +174,17 @@ class OpenBandActivity : ComponentActivity() {
         startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
     }
 
+    private fun redirectPendingRestore(): Boolean {
+        if (!DaytessBackup.pending(this)) return false
+        startActivity(Intent(this, BackupActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        finish()
+        return true
+    }
+
     override fun onStart() {
         super.onStart()
+        if (redirectPendingRestore()) return
+        receiverBound = true
         LocalBroadcastManager.getInstance(this).registerReceiver(receiver, IntentFilter().apply {
             addAction(DeviceManager.ACTION_DEVICES_CHANGED)
             addAction(GBApplication.ACTION_NEW_DATA)
@@ -165,8 +199,11 @@ class OpenBandActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        model.find(false)
-        LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver)
+        if (receiverBound) {
+            model.find(false)
+            LocalBroadcastManager.getInstance(this).unregisterReceiver(receiver)
+            receiverBound = false
+        }
         super.onStop()
     }
 }

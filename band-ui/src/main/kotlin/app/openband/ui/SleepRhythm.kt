@@ -54,8 +54,8 @@ internal fun SleepRhythm(days: List<BandDay>, date: LocalDate, period: HistoryPe
     val weekend = sleepTiming(nights.filterKeys { it.dayOfWeek.value >= 6 }.values.toList(), zone)
     val wakeShift = if (weekday != null && weekend != null) Math.floorMod(weekend.waking.middle - weekday.waking.middle + 720, 1440) - 720 else null
     val words = when {
-        wakeShift != null && abs(wakeShift) >= 30 -> "В выходные подъём ${if (wakeShift > 0) "позже" else "раньше"} на ${duration(abs(wakeShift).toLong())}"
-        timing != null && timing.waking.deviationMinutes <= 30 -> "Подъём в близкое время"
+        wakeShift != null && abs(wakeShift) >= 30 -> l(R.string.daytess_weekend_wake_up_time_is_1_by_2, if (wakeShift > 0) l(R.string.daytess_later) else l(R.string.daytess_earlier), duration(abs(wakeShift).toLong()))
+        timing != null && timing.waking.deviationMinutes <= 30 -> l(R.string.daytess_you_wake_up_at_about_the_same_time)
         else -> null
     }
     var appeared by remember(first, date) { mutableStateOf(false) }
@@ -63,15 +63,15 @@ internal fun SleepRhythm(days: List<BandDay>, date: LocalDate, period: HistoryPe
     val reveal by animateFloatAsState(if (appeared) 1f else 0f, tween(450), label = "Sleep timing rows")
     HistoryCard(colors) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Когда ты спишь", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Text(if (nights.size > shown.size) "Последние ${shown.size} ночей" else "${nights.size} ночей",
+            Text(l(R.string.daytess_when_you_sleep), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Text(if (nights.size > shown.size) l(R.string.daytess_last_1_nights, shown.size) else l(R.string.daytess_text_1_nights, nights.size),
                 style = MaterialTheme.typography.labelSmall, color = colors.text)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.width(38.dp), verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 rows.forEach { (day, _, _) ->
                     Box(Modifier.height(24.dp), contentAlignment = Alignment.CenterStart) {
-                        Text(if (period == HistoryPeriod.MONTH) day.dayOfMonth.toString() else day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, russian),
+                        Text(if (period == HistoryPeriod.MONTH) day.dayOfMonth.toString() else day.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, appLocale),
                             style = MaterialTheme.typography.labelSmall, color = colors.text)
                     }
                 }
@@ -111,8 +111,8 @@ internal fun SleepRhythm(days: List<BandDay>, date: LocalDate, period: HistoryPe
         }
         timing?.let { usual ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                HistoryFact("Обычно засыпаешь", clockMinutes(usual.bedtime.middle), Modifier.weight(1f))
-                HistoryFact("Обычно просыпаешься", clockMinutes(usual.waking.middle), Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_usual_bedtime), clockMinutes(usual.bedtime.middle), Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_usual_wake_up_time), clockMinutes(usual.waking.middle), Modifier.weight(1f))
             }
         }
         words?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.text) }
@@ -137,11 +137,11 @@ internal fun RecordCoverage(days: List<BandDay>, date: LocalDate, metric: Metric
     val colors = categoryColors(metric.category())
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Измерения по часам", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("С перерывами", style = MaterialTheme.typography.labelSmall, color = colors.text)
+            Text(l(R.string.daytess_readings_by_hour), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(l(R.string.daytess_with_gaps), style = MaterialTheme.typography.labelSmall, color = colors.text)
         }
         Canvas(Modifier.fillMaxWidth().height(5.dp).semantics {
-            contentDescription = "Есть измерения в ${observed.size} из $elapsedHours прошедших часов; пустые участки — без измерений"
+            contentDescription = l(R.string.daytess_readings_in_1_of_2_elapsed_hours_blank_areas_have_no_readings, observed.size, elapsedHours)
         }) {
             val slot = size.width / hours.size
             hours.forEachIndexed { index, hour ->

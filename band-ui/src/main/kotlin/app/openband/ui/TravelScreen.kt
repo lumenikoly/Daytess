@@ -45,15 +45,15 @@ internal fun TravelScreen(trip: Journey, now: Instant, loading: Boolean, error: 
     var diaryExpanded by rememberSaveable(trip.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionIcon(R.drawable.band_chevron_left, "На главную", back)
+            ActionIcon(R.drawable.band_chevron_left, l(R.string.daytess_home), back)
             Column(Modifier.weight(1f)) {
-                Text("День $days",
+                Text(l(R.string.daytess_day_1, days),
                     style = MaterialTheme.typography.labelMedium, color = colors.accent)
                 Text(trip.name, style = MaterialTheme.typography.titleLarge, maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             IconButton(onClick = { confirmFinish = true }, modifier = Modifier.size(44.dp)
-                .background(colors.surface, CircleShape).semantics { contentDescription = "Завершить путешествие" }) {
+                .background(colors.surface, CircleShape).semantics { contentDescription = l(R.string.daytess_end_trip) }) {
                 Canvas(Modifier.size(21.dp)) {
                     val w = size.width; val h = size.height
                     drawLine(colors.accent, Offset(w * .2f, h * .15f), Offset(w * .2f, h * .9f), 1.8.dp.toPx(), StrokeCap.Round)
@@ -70,80 +70,81 @@ internal fun TravelScreen(trip: Journey, now: Instant, loading: Boolean, error: 
         if (error != null) Surface(shape = DaytessSpace.softControl, color = MaterialTheme.colorScheme.errorContainer) {
             Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(error, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = retry) { Text("Повторить") }
+                TextButton(onClick = retry) { Text(l(R.string.daytess_retry)) }
             }
         }
         analysis.coverage?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         val hasObservation = analysis.relative != null || analysis.sleepChange != null || analysis.pulseChange != null || analysis.streak >= 3
         if (hasObservation) Surface(shape = DaytessSpace.metric, color = colors.surface) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text("Наблюдение дня", style = MaterialTheme.typography.labelMedium, color = colors.accent)
+                Text(l(R.string.daytess_daily_observation), style = MaterialTheme.typography.labelMedium, color = colors.accent)
                 Text(analysis.observation,
                     style = MaterialTheme.typography.titleLarge, color = colors.text)
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    analysis.relative?.let { SmallTravelFact("движение", "${signed((it * 100).roundToLong())}%", Modifier.weight(1f)) }
-                    analysis.sleepChange?.let { SmallTravelFact("сон", "${signed(it)} мин", Modifier.weight(1f)) }
-                    analysis.pulseChange?.let { SmallTravelFact("ночной пульс", "${signed(it.roundToLong())}", Modifier.weight(1f)) }
+                    analysis.relative?.let { SmallTravelFact(l(R.string.daytess_movement_0569), "${signed((it * 100).roundToLong())}%", Modifier.weight(1f)) }
+                    analysis.sleepChange?.let { SmallTravelFact(l(R.string.daytess_sleep_0570), l(R.string.daytess_text_1_min, signed(it)), Modifier.weight(1f)) }
+                    analysis.pulseChange?.let { SmallTravelFact(l(R.string.daytess_night_heart_rate_0571), "${signed(it.roundToLong())}", Modifier.weight(1f)) }
                 }
             }
         }
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TravelMetricCard("Сегодня", R.drawable.band_activity_running, Category.ACTIVITY,
+            TravelMetricCard(l(R.string.daytess_today_0120), R.drawable.band_activity_running, Category.ACTIVITY,
                 trip.days.find { it.date == trip.endDate }?.steps?.let(::number),
-                "шагов",
+                l(R.string.daytess_steps),
                 trip.days.takeLast(7).map { it.steps?.toFloat() }, Modifier.weight(1f).fillMaxHeight()) {
                 openDay(trip.endDate, Metric.STEPS)
             }
-            TravelMetricCard("Сон", R.drawable.band_nights_stay, Category.SLEEP, analysis.sleep?.let { "${it / 60}ч ${it % 60}м" },
-                "в среднем · ${nightCount(trip.days.count { it.sleep != null })}",
+            TravelMetricCard(l(R.string.daytess_sleep), R.drawable.band_nights_stay, Category.SLEEP, analysis.sleep?.let { l(R.string.daytess_text_1_h_2_m, it / 60, it % 60) },
+                l(R.string.daytess_average_1, nightCount(trip.days.count { it.sleep != null })),
                 trip.days.takeLast(7).map { it.sleep?.toFloat() }, Modifier.weight(1f).fillMaxHeight()) { openDay(trip.endDate, Metric.SLEEP) }
         }
         if (analysis.last3 != null || analysis.last7 != null || analysis.streak >= 2) Surface(shape = DaytessSpace.metric,
             color = categoryColors(Category.ACTIVITY).surface.copy(alpha = .55f)) {
             Row(Modifier.fillMaxWidth().padding(18.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                analysis.last3?.let { SmallTravelFact("за 3 дня · шагов", number(it), Modifier.weight(1f)) }
-                analysis.last7?.let { SmallTravelFact("за 7 дней · шагов", number(it), Modifier.weight(1f)) }
-                if (analysis.streak >= 2) SmallTravelFact("подвижных подряд", "${analysis.streak} дн.", Modifier.weight(1f))
+                analysis.last3?.let { SmallTravelFact(l(R.string.daytess_text_3_days_steps), number(it), Modifier.weight(1f)) }
+                analysis.last7?.let { SmallTravelFact(l(R.string.daytess_text_7_days_steps), number(it), Modifier.weight(1f)) }
+                if (analysis.streak >= 2) SmallTravelFact(l(R.string.daytess_active_days_in_a_row), l(R.string.daytess_text_1_d_0576, analysis.streak), Modifier.weight(1f))
             }
         }
         TravelClocks(trip, now)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Дневник поездки", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            if (trip.days.size > 7) TextButton(onClick = { diaryExpanded = !diaryExpanded }) { Text(if (diaryExpanded) "Свернуть" else "Все дни") }
+            Text(l(R.string.daytess_travel_journal), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (trip.days.size > 7) TextButton(onClick = { diaryExpanded = !diaryExpanded }) { Text(if (diaryExpanded) l(R.string.daytess_collapse) else l(R.string.daytess_all_days)) }
         }
         val diary = trip.days.sortedByDescending { it.date }.let { if (diaryExpanded) it else it.take(7) }
-        if (diary.isEmpty() && !loading) Text("Записи появятся после синхронизации браслета", style = MaterialTheme.typography.bodyMedium,
+        if (diary.isEmpty() && !loading) Text(l(R.string.daytess_records_will_appear_after_syncing_your_band), style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         diary.forEach { day ->
             Surface(onClick = { openDay(day.date, Metric.STEPS) }, shape = DaytessSpace.softControl, color = MaterialTheme.colorScheme.surfaceContainer) {
                 Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text("${ChronoUnit.DAYS.between(trip.startDate, day.date) + 1}", Modifier.width(24.dp), style = MaterialTheme.typography.headlineSmall, color = colors.accent)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(day.date.format(dateText) + if (analysis.active?.date == day.date && trip.days.count { it.steps != null } > 1) " · больше всего шагов" else "",
+                        Text(day.date.format(dateText) + if (analysis.active?.date == day.date && trip.days.count { it.steps != null } > 1) l(R.string.daytess_most_steps_0580) else "",
                             style = MaterialTheme.typography.labelMedium)
-                        Text(listOfNotNull(day.steps?.let { "${number(it)} шагов" }, day.km?.let { "${km(it)} км" },
-                            day.sleep?.let { "сон ${duration(it)}" }).joinToString(" · ").ifBlank { "Нет записей" },
+                        Text(listOfNotNull(day.steps?.let { l(R.string.daytess_text_1_steps, number(it)) }, day.km?.let { l(R.string.daytess_text_1_km, km(it)) },
+                            day.sleep?.let { l(R.string.daytess_sleep_1, duration(it)) }).joinToString(" · ").ifBlank { l(R.string.daytess_no_records) },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(painterResource(R.drawable.band_arrow_forward), "Открыть день", Modifier.size(17.dp), colors.accent)
+                    Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_open_day), Modifier.size(17.dp), colors.accent)
                 }
             }
         }
 
         FilledTonalButton(onClick = recap, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-            Text("Итоги путешествия")
+            Text(l(R.string.daytess_travel_recap))
         }
     }
     if (confirmFinish && !finishCovered) TravelFinishSheet(trip, error, dismiss = { confirmFinish = false }, confirm = finish)
 }
 
-private fun signed(value: Long) = if (value > 0) "+$value" else value.toString().replace('-', '−')
-private fun km(value: Double) = String.format(russian, "%.1f", value)
-private fun nightCount(count: Int): String = "$count " + when {
-    count % 100 in 11..14 -> "ночей"
-    count % 10 == 1 -> "ночь"
-    count % 10 in 2..4 -> "ночи"
-    else -> "ночей"
+private fun signed(value: Long) = if (value > 0) "+${value}" else value.toString().replace('-', '−')
+private fun km(value: Double) = String.format(appLocale, "%.1f", value)
+private fun nightCount(count: Int): String = "${count} " + when {
+    appLocale.language != "ru" -> if (count == 1) l(R.string.daytess_night_0585) else l(R.string.daytess_nights)
+    count % 100 in 11..14 -> l(R.string.daytess_nights)
+    count % 10 == 1 -> l(R.string.daytess_night_0585)
+    count % 10 in 2..4 -> l(R.string.daytess_nights_0586)
+    else -> l(R.string.daytess_nights)
 }
 
 @Composable
@@ -155,16 +156,16 @@ private fun TravelHero(trip: Journey, analysis: TravelAnalysis) {
     Box(Modifier.fillMaxWidth().travelSharedBounds("travel-hero").clip(DaytessSpace.summary).background(insightGradient())) {
         TravelLandscape(Modifier.matchParentSize(), progress, colors)
         Column(Modifier.padding(22.dp).padding(bottom = 36.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Text("ТВОЁ ПУТЕШЕСТВИЕ",
+            Text(l(R.string.daytess_your_trip),
                 style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp), color = colors.text)
             Text(trip.startDate.format(dateText),
                 style = MaterialTheme.typography.labelSmall, color = colors.text)
             Spacer(Modifier.height(4.dp))
             Text(analysis.steps?.let { number((it * progress).roundToLong()) } ?: "—",
                 style = MaterialTheme.typography.displaySmall.copy(fontSize = 42.sp, letterSpacing = (-1.6).sp), color = colors.text)
-            Text("шагов за поездку", style = MaterialTheme.typography.bodySmall, color = colors.text)
-            Text(analysis.km?.let { "${km(it * progress)} км" } ?: "— км", style = MaterialTheme.typography.headlineSmall, color = colors.text)
-            Text("расстояние за поездку", style = MaterialTheme.typography.bodySmall, color = colors.text)
+            Text(l(R.string.daytess_steps_on_this_trip), style = MaterialTheme.typography.bodySmall, color = colors.text)
+            Text(analysis.km?.let { l(R.string.daytess_text_1_km, km(it * progress)) } ?: l(R.string.daytess_km_0588), style = MaterialTheme.typography.headlineSmall, color = colors.text)
+            Text(l(R.string.daytess_distance_on_this_trip), style = MaterialTheme.typography.bodySmall, color = colors.text)
         }
     }
 }
@@ -239,7 +240,7 @@ internal fun TravelClocks(trip: Journey, now: Instant) {
         Surface(shape = DaytessSpace.metric, color = colors.surface) {
             Row(Modifier.fillMaxWidth().padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text("Местное время", style = MaterialTheme.typography.titleSmall, color = colors.text)
+                    Text(l(R.string.daytess_local_time), style = MaterialTheme.typography.titleSmall, color = colors.text)
                 }
                 Text(here.format(DateTimeFormatter.ofPattern("HH:mm")), style = MaterialTheme.typography.headlineSmall, color = colors.text)
             }
@@ -248,12 +249,12 @@ internal fun TravelClocks(trip: Journey, now: Instant) {
     }
     Surface(shape = DaytessSpace.metric, color = colors.surface) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("Местное время", style = MaterialTheme.typography.titleSmall, color = colors.text)
+            Text(l(R.string.daytess_local_time), style = MaterialTheme.typography.titleSmall, color = colors.text)
             Row(Modifier.fillMaxWidth()) {
-                SmallTravelFact("здесь", here.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.weight(1f))
-                SmallTravelFact("дома", home.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.weight(1f))
+                SmallTravelFact(l(R.string.daytess_here), here.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.weight(1f))
+                SmallTravelFact(l(R.string.daytess_home_0592), home.format(DateTimeFormatter.ofPattern("HH:mm")), Modifier.weight(1f))
             }
-            Text("Разница с домом: ${if (delta > 0) "+" else "−"}${duration(abs(delta))}",
+            Text(l(R.string.daytess_time_difference_from_home_1_2, if (delta > 0) "+" else "−", duration(abs(delta))),
                 style = MaterialTheme.typography.labelSmall, color = colors.text)
         }
     }
@@ -279,8 +280,8 @@ internal fun TravelArchive(trips: List<Journey>, dismiss: () -> Unit, open: (Str
         Column(Modifier.fillMaxWidth().heightIn(max = 520.dp).verticalScroll(rememberScrollState())
             .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 24.dp + navigationBottom), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Мои путешествия", Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
-                ActionIcon(R.drawable.band_close, "Закрыть", dismiss)
+                Text(l(R.string.daytess_my_trips), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+                ActionIcon(R.drawable.band_close, l(R.string.daytess_close), dismiss)
             }
             trips.sortedByDescending { it.started }.forEach { trip ->
                 Surface(onClick = { open(trip.id) }, shape = DaytessSpace.metric, color = categoryColors(Category.SLEEP).surface) {
@@ -289,7 +290,7 @@ internal fun TravelArchive(trips: List<Journey>, dismiss: () -> Unit, open: (Str
                             Text(trip.name, style = MaterialTheme.typography.titleMedium)
                             Text("${trip.startDate.format(dateText)} — ${trip.endDate.format(dateText)}", style = MaterialTheme.typography.bodySmall)
                         }
-                        Icon(painterResource(R.drawable.band_arrow_forward), "Открыть итоги", Modifier.size(20.dp))
+                        Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_open_recap), Modifier.size(20.dp))
                     }
                 }
             }

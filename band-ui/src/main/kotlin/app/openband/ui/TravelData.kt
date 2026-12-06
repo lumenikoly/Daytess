@@ -12,9 +12,10 @@ import kotlin.math.*
 
 internal data class TravelDay(val date: LocalDate, val steps: Long?, val km: Double?, val sleep: Long?, val pulse: Double?)
 internal data class TravelBaseline(val steps: Double?, val sleep: Double?, val pulse: Double?, val mad: Double?, val count: Int)
-internal enum class TravelScope(val title: String) {
-    ORDINARY("Обычные дни"), TRAVEL("Поездки"), ALL("Все");
-    fun includes(day: BandDay) = this == ALL || (day.travelId != null) == (this == TRAVEL)
+internal enum class TravelScope(private val titleRes: Int) {
+    ORDINARY(R.string.daytess_ordinary_days_0489), TRAVEL(R.string.daytess_trips), ALL(R.string.daytess_all);
+    fun includes(day: BandDay) = this == ALL || (day.travelId != null) == (this == TRAVEL);
+    val title: String get() = l(titleRes)
 }
 internal data class Journey(val id: String, val source: String, val name: String, val started: Long, val homeZone: String,
                             val planned: Int, val ended: Long?, val baseline: TravelBaseline, val sleepGoal: Long?, val days: List<TravelDay>,
@@ -77,7 +78,7 @@ internal class TravelStore(context: Context) {
         }
     }.getOrElse { readFailed = true; emptyList() }
     private fun persist(updated: List<Journey>) {
-        check(!readFailed) { "Архив путешествий не удалось прочитать" }
+        check(!readFailed) { l(R.string.daytess_could_not_read_the_travel_archive) }
         val json = JSONArray()
         updated.forEach { trip ->
             val baseline = JSONObject().put("steps", trip.baseline.steps).put("sleep", trip.baseline.sleep)
@@ -89,12 +90,12 @@ internal class TravelStore(context: Context) {
                 .put("zone", trip.homeZone).put("planned", trip.planned).put("ended", trip.ended).put("baseline", baseline)
                 .put("sleepGoal", trip.sleepGoal).put("days", days).put("finishDate", trip.finishDate?.toString()))
         }
-        check(prefs.edit().putString("journeys", json.toString()).commit()) { "Не удалось сохранить путешествие" }
+        check(prefs.edit().putString("journeys", json.toString()).commit()) { l(R.string.daytess_could_not_save_the_trip) }
         journeys = updated
     }
     fun start(source: String, name: String, planned: Int, baseline: TravelBaseline, sleepGoal: Long?): Journey {
         check(journeys.none { it.source == source && (it.ended == null || it.endDate >= LocalDate.now()) })
-        val trip = Journey(UUID.randomUUID().toString(), source, name.trim().ifBlank { "Моё путешествие" }, System.currentTimeMillis(),
+        val trip = Journey(UUID.randomUUID().toString(), source, name.trim().ifBlank { l(R.string.daytess_my_trip) }, System.currentTimeMillis(),
             ZoneId.systemDefault().id, planned, null, baseline, sleepGoal, emptyList())
         persist(journeys + trip)
         return trip
@@ -121,7 +122,7 @@ internal class TravelStore(context: Context) {
         val start = end.minusDays(4).atTime(9, 0).atZone(ZoneId.of(zone)).toInstant().toEpochMilli()
         val trip = if (existing != null) {
             if (existing.startDate <= end.minusDays(4)) existing else existing.copy(started = start, planned = 0)
-        } else Journey("daytess-five-day-travel", DEMO_SOURCE, "Сингапур", start, zone, 0,
+        } else Journey("daytess-five-day-travel", DEMO_SOURCE, l(R.string.daytess_singapore), start, zone, 0,
             end.atTime(18, 0).atZone(ZoneId.of(zone)).toInstant().toEpochMilli(), baseline, null, emptyList(), end)
         persist(if (existing == null) journeys + trip else journeys.map { if (it.id == existing.id) trip else it })
         check(prefs.edit().putInt("demo_five_day_fixture", 1).commit())
@@ -174,20 +175,20 @@ internal fun analyzeTravel(trip: Journey): TravelAnalysis {
     val shortNights = days.filter { it.date >= trip.endDate.minusDays(2) }
         .count { it.sleep != null && trip.baseline.sleep != null && it.sleep < trip.baseline.sleep - 40 }
     val observation = when {
-        relative != null && relative > .2 && shortNights >= 2 -> "Больше шагов, короче ночи"
-        pulseShift && pulseChange > 0 -> "Ночной пульс выше привычного"
-        pulseShift && pulseChange < 0 -> "Ночной пульс ниже привычного"
-        shortNights >= 2 -> "Последние ночи короче обычного"
-        relative != null && relative > .2 -> "В поездке больше движения"
-        relative != null && relative < -.2 -> "В поездке меньше движения"
-        streak >= 3 -> "Несколько подвижных дней подряд"
-        sleepChange != null && sleepChange <= -40 -> "Сна в поездке меньше"
-        sleepChange != null && sleepChange >= 40 -> "Сна в поездке больше"
-        else -> "В сравнении с домом"
+        relative != null && relative > .2 && shortNights >= 2 -> l(R.string.daytess_more_steps_shorter_nights)
+        pulseShift && pulseChange > 0 -> l(R.string.daytess_night_heart_rate_above_usual)
+        pulseShift && pulseChange < 0 -> l(R.string.daytess_night_heart_rate_below_usual)
+        shortNights >= 2 -> l(R.string.daytess_recent_nights_have_been_shorter_than_usual)
+        relative != null && relative > .2 -> l(R.string.daytess_more_movement_on_this_trip)
+        relative != null && relative < -.2 -> l(R.string.daytess_less_movement_on_this_trip)
+        streak >= 3 -> l(R.string.daytess_several_active_days_in_a_row)
+        sleepChange != null && sleepChange <= -40 -> l(R.string.daytess_less_sleep_on_this_trip)
+        sleepChange != null && sleepChange >= 40 -> l(R.string.daytess_more_sleep_on_this_trip)
+        else -> l(R.string.daytess_compared_with_home)
     }
     val expected = (java.time.temporal.ChronoUnit.DAYS.between(trip.startDate, trip.endDate) + 1).coerceAtLeast(1)
     return TravelAnalysis(steps.takeIf { it.isNotEmpty() }?.sum(), distances.takeIf { it.isNotEmpty() }?.sum(),
         sleep.takeIf { it.isNotEmpty() }?.average()?.roundToLong(), days.filter { it.steps != null }.maxByOrNull { it.steps!! }, relative,
         rolling(3), rolling(7), streak, sleepChange, pulseChange, pulseShift, observation,
-        if (steps.size < expected || distances.size < expected) "Итоги по доступным записям" else null)
+        if (steps.size < expected || distances.size < expected) l(R.string.daytess_based_on_available_records) else null)
 }

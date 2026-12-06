@@ -1,10 +1,10 @@
 <resources>
-    <string name="analytics_profile_open">Посмотреть личный диапазон</string>
-    <string name="analytics_profile_close">Скрыть личный диапазон</string>
-    <string name="analytics_profile_range">Личный диапазон · %1$s — %2$s</string>
-    <string name="analytics_profile_median">Медиана · %1$s</string>
-    <string name="analytics_history_retry">Не удалось загрузить историю · Повторить</string>
-    <string name="analytics_daily_coverage">Дней с данными: %1$d из %2$d.</string>
-    <string name="analytics_minimum_days">Для сравнения нужно хотя бы %1$d.</string>
-    <string name="analytics_personal_reference">Диапазон описывает вашу историю измерений.</string>
+    <string name="analytics_profile_open">Show personal range</string>
+    <string name="analytics_profile_close">Hide personal range</string>
+    <string name="analytics_profile_range">Personal range · %1$s — %2$s</string>
+    <string name="analytics_profile_median">Median · %1$s</string>
+    <string name="analytics_history_retry">Could not load history · Retry</string>
+    <string name="analytics_daily_coverage">Days recorded: %1$d of %2$d.</string>
+    <string name="analytics_minimum_days">At least %1$d are needed for comparison.</string>
+    <string name="analytics_personal_reference">Based on your previous readings.</string>
 </resources>

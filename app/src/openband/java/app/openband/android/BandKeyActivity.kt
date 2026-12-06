@@ -9,7 +9,7 @@ import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.activities.AuthKeyActivity
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsPreferenceConst
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDeviceCandidate
-import nodomain.freeyourgadget.gadgetbridge.model.DeviceType
+import nodomain.freeyourgadget.gadgetbridge.util.OpenBandDeviceTypes
 import nodomain.freeyourgadget.gadgetbridge.util.DeviceHelper
 import nodomain.freeyourgadget.gadgetbridge.util.kotlin.getParcelableCompat
 
@@ -17,7 +17,7 @@ class BandKeyActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val candidate = intent.getParcelableCompat<GBDeviceCandidate>(AuthKeyActivity.EXTRA_DEVICE_CANDIDATE)
-        if (candidate == null || DeviceHelper.getInstance().resolveDeviceType(candidate) != DeviceType.MIBAND10) {
+        if (candidate == null || !OpenBandDeviceTypes.supports(DeviceHelper.getInstance().resolveDeviceType(candidate))) {
             finish()
             return
         }

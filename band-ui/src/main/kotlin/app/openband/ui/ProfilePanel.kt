@@ -25,7 +25,7 @@ internal fun ProfilePanel(state: BandScreenState, metric: Metric, initiallyExpan
     }
     if (!expanded) return
     val colors = categoryColors(metric.category())
-    HistorySegments(ProfileParameters.windows, window, { "$it д." }, colors) { window = it }
+    HistorySegments(ProfileParameters.windows, window, { l(R.string.daytess_text_1_d, it) }, colors) { window = it }
     val date = state.through
     key(date, window, metric, state.days, retry, state.status.source, state.status.lastTransferMillis) {
         var loading by remember { mutableStateOf(true) }
@@ -67,10 +67,10 @@ internal fun ProfilePanel(state: BandScreenState, metric: Metric, initiallyExpan
                     style = MaterialTheme.typography.titleMedium)
                 val comparable = current?.takeIf { date < LocalDate.now() || metric !in listOf(Metric.STEPS, Metric.ENERGY, Metric.STANDING) }
                 val point = comparable?.toDouble() ?: result.median
-                val label = if (comparable == null) "Медиана" else date.format(dateText)
-                IntervalPlot(result.low, result.high, point, "$label · ${value(point)}", color = colors.accent)
-                Text("●  $label · ${value(point)}", style = MaterialTheme.typography.labelLarge)
-                Text("Как менялся показатель", style = MaterialTheme.typography.titleSmall)
+                val label = if (comparable == null) l(R.string.daytess_median) else date.format(dateText)
+                IntervalPlot(result.low, result.high, point, "${label} · ${value(point)}", color = colors.accent)
+                Text("●  ${label} · ${value(point)}", style = MaterialTheme.typography.labelLarge)
+                Text(l(R.string.daytess_changes_over_time), style = MaterialTheme.typography.titleSmall)
                 ReferenceRibbon(history, result, colors)
                 WeekBalance(result, metric)
                 Text(stringResource(R.string.analytics_daily_coverage, count, window),

@@ -48,7 +48,8 @@ internal fun Today(state: BandScreenState, onMetric: (Metric) -> Unit, pair: () 
                    connect: () -> Unit = {}, sync: () -> Unit = {},
                    openHistory: (Metric, Boolean, LocalDate) -> Unit = { selected, _, _ -> onMetric(selected) },
                    now: Instant = sceneClock(), journey: Journey? = null,
-                   travelTile: @Composable () -> Unit = {}, travelBlocks: @Composable () -> Unit = {}) {
+                   travelTile: @Composable () -> Unit = {}, travelBlocks: @Composable () -> Unit = {},
+                   weeklyTile: @Composable () -> Unit = {}, yearlyTile: @Composable () -> Unit = {}) {
     var detail by rememberSaveable { mutableStateOf<Metric?>(null) }
     var device by rememberSaveable { mutableStateOf(false) }
     val unpaired = state.status.connection == Connection.UNPAIRED && state.status.source != DEMO_SOURCE
@@ -57,16 +58,18 @@ internal fun Today(state: BandScreenState, onMetric: (Metric) -> Unit, pair: () 
         if (unpaired) {
             Box(Modifier.padding(DaytessSpace.page)) { SummarySurface {
                 Icon(painterResource(R.drawable.band_watch), null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
-                Text("Твой день начинается здесь.", style = MaterialTheme.typography.headlineMedium)
-                Text("Подключи браслет — появятся движение, сон и измерения.",
+                Text(l(R.string.daytess_connect_your_band), style = MaterialTheme.typography.headlineMedium)
+                Text(l(R.string.daytess_activity_sleep_and_heart_rate_in_one_place),
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = pair, shape = CircleShape, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
-                    Text("Добавить браслет")
+                    Text(l(R.string.daytess_add_a_band))
                 }
             } }
         } else {
             if (journey == null) DayPortrait(state, { detail = it }, now) else TravelDayPortrait(journey)
             if (journey != null) Box(Modifier.padding(horizontal = DaytessSpace.page)) { travelTile() }
+            yearlyTile()
+            weeklyTile()
             HomeStatus(state, { device = true }) { read(state.through) }
             AnimatedContent(targetState = state.through, label = "Selected day", modifier = Modifier.padding(horizontal = DaytessSpace.page),
                 transitionSpec = {
@@ -90,14 +93,14 @@ internal fun Today(state: BandScreenState, onMetric: (Metric) -> Unit, pair: () 
                             HomeDayFlow(selected, now)
                         }
                         state.loading -> SummarySurface {
-                            Text("Готовим твою сводку", style = MaterialTheme.typography.headlineSmall)
+                            Text(l(R.string.daytess_loading_data), style = MaterialTheme.typography.headlineSmall)
                             LinearProgressIndicator(Modifier.fillMaxWidth(), trackColor = MaterialTheme.colorScheme.surface.copy(alpha = .4f))
                         }
                         else -> SummarySurface {
-                            Text("День без записей", style = MaterialTheme.typography.headlineSmall)
-                            Text("Обнови данные браслета — здесь появится твой день.",
+                            Text(l(R.string.daytess_no_records_yet), style = MaterialTheme.typography.headlineSmall)
+                            Text(l(R.string.daytess_sync_data_from_your_band_0283),
                                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = openDevice, shape = CircleShape) { Text("Открыть браслет") }
+                            TextButton(onClick = openDevice, shape = CircleShape) { Text(l(R.string.daytess_go_to_band)) }
                         }
                     }
                 }
@@ -125,13 +128,13 @@ private fun HomeStatus(state: BandScreenState, device: () -> Unit, retry: () -> 
     val stamp = state.status.lastTransferMillis
     val stale = stamp != null && System.currentTimeMillis() - stamp > 24 * 60 * 60 * 1000L
     val message = when {
-        state.error != null -> "Не удалось обновить данные"
-        state.status.busy != null || state.awaitingSync -> "Обновляем данные…"
-        state.status.connection == Connection.CONNECTING -> "Подключаем браслет…"
+        state.error != null -> l(R.string.daytess_could_not_sync_data)
+        state.status.busy != null || state.awaitingSync -> l(R.string.daytess_syncing_data)
+        state.status.connection == Connection.CONNECTING -> l(R.string.daytess_connecting_your_band)
         state.status.connection == Connection.OFFLINE || stale -> stamp?.let {
             val date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
-            "Данные на " + (if (date != LocalDate.now()) date.format(dateText) + ", " else "") + time(it / 1000)
-        } ?: "Браслет отключён"
+            l(R.string.daytess_data_as_of) + (if (date != LocalDate.now()) date.format(dateText) + ", " else "") + time(it / 1000)
+        } ?: l(R.string.daytess_band_disconnected)
         else -> null
     } ?: return
     Row(Modifier.fillMaxWidth().padding(horizontal = DaytessSpace.page).heightIn(min = 48.dp).clip(DaytessSpace.softControl)
@@ -140,7 +143,7 @@ private fun HomeStatus(state: BandScreenState, device: () -> Unit, retry: () -> 
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(painterResource(R.drawable.band_sync), null, Modifier.size(14.dp), MaterialTheme.colorScheme.onSurfaceVariant)
         Text(message, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (state.error != null) Text("Повторить", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        if (state.error != null) Text(l(R.string.daytess_retry), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -172,10 +175,10 @@ private fun ActivitySummary(day: BandDay?, goals: DailyGoals, open: () -> Unit, 
     Column(Modifier.fillMaxWidth().clip(DaytessSpace.metric).background(categoryGradient(Category.ACTIVITY)).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            MetricLabel("Шаги", R.drawable.band_activity_running, Category.ACTIVITY)
+            MetricLabel(l(R.string.daytess_steps_0290), R.drawable.band_activity_running, Category.ACTIVITY)
             Spacer(Modifier.weight(1f))
             IconButton(onClick = edit) {
-                Canvas(Modifier.size(20.dp).semantics { contentDescription = "Изменить цели" }) {
+                Canvas(Modifier.size(20.dp).semantics { contentDescription = l(R.string.daytess_edit_goals) }) {
                     val stroke = 1.7.dp.toPx()
                     listOf(.25f to .65f, .5f to .3f, .75f to .6f).forEach { (y, x) ->
                         drawLine(colors.text, Offset(0f, size.height * y), Offset(size.width, size.height * y), stroke)
@@ -188,19 +191,19 @@ private fun ActivitySummary(day: BandDay?, goals: DailyGoals, open: () -> Unit, 
         }
         Column(Modifier.fillMaxWidth()
             .clickable(interactionSource = null, indication = null, role = Role.Button,
-                onClickLabel = "История шагов", onClick = open)
-            .semantics { contentDescription = "История шагов" },
+                onClickLabel = l(R.string.daytess_step_statistics), onClick = open)
+            .semantics { contentDescription = l(R.string.daytess_step_statistics) },
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(if (steps == null) "—" else number(animatedSteps.roundToLong()),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = DaytessSpace.summaryValue),
                     modifier = Modifier.weight(1f, fill = false))
-                Text("шагов", Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyMedium,
+                Text(l(R.string.daytess_steps), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (!day?.intervals.isNullOrEmpty()) StepBars(day.intervals, barHeight = 48.dp)
         }
-        Text("Цель " + number(goals.steps.toLong()), style = MaterialTheme.typography.labelSmall, color = colors.text)
+        Text(l(R.string.daytess_goal) + number(goals.steps.toLong()), style = MaterialTheme.typography.labelSmall, color = colors.text)
         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
             color = colors.accent, trackColor = colors.accent.copy(alpha = .12f), drawStopIndicator = {})
     }
@@ -230,14 +233,14 @@ private fun MetricLabel(title: String, icon: Int, category: Category) {
 private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
     val night = day?.nights?.maxByOrNull { it.endMillis }
     MetricSurface(Category.SLEEP, Modifier.fillMaxWidth(), { open(Metric.SLEEP) }) {
-        MetricLabel("Сон", R.drawable.band_nights_stay, Category.SLEEP)
+        MetricLabel(l(R.string.daytess_sleep), R.drawable.band_nights_stay, Category.SLEEP)
         val wide = LocalConfiguration.current.screenWidthDp >= 360 && LocalDensity.current.fontScale <= 1.2f
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(day?.sleepMinutes?.let(::duration) ?: "—",
                     style = MaterialTheme.typography.headlineMedium.copy(fontSize = DaytessSpace.metricValue))
-                Text(night?.let { time(it.startMillis / 1000) + " — " + time(it.endMillis / 1000) } ?: "Нет измерений",
+                Text(night?.let { time(it.startMillis / 1000) + " — " + time(it.endMillis / 1000) } ?: l(R.string.daytess_no_readings),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (wide && night != null) Box(Modifier.weight(.85f)) { HomeSleepRibbon(night) }
@@ -249,18 +252,18 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
     val narrow = LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.2f
     val pulseCard: @Composable (Modifier) -> Unit = { modifier ->
         MetricSurface(Category.PULSE, modifier, { open(Metric.PULSE) }) {
-            MetricLabel("Пульс", R.drawable.band_heart, Category.PULSE)
+            MetricLabel(l(R.string.daytess_heart_rate), R.drawable.band_heart, Category.PULSE)
             Text(pulse?.let { it.bpm.toString() } ?: "—", style = MaterialTheme.typography.headlineMedium)
-            Text(pulse?.let { "уд/мин · " + time(it.epochSeconds) } ?: "Нет измерений",
+            Text(pulse?.let { l(R.string.daytess_bpm_0295) + time(it.epochSeconds) } ?: l(R.string.daytess_no_readings),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (pulse != null) SamplePlot(day.pulse.sortedBy { it.epochSeconds }.takeLast(40).map { Measurement(it.epochSeconds, it.bpm) }, Category.PULSE, height = 32.dp)
         }
     }
     val stressCard: @Composable (Modifier) -> Unit = { modifier ->
         MetricSurface(Category.STRESS, modifier, { open(Metric.STRESS) }) {
-            MetricLabel("Стресс", R.drawable.band_stress, Category.STRESS)
+            MetricLabel(l(R.string.daytess_stress), R.drawable.band_stress, Category.STRESS)
             Text((stress?.value ?: day?.averageStress)?.toString() ?: "—", style = MaterialTheme.typography.headlineMedium)
-            Text(stress?.let { "из 100 · " + time(it.epochSeconds) } ?: if (day?.averageStress != null) "Среднее за день" else "Нет измерений",
+            Text(stress?.let { l(R.string.daytess_out_of_100_0297) + time(it.epochSeconds) } ?: if (day?.averageStress != null) l(R.string.daytess_daily_average_0298) else l(R.string.daytess_no_readings),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!day?.stress.isNullOrEmpty()) SamplePlot(day.stress.sortedBy { it.epochSeconds }.takeLast(20), Category.STRESS, bars = true, height = 32.dp)
         }
@@ -279,11 +282,11 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
             verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(R.drawable.band_spo2), null, Modifier.size(19.dp), categoryColors(Category.OXYGEN).accent)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("Кислород в крови", style = MaterialTheme.typography.labelMedium)
-                Text(oxygen?.let { time(it.epochSeconds) } ?: if (day?.averageOxygen != null) "Среднее за день" else "Нет измерений",
+                Text(l(R.string.daytess_blood_oxygen), style = MaterialTheme.typography.labelMedium)
+                Text(oxygen?.let { time(it.epochSeconds) } ?: if (day?.averageOxygen != null) l(R.string.daytess_daily_average_0298) else l(R.string.daytess_no_readings),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text((oxygen?.value ?: day?.averageOxygen)?.let { "$it %" } ?: "—", style = MaterialTheme.typography.titleLarge)
+            Text((oxygen?.value ?: day?.averageOxygen)?.let { "${it} %" } ?: "—", style = MaterialTheme.typography.titleLarge)
         }
     }
 }
@@ -295,7 +298,7 @@ internal fun HomeSleepRibbon(night: Night) {
         return
     }
     val colors = sleepPhaseColors()
-    Canvas(Modifier.fillMaxWidth().height(38.dp).semantics { contentDescription = "Фазы сна и пробуждения в течение ночи" }) {
+    Canvas(Modifier.fillMaxWidth().height(38.dp).semantics { contentDescription = l(R.string.daytess_sleep_stages_and_awakenings_during_the_night) }) {
         val span = (night.endMillis - night.startMillis).coerceAtLeast(1)
         night.stages.forEach { stage ->
             val left = ((stage.startMillis - night.startMillis).toFloat() / span).coerceIn(0f, 1f) * size.width

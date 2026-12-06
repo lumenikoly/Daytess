@@ -20,8 +20,8 @@ import java.time.LocalDate
 import kotlin.math.*
 
 private fun Metric.shortUnit() = when (this) {
-    Metric.STEPS -> "шагов"; Metric.ENERGY -> "ккал"; Metric.STANDING -> "ч"
-    Metric.PULSE -> "уд/мин"; Metric.OXYGEN -> "%"; Metric.STRESS -> "из 100"; Metric.SLEEP -> ""
+    Metric.STEPS -> l(R.string.daytess_steps); Metric.ENERGY -> l(R.string.daytess_kcal); Metric.STANDING -> l(R.string.daytess_h)
+    Metric.PULSE -> l(R.string.daytess_bpm); Metric.OXYGEN -> "%"; Metric.STRESS -> l(R.string.daytess_out_of_100); Metric.SLEEP -> ""
 }
 
 internal fun trendWords(values: Map<LocalDate, Double>, metric: Metric, date: LocalDate): String? {
@@ -33,9 +33,9 @@ internal fun trendWords(values: Map<LocalDate, Double>, metric: Metric, date: Lo
     if (abs(shift) < maxOf(threshold, abs(profile.median) * .1)) return null
     val up = shift > 0
     return when (metric) {
-        Metric.STEPS, Metric.ENERGY, Metric.STANDING -> if (up) "Движения постепенно больше" else "Движения постепенно меньше"
-        Metric.SLEEP -> if (up) "На сон стало больше времени" else "На сон стало меньше времени"
-        else -> if (up) "Средние значения постепенно выше" else "Средние значения постепенно ниже"
+        Metric.STEPS, Metric.ENERGY, Metric.STANDING -> if (up) l(R.string.daytess_activity_is_gradually_increasing) else l(R.string.daytess_activity_is_gradually_decreasing)
+        Metric.SLEEP -> if (up) l(R.string.daytess_more_time_for_sleep) else l(R.string.daytess_less_time_for_sleep)
+        else -> if (up) l(R.string.daytess_average_values_are_increasing) else l(R.string.daytess_average_values_are_decreasing)
     }
 }
 
@@ -47,13 +47,13 @@ internal fun PersonalInsight(days: List<BandDay>, date: LocalDate, metric: Metri
     val colors = categoryColors(metric.category())
     val comparable = days.find { it.date == date }?.let { historyValue(it, metric) }
         ?.takeIf { date < LocalDate.now() }
-    val title = trendWords(history, metric, date) ?: "Для тебя обычно"
+    val title = trendWords(history, metric, date) ?: l(R.string.daytess_your_usual_values)
     Surface(onClick = open, shape = DaytessSpace.metric, color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
-                Icon(painterResource(R.drawable.band_arrow_forward), "Твой обычный диапазон", Modifier.size(17.dp), colors.accent)
+                Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_your_usual_range), Modifier.size(17.dp), colors.accent)
             }
             ReferenceRibbon(if (comparable == null) history else history + (date to comparable.toDouble()), profile, colors)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -62,10 +62,10 @@ internal fun PersonalInsight(days: List<BandDay>, date: LocalDate, metric: Metri
                 Text(metric.shortUnit(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             val note = comparable?.let {
-                when { it < profile.low -> "Выбранный день ниже привычного диапазона"
-                    it > profile.high -> "Выбранный день выше привычного диапазона"
-                    else -> "Выбранный день в привычном диапазоне" }
-            } ?: "По твоим записям за последние 30 дней"
+                when { it < profile.low -> l(R.string.daytess_below_your_usual_range)
+                    it > profile.high -> l(R.string.daytess_above_your_usual_range)
+                    else -> l(R.string.daytess_within_your_usual_range) }
+            } ?: l(R.string.daytess_based_on_your_records_over_the_last_30_days)
             Text(note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -75,7 +75,7 @@ internal fun PersonalInsight(days: List<BandDay>, date: LocalDate, metric: Metri
 internal fun ReferenceRibbon(values: Map<LocalDate, Double>, profile: PersonalProfile, colors: MetricColors) {
     val surface = MaterialTheme.colorScheme.surface
     Canvas(Modifier.fillMaxWidth().height(62.dp).semantics {
-        contentDescription = "Личные значения по дням и привычный диапазон; записано дней: ${values.size}"
+        contentDescription = l(R.string.daytess_daily_values_and_usual_range_days_recorded_1, values.size)
     }) {
         val ordered = values.toSortedMap().entries.toList()
         if (ordered.isEmpty()) return@Canvas
@@ -105,14 +105,14 @@ internal fun WeekBalance(profile: PersonalProfile, metric: Metric) {
     val colors = categoryColors(metric.category())
     val maximum = maxOf(1.0, weekday, weekend)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Будни и выходные", style = MaterialTheme.typography.titleMedium)
-        listOf("Будни" to weekday, "Выходные" to weekend).forEach { (name, value) ->
+        Text(l(R.string.daytess_weekdays_and_weekends), style = MaterialTheme.typography.titleMedium)
+        listOf(l(R.string.daytess_weekdays_0425) to weekday, l(R.string.daytess_weekends_0426) to weekend).forEach { (name, value) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
                 Text(historyNumber(value.roundToLong(), metric) + " " + metric.shortUnit(), style = MaterialTheme.typography.labelMedium)
             }
             LinearProgressIndicator(progress = { (value / maximum).toFloat() }, Modifier.fillMaxWidth().height(7.dp),
-                color = if (name == "Будни") colors.accent else colors.medium, trackColor = colors.surface, drawStopIndicator = {})
+                color = if (name == l(R.string.daytess_weekdays_0425)) colors.accent else colors.medium, trackColor = colors.surface, drawStopIndicator = {})
         }
     }
 }
@@ -133,13 +133,13 @@ internal fun PulseContext(days: List<BandDay>, date: LocalDate, period: HistoryP
     if (rest.isEmpty() && sleep.isEmpty()) return
     val colors = categoryColors(Category.PULSE)
     HistoryCard(colors) {
-        Text("В покое и во сне", style = MaterialTheme.typography.titleMedium)
+        Text(l(R.string.daytess_at_rest_and_asleep), style = MaterialTheme.typography.titleMedium)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            listOf("В покое" to rest, "Во сне" to sleep).forEach { (label, samples) ->
+            listOf(l(R.string.daytess_at_rest) to rest, l(R.string.daytess_asleep) to sleep).forEach { (label, samples) ->
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Text(label, style = MaterialTheme.typography.bodySmall, color = colors.text)
                     Text(distribution(samples.map { it.second })?.median?.roundToInt()?.toString() ?: "—", style = MaterialTheme.typography.headlineMedium)
-                    Text(if (period == HistoryPeriod.DAY) "уд/мин" else "уд/мин · обычно за период", style = MaterialTheme.typography.labelSmall,
+                    Text(if (period == HistoryPeriod.DAY) l(R.string.daytess_bpm) else l(R.string.daytess_bpm_typical_for_this_period), style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (samples.size > 1) SamplePlot(samples.map { Measurement(it.first.toEpochDay() * 86400, it.second) }, Category.PULSE, height = 32.dp, dotsOnly = true)
                 }

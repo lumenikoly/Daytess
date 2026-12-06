@@ -11,8 +11,9 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlinx.coroutines.CancellationException
 
-internal enum class HistoryPeriod(val title: String, val days: Int) {
-    DAY("День", 1), WEEK("Неделя", 7), MONTH("30 дней", 30)
+internal enum class HistoryPeriod(private val titleRes: Int, val days: Int) {
+    DAY(R.string.daytess_day, 1), WEEK(R.string.daytess_week, 7), MONTH(R.string.daytess_text_30_days, 30);
+    val title: String get() = l(titleRes)
 }
 
 internal data class HistoryWindow(val days: List<BandDay>, val loading: Boolean, val failed: Boolean)
@@ -136,8 +137,8 @@ internal fun historyValue(day: BandDay, metric: Metric): Long? = when (metric) {
 internal fun Metric.isCumulative() = this in listOf(Metric.STEPS, Metric.ENERGY, Metric.STANDING)
 internal fun historyNumber(value: Long, metric: Metric) = if (metric == Metric.SLEEP) duration(value) else number(value)
 internal fun historyUnit(metric: Metric) = when (metric) {
-    Metric.STEPS -> "шагов"; Metric.ENERGY -> "ккал"; Metric.STANDING -> "ч"
-    Metric.SLEEP -> "сна"; Metric.PULSE -> "уд/мин"; Metric.OXYGEN -> "%"; Metric.STRESS -> "из 100"
+    Metric.STEPS -> l(R.string.daytess_steps); Metric.ENERGY -> l(R.string.daytess_kcal); Metric.STANDING -> l(R.string.daytess_h)
+    Metric.SLEEP -> l(R.string.daytess_of_sleep); Metric.PULSE -> l(R.string.daytess_bpm); Metric.OXYGEN -> "%"; Metric.STRESS -> l(R.string.daytess_out_of_100)
 }
 
 internal data class HistoryObservation(val title: String, val detail: String, val comparison: Boolean = false)
@@ -150,17 +151,17 @@ internal fun historyObservation(days: List<BandDay>, end: LocalDate, period: His
     val now = LocalDate.now()
     if (period == HistoryPeriod.DAY) {
         val value = current.last().second
-        if (goal != null && value >= goal) return HistoryObservation("С движением всё получилось",
-            "Намеченное на день уже позади.")
+        if (goal != null && value >= goal) return HistoryObservation(l(R.string.daytess_daily_goal_reached),
+            l(R.string.daytess_daily_total) + historyNumber(value, metric) + " " + historyUnit(metric) + ".")
         if (end < now || !metric.isCumulative()) {
             val past = days.filter { it.travelId == null && it.date < end }.mapNotNull { day -> historyValue(day, metric)?.let { day.date to it.toDouble() } }.toMap()
             val profile = personalProfile(past, end, 14)
             if (profile != null) {
                 val delta = value - profile.median
                 val threshold = when (metric) { Metric.SLEEP -> 30.0; Metric.PULSE -> 5.0; Metric.OXYGEN -> 2.0; Metric.STRESS -> 10.0; else -> maxOf(1.0, profile.median * .15) }
-                val direction = when { delta > threshold -> "выше"; delta < -threshold -> "ниже"; else -> null }
-                return HistoryObservation(if (direction == null) "Близко к твоему обычному" else "${if (direction == "выше") "Больше" else "Меньше"}, чем обычно",
-                    "В прошлые дни — около " + historyNumber(profile.median.roundToLong(), metric) + " " + historyUnit(metric) + ".")
+                val direction = when { delta > threshold -> l(R.string.daytess_higher); delta < -threshold -> l(R.string.daytess_lower); else -> null }
+                return HistoryObservation(if (direction == null) l(R.string.daytess_about_the_same_as_usual) else l(R.string.daytess_text_1_than_usual, if (direction == l(R.string.daytess_higher)) l(R.string.daytess_more) else l(R.string.daytess_less)),
+                    l(R.string.daytess_previous_days_about) + historyNumber(profile.median.roundToLong(), metric) + " " + historyUnit(metric) + ".")
             }
         }
         return null
@@ -173,18 +174,18 @@ internal fun historyObservation(days: List<BandDay>, end: LocalDate, period: His
         if (before > 0) {
             val percent = (average - before) / before * 100
             if (abs(percent) >= 5) return HistoryObservation(
-                if (metric.isCumulative()) (if (percent > 0) "Движения стало больше" else "Движения было меньше")
-                else "Среднее ${if (percent > 0) "выше" else "ниже"} прошлого периода",
-                "На ${abs(percent).roundToLong()} % в сравнении с предыдущими ${period.days} днями.", comparison = true)
+                if (metric.isCumulative()) (if (percent > 0) l(R.string.daytess_more_movement) else l(R.string.daytess_less_movement))
+                else l(R.string.daytess_previous_period_average_1, if (percent > 0) l(R.string.daytess_higher) else l(R.string.daytess_lower)),
+                l(R.string.daytess_text_1_compared_with_the_previous_2_days, abs(percent).roundToLong(), period.days), comparison = true)
         }
     }
-    if (current.size < 2) return HistoryObservation("Первые записи уже здесь", "Пока есть данные за ${current.size} из ${period.days} дней.")
+    if (current.size < 2) return HistoryObservation(l(R.string.daytess_your_first_records_are_here), l(R.string.daytess_data_available_for_1_of_2_days, current.size, period.days))
     val peak = current.maxBy { it.second }
     return when (metric) {
-        Metric.STEPS, Metric.ENERGY, Metric.STANDING -> HistoryObservation("Больше движения — " + peak.first.format(dateText),
-            historyNumber(peak.second, metric) + " " + historyUnit(metric) + " за этот день.")
-        Metric.SLEEP -> HistoryObservation("Больше времени на сон — " + peak.first.format(dateText), duration(peak.second) + " сна за день.")
-        else -> HistoryObservation("Разница между днями", "Средние по дням — от " + current.minOf { it.second } + " до " + peak.second + " " + historyUnit(metric) + ".")
+        Metric.STEPS, Metric.ENERGY, Metric.STANDING -> HistoryObservation(l(R.string.daytess_most_movement) + peak.first.format(dateText),
+            historyNumber(peak.second, metric) + " " + historyUnit(metric) + l(R.string.daytess_that_day_0200))
+        Metric.SLEEP -> HistoryObservation(l(R.string.daytess_most_time_for_sleep) + peak.first.format(dateText), duration(peak.second) + l(R.string.daytess_of_sleep_that_day))
+        else -> HistoryObservation(l(R.string.daytess_day_to_day_variation), l(R.string.daytess_daily_averages_range_from) + current.minOf { it.second } + l(R.string.daytess_to) + peak.second + " " + historyUnit(metric) + ".")
     }
 }
 

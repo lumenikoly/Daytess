@@ -20,7 +20,7 @@ internal fun ThemeToggle() {
     val ink = MaterialTheme.colorScheme.primary
     IconButton(onClick = theme.toggle, modifier = Modifier.size(44.dp)
         .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).semantics {
-            contentDescription = if (theme.dark) "Включить светлую тему" else "Включить тёмную тему"
+            contentDescription = if (theme.dark) l(R.string.daytess_switch_to_light_theme) else l(R.string.daytess_switch_to_dark_theme)
         }) {
         Canvas(Modifier.size(21.dp)) {
             val center = this.center

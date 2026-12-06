@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9fc">
+  <meta name="description" content="Daytess — личный дневник для Xiaomi Smart Band. Шаги, сон, итоги недели и путешествия на вашем Android.">
+  <title>Daytess — дневник для Xiaomi Smart Band</title>
+  <link rel="icon" href="landing/daytess.svg" type="image/svg+xml">
+  <link rel="preload" href="landing/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="landing/site.css">
+  <script src="landing/screens.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.08c-3.09.67-3.74-1.31-3.74-1.31-.5-1.28-1.23-1.62-1.23-1.62-1.01-.69.08-.68.08-.68 1.12.08 1.7 1.15 1.7 1.15.99 1.7 2.6 1.21 3.24.93.1-.72.39-1.21.7-1.49-2.47-.28-5.06-1.23-5.06-5.49 0-1.21.43-2.2 1.14-2.97-.11-.28-.49-1.4.11-2.93 0 0 .93-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.12-1.44 3.04-1.14 3.04-1.14.6 1.53.22 2.65.11 2.93a4.28 4.28 0 0 1 1.14 2.97c0 4.27-2.6 5.2-5.08 5.48.4.35.75 1.02.75 2.06v3.05c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
+    </symbol>
+    <symbol id="android" viewBox="0 0 24 24">
+      <path fill="currentColor" d="m17.5 8.6 1.83-3.16a.57.57 0 0 0-.98-.57L16.5 8.08a11 11 0 0 0-9 0L5.65 4.87a.57.57 0 0 0-.98.57L6.5 8.6A10.87 10.87 0 0 0 1 17.9h22a10.87 10.87 0 0 0-5.5-9.3ZM7.05 14.45a.92.92 0 1 1 0-1.84.92.92 0 0 1 0 1.84Zm9.9 0a.92.92 0 1 1 0-1.84.92.92 0 0 1 0 1.84Z"/>
+    </symbol>
+    <symbol id="expand" viewBox="0 0 24 24">
+      <path d="M14 5h5v5M10 19H5v-5m14-9-6 6m-8 8 6-6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24">
+      <path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <header id="top" class="masthead">
+    <a class="brand" href="#top" aria-label="Daytess, главная"><img src="landing/daytess.svg" width="38" height="38" alt="">Daytess</a>
+    <nav aria-label="Навигация">
+      <a class="nav-link" href="#screens">Возможности</a>
+      <a class="nav-link" href="#bands">Совместимость</a>
+      <a class="repo" href="https://github.com/lumenikoly/Daytess"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div class="sun" aria-hidden="true"></div>
+      <img class="hills" src="landing/landscape.webp" width="1536" height="1024" alt="">
+      <div class="hero-inner">
+        <div class="intro">
+          <h1 id="headline">У каждого дня<br><em>свой ритм</em></h1>
+          <p>Дневник шагов, сна и путешествий для Xiaomi&nbsp;Smart&nbsp;Band. Все записи остаются на вашем телефоне.</p>
+          <a class="install" href="https://github.com/lumenikoly/Daytess#сборка"><svg aria-hidden="true"><use href="#android"/></svg>Как установить</a>
+        </div>
+        <div class="showcase">
+          <a class="phone" href="landing/today.webp" data-screen="Сегодня" aria-label="Открыть демоэкран «Сегодня»">
+            <img src="landing/today.webp" width="720" height="1600" alt="Вечерний пейзаж и почасовой график шагов. За день пройдено 5 424 шага.">
+          </a>
+          <div class="rhythm" aria-hidden="true">
+            <span>Ритм дня</span>
+            <svg viewBox="0 0 180 12" preserveAspectRatio="none">
+              <rect width="180" height="12" rx="4" fill="#efedf0"/>
+              <path d="M5 6h44m9 0h6" stroke="#afa1d0" stroke-width="10" stroke-linecap="round"/>
+              <path d="M76 6h9m13 0h3m12 0h14m14 0h5" stroke="#a2bc8c" stroke-width="10" stroke-linecap="round"/>
+              <path d="M154 1v10" stroke="#645278" stroke-width="2"/>
+            </svg>
+            <small><span>00:00</span><span>12:00</span><span>24:00</span></small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screens" class="screens content" aria-labelledby="screens-title">
+      <div class="section-head">
+        <h2 id="screens-title">Дневник изнутри</h2>
+        <span>Экраны с демоданными</span>
+      </div>
+      <div class="gallery">
+        <figure>
+          <a class="vignette sleep" href="landing/sleep.webp" data-screen="Фазы сна" aria-label="Открыть демоэкран «Фазы сна»">
+            <span class="screen-crop"><img src="landing/sleep.webp" width="720" height="1600" alt="График фаз сна с полуночи до 06:42."></span>
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          </a>
+          <figcaption><h3>Как прошла ночь</h3><p>Когда вы просыпались и сколько времени провели в глубоком сне — на одном графике.</p></figcaption>
+        </figure>
+        <figure>
+          <a class="vignette week" href="landing/week.webp" data-screen="Итоги недели" aria-label="Открыть демоэкран «Итоги недели»">
+            <span class="screen-crop"><img src="landing/week.webp" width="720" height="1600" alt="За неделю пройдено 71 269 шагов. На графике рядом стоят столбцы этой и прошлой недели."></span>
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          </a>
+          <figcaption><h3>Неделя в сравнении</h3><p>Сравните шаги, сон и тренировки с итогами прошлой недели.</p></figcaption>
+        </figure>
+        <figure>
+          <a class="vignette trip" href="landing/trip.webp" data-screen="Итоги путешествия" data-description="Итоги поездки в Сингапур за пять дней. Пройдено 103 550 шагов и 75,6 км." aria-label="Открыть демоэкран «Итоги путешествия»">
+            <span class="postcard" aria-hidden="true">
+              <span class="trip-title">Сингапур</span><span class="trip-dates">1 декабря — 5 декабря</span>
+              <svg class="compass" viewBox="0 0 48 48" fill="none">
+                <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-dasharray="1 3"/>
+                <path d="m31 12-3 15-12 9 3-16Z" fill="#9d8dbb"/><path d="m31 12-9 14-3-6Z" fill="#74638e"/><circle cx="23" cy="24" r="2" fill="#fff9f1"/>
+              </svg>
+              <span class="trip-distance">75,6 <small>км</small></span>
+              <svg class="road" viewBox="0 0 300 44" preserveAspectRatio="none" fill="none">
+                <defs><path id="road-curve" d="M-5 24C72-15 145 79 307 8"/></defs>
+                <use href="#road-curve" stroke="#ab91ae" stroke-width="13" opacity=".36"/>
+                <use href="#road-curve" stroke="#fff9f2" stroke-width="1.5" stroke-dasharray="4 5"/>
+              </svg>
+            </span>
+            <span class="zoom"><svg aria-hidden="true"><use href="#expand"/></svg></span>
+          </a>
+          <figcaption><h3>Дневник поездки</h3><p>Пять дней в Сингапуре, 75,6 км пешком. В дневнике видно, в какой день вы гуляли больше всего.</p></figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <footer id="bands" class="content">
+    <div><h2>Совместимость</h2><p>Android 7.0+ и Xiaomi Smart Band 8, 9, 10 и 11 в базовой версии.<br>Поддержка Smart Band 11 экспериментальная.</p></div>
+    <a href="https://github.com/lumenikoly/Daytess/blob/main/LICENSE">AGPL-3.0-or-later</a>
+  </footer>
+
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head"><h2 id="viewer-title"></h2><form method="dialog"><button aria-label="Закрыть" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></form></div>
+    <img id="viewer-image" width="720" height="1600" alt="">
+  </dialog>
+</body>
+</html>

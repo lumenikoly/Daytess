@@ -48,18 +48,18 @@ internal fun HomeDatePicker(date: LocalDate, dismiss: () -> Unit, read: (LocalDa
                     IconButton(onClick = { if (years) yearStart -= 12 else monthIndex-- },
                         enabled = if (years) yearStart > 1900 else month > earliest) {
                         Icon(painterResource(R.drawable.band_chevron_left),
-                            if (years) "Предыдущие годы" else "Предыдущий месяц", Modifier.size(20.dp))
+                            if (years) l(R.string.daytess_previous_years) else l(R.string.daytess_previous_month), Modifier.size(20.dp))
                     }
                     TextButton(onClick = { years = !years }, shape = CircleShape, modifier = Modifier.weight(1f)) {
                         Text(if (years) yearStart.coerceAtLeast(1900).toString() + " — " + minOf(yearStart + 11, today.year)
-                            else month.month.getDisplayName(TextStyle.FULL_STANDALONE, russian)
+                            else month.month.getDisplayName(TextStyle.FULL_STANDALONE, appLocale)
                                 .replaceFirstChar { it.uppercase() } + " " + month.year,
                             style = MaterialTheme.typography.titleSmall, color = scheme.onSurface)
                     }
                     IconButton(onClick = { if (years) yearStart += 12 else monthIndex++ },
                         enabled = if (years) yearStart + 12 <= today.year else month < latest) {
                         Icon(painterResource(R.drawable.band_arrow_forward),
-                            if (years) "Следующие годы" else "Следующий месяц", Modifier.size(20.dp))
+                            if (years) l(R.string.daytess_next_years) else l(R.string.daytess_next_month), Modifier.size(20.dp))
                     }
                 }
                 if (years) {
@@ -85,7 +85,7 @@ internal fun HomeDatePicker(date: LocalDate, dismiss: () -> Unit, read: (LocalDa
                     }
                 } else {
                     Row(Modifier.fillMaxWidth()) {
-                        listOf("Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс").forEach { label ->
+                        listOf(l(R.string.daytess_mon), l(R.string.daytess_tue), l(R.string.daytess_wed), l(R.string.daytess_thu), l(R.string.daytess_fri), l(R.string.daytess_sat), l(R.string.daytess_sun)).forEach { label ->
                             Box(Modifier.weight(1f).height(25.dp), contentAlignment = Alignment.Center) {
                                 Text(label, style = MaterialTheme.typography.labelSmall, color = scheme.onSurfaceVariant)
                             }
@@ -135,8 +135,8 @@ internal fun HomeDatePicker(date: LocalDate, dismiss: () -> Unit, read: (LocalDa
                     }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    ActionIcon(R.drawable.band_close, "Закрыть календарь", dismiss)
-                    TextButton(onClick = { read(today) }, shape = CircleShape) { Text("Сегодня") }
+                    ActionIcon(R.drawable.band_close, l(R.string.daytess_close_calendar), dismiss)
+                    TextButton(onClick = { read(today) }, shape = CircleShape) { Text(l(R.string.daytess_today_0120)) }
                 }
             }
         }

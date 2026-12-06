@@ -1,0 +1,929 @@
+<resources>
+    <string name="daytess_hours" formatted="false">"Часы"</string>
+    <string name="daytess_minutes" formatted="false">"Минуты"</string>
+    <string name="daytess_increase" formatted="false">"Увеличить"</string>
+    <string name="daytess_decrease" formatted="false">"Уменьшить"</string>
+    <string name="daytess_once" formatted="false">"Один раз"</string>
+    <string name="daytess_weekdays" formatted="false">"По будням"</string>
+    <string name="daytess_weekends" formatted="false">"По выходным"</string>
+    <string name="daytess_every_day" formatted="false">"Каждый день"</string>
+    <string name="daytess_mon" formatted="false">"Пн"</string>
+    <string name="daytess_tue" formatted="false">"Вт"</string>
+    <string name="daytess_wed" formatted="false">"Ср"</string>
+    <string name="daytess_thu" formatted="false">"Чт"</string>
+    <string name="daytess_fri" formatted="false">"Пт"</string>
+    <string name="daytess_sat" formatted="false">"Сб"</string>
+    <string name="daytess_sun" formatted="false">"Вс"</string>
+    <string name="daytess_alarms" formatted="false">"Будильники"</string>
+    <string name="daytess_add" formatted="false">"+ Добавить"</string>
+    <string name="daytess_no_alarms_yet" formatted="false">"Пока нет будильников"</string>
+    <string name="daytess_add_an_alarm_to_your_band" formatted="false">"Добавь будильник на браслет"</string>
+    <string name="daytess_alarm_02d_02d" formatted="false">"Будильник %02d:%02d"</string>
+    <string name="daytess_connect_your_band_to_edit_alarms" formatted="false">"Подключи браслет, чтобы изменить будильники"</string>
+    <string name="daytess_all_alarm_slots_are_in_use" formatted="false">"Все места для будильников заняты"</string>
+    <string name="daytess_alarm" formatted="false">"Будильник"</string>
+    <string name="daytess_new_alarm" formatted="false">"Новый будильник"</string>
+    <string name="daytess_repeat" formatted="false">"Повтор"</string>
+    <string name="daytess_smart_wake_up" formatted="false">"Умное пробуждение"</string>
+    <string name="daytess_delete_alarm" formatted="false">"Удалить будильник"</string>
+    <string name="daytess_save" formatted="false">"Сохранить"</string>
+    <string name="daytess_display_and_gestures" formatted="false">"Экран и жесты"</string>
+    <string name="daytess_health_and_tracking" formatted="false">"Здоровье и измерения"</string>
+    <string name="daytess_quiet_mode" formatted="false">"Тихий режим"</string>
+    <string name="daytess_notifications" formatted="false">"Уведомления"</string>
+    <string name="daytess_band_settings" formatted="false">"Настройки браслета"</string>
+    <string name="daytess_collapse" formatted="false">"Свернуть"</string>
+    <string name="daytess_expand" formatted="false">"Раскрыть"</string>
+    <string name="daytess_collapse_options" formatted="false">"Свернуть варианты"</string>
+    <string name="daytess_choose_a_value" formatted="false">"Выбрать значение"</string>
+    <string name="daytess_done" formatted="false">"Готово"</string>
+    <string name="daytess_cancel" formatted="false">"Отмена"</string>
+    <string name="daytess_brightness_and_wake_up" formatted="false">"Яркость и пробуждение"</string>
+    <string name="daytess_automatic_brightness" formatted="false">"Автоматическая яркость"</string>
+    <string name="daytess_brightness" formatted="false">"Яркость"</string>
+    <string name="daytess_raise_to_wake" formatted="false">"Включать экран при поднятии руки"</string>
+    <string name="daytess_always_on_display" formatted="false">"Экран всегда включён"</string>
+    <string name="daytess_screen_timeout" formatted="false">"Время работы экрана"</string>
+    <string name="daytess_text_5_seconds" formatted="false">"5 секунд"</string>
+    <string name="daytess_text_10_seconds" formatted="false">"10 секунд"</string>
+    <string name="daytess_text_15_seconds" formatted="false">"15 секунд"</string>
+    <string name="daytess_do_not_disturb_and_schedule" formatted="false">"Не беспокоить и расписание"</string>
+    <string name="daytess_do_not_disturb" formatted="false">"Не беспокоить"</string>
+    <string name="daytess_off" formatted="false">"Выключено"</string>
+    <string name="daytess_always" formatted="false">"Всегда"</string>
+    <string name="daytess_during_sleep" formatted="false">"Во время сна"</string>
+    <string name="daytess_scheduled" formatted="false">"По расписанию"</string>
+    <string name="daytess_start" formatted="false">"Начало"</string>
+    <string name="daytess_end" formatted="false">"Конец"</string>
+    <string name="daytess_dim_the_screen_in_quiet_mode" formatted="false">"Гасить экран в тихом режиме"</string>
+    <string name="daytess_calls_messages_and_connection" formatted="false">"Звонки, сообщения и связь"</string>
+    <string name="daytess_apps" formatted="false">"Приложения"</string>
+    <string name="daytess_choose_apps" formatted="false">"Выбрать приложения"</string>
+    <string name="daytess_messages_and_apps" formatted="false">"Сообщения и приложения"</string>
+    <string name="daytess_incoming_calls" formatted="false">"Входящие звонки"</string>
+    <string name="daytess_wake_screen_for_notifications" formatted="false">"Включать экран при уведомлении"</string>
+    <string name="daytess_alert_when_disconnected" formatted="false">"Предупреждать о потере связи"</string>
+    <string name="daytess_tracking_throughout_the_day" formatted="false">"Наблюдения в течение дня"</string>
+    <string name="daytess_heart_rate_tracking" formatted="false">"Измерять пульс"</string>
+    <string name="daytess_every_minute" formatted="false">"Раз в минуту"</string>
+    <string name="daytess_every_5_minutes" formatted="false">"Раз в 5 минут"</string>
+    <string name="daytess_every_10_minutes" formatted="false">"Раз в 10 минут"</string>
+    <string name="daytess_every_30_minutes" formatted="false">"Раз в 30 минут"</string>
+    <string name="daytess_track_oxygen_during_sleep" formatted="false">"Следить за кислородом во сне"</string>
+    <string name="daytess_detect_workouts" formatted="false">"Распознавать тренировки"</string>
+    <string name="daytess_advanced_breathing_monitoring" formatted="false">"Расширенное наблюдение за дыханием"</string>
+    <string name="daytess_everyday_settings" formatted="false">"На каждый день"</string>
+    <string name="daytess_wrist_time_and_units" formatted="false">"Рука, время и единицы"</string>
+    <string name="daytess_wearing_wrist" formatted="false">"На какой руке"</string>
+    <string name="daytess_left" formatted="false">"Левая"</string>
+    <string name="daytess_right" formatted="false">"Правая"</string>
+    <string name="daytess_time_format" formatted="false">"Формат времени"</string>
+    <string name="daytess_text_24_hour" formatted="false">"24 часа"</string>
+    <string name="daytess_text_12_hour" formatted="false">"12 часов"</string>
+    <string name="daytess_distance" formatted="false">"Расстояние"</string>
+    <string name="daytess_kilometres" formatted="false">"Километры"</string>
+    <string name="daytess_miles" formatted="false">"Мили"</string>
+    <string name="daytess_soft_glow" formatted="false">"Тихий свет"</string>
+    <string name="daytess_watch_faces" formatted="false">"Циферблаты"</string>
+    <string name="daytess_digits" formatted="false">"Цифры"</string>
+    <string name="daytess_heart_rate" formatted="false">"Пульс"</string>
+    <string name="daytess_timer" formatted="false">"Таймер"</string>
+    <string name="daytess_notes" formatted="false">"Заметки"</string>
+    <string name="daytess_on_your_band" formatted="false">"На браслете"</string>
+    <string name="daytess_choose_and_delete_watch_faces" formatted="false">"Выбрать и удалить циферблаты"</string>
+    <string name="daytess_open_configure_and_delete_apps" formatted="false">"Открыть, настроить и удалить приложения"</string>
+    <string name="daytess_upload_from_file" formatted="false">"Загрузить из файла"</string>
+    <string name="daytess_connection_lost_connect_your_band_and_sync_again" formatted="false">"Связь прервалась. Подключи браслет и обнови данные ещё раз."</string>
+    <string name="daytess_could_not_load_history" formatted="false">"Не удалось прочитать историю"</string>
+    <string name="daytess_alarm_saved" formatted="false">"Будильник сохранён"</string>
+    <string name="daytess_alarm_settings_sent" formatted="false">"Настройки будильника отправлены"</string>
+    <string name="daytess_could_not_save_alarm" formatted="false">"Не удалось сохранить будильник"</string>
+    <string name="daytess_request_sent" formatted="false">"Запрос отправлен"</string>
+    <string name="daytess_your_band_did_not_respond_try_syncing_again" formatted="false">"Браслет не ответил. Попробуй обновить данные ещё раз."</string>
+    <string name="daytess_readings_1_range_2_3">"Измерений: %1$s; диапазон: %2$s–%3$s"</string>
+    <string name="daytess_touch_the_chart_to_view_a_reading" formatted="false">"Коснись графика, чтобы посмотреть измерение"</string>
+    <string name="daytess_hourly_steps_hours_recorded_1">"Шаги по часам, записано часов: %1$s"</string>
+    <string name="daytess_sleep_stage_durations_details_in_sleep_statistics" formatted="false">"Длительность фаз сна; подробности в статистике сна"</string>
+    <string name="daytess_no_nrecords_yet" formatted="false">"Пока нет\nзаписей"</string>
+    <string name="daytess_sync_data_from_your_band" formatted="false">"Обнови данные с браслета."</string>
+    <string name="daytess_more_sleep_nthan_usual" formatted="false">"Сна было\nбольше обычного"</string>
+    <string name="daytess_less_sleep_than_usual" formatted="false">"Сна было меньше обычного"</string>
+    <string name="daytess_longer" formatted="false">"дольше"</string>
+    <string name="daytess_shorter" formatted="false">"короче"</string>
+    <string name="daytess_sleep_was_1_by_2_compared_with_the_previous_3_nights_today_4">"Сон %1$s на %2$s, чем в среднем за %3$s предыдущих ночей. Сегодня — %4$s."</string>
+    <string name="daytess_your_day" formatted="false">"Твой день"</string>
+    <string name="daytess_text_1_steps_and_2_of_sleep">"%1$s шагов и %2$s сна."</string>
+    <string name="daytess_today" formatted="false">"за сегодня"</string>
+    <string name="daytess_that_day" formatted="false">"за день"</string>
+    <string name="daytess_text_1_steps_2">"%1$s шагов %2$s."</string>
+    <string name="daytess_text_1_of_sleep">"%1$s сна."</string>
+    <string name="daytess_your_first_readings_are_here" formatted="false">"Первые измерения уже здесь."</string>
+    <string name="daytess_today_0120" formatted="false">"Сегодня"</string>
+    <string name="daytess_previous_week" formatted="false">"Предыдущая неделя"</string>
+    <string name="daytess_previous_day" formatted="false">"Предыдущий день"</string>
+    <string name="daytess_next_week" formatted="false">"Следующая неделя"</string>
+    <string name="daytess_next_day" formatted="false">"Следующий день"</string>
+    <string name="daytess_morning" formatted="false">"Утро"</string>
+    <string name="daytess_good_morning" formatted="false">"Доброе утро"</string>
+    <string name="daytess_day" formatted="false">"День"</string>
+    <string name="daytess_good_afternoon" formatted="false">"Добрый день"</string>
+    <string name="daytess_evening" formatted="false">"Вечер"</string>
+    <string name="daytess_good_evening" formatted="false">"Добрый вечер"</string>
+    <string name="daytess_night" formatted="false">"Ночь"</string>
+    <string name="daytess_good_night" formatted="false">"Доброй ночи"</string>
+    <string name="daytess_more_about_this_metric" formatted="false">"Подробнее о показателе"</string>
+    <string name="daytess_daily_rhythm" formatted="false">"Ритм дня"</string>
+    <string name="daytess_now" formatted="false">"Сейчас "</string>
+    <string name="daytess_daily_timeline_sleep_movement_and_workouts_movement_marks_hours_w" formatted="false">"Ритм дня по часам: сон, движение и тренировки. Движение отмечено в часах, когда записаны шаги."</string>
+    <string name="daytess_sleep" formatted="false">"Сон"</string>
+    <string name="daytess_movement" formatted="false">"Движение"</string>
+    <string name="daytess_workout" formatted="false">"Тренировка"</string>
+    <string name="daytess_band" formatted="false">"Браслет"</string>
+    <string name="daytess_connect_a_band" formatted="false">"Подключить браслет"</string>
+    <string name="daytess_use_device_theme" formatted="false">"Тема как на телефоне"</string>
+    <string name="daytess_experimental_support" formatted="false">"Экспериментальная поддержка"</string>
+    <string name="daytess_connect" formatted="false">"Подключиться"</string>
+    <string name="daytess_sync_data" formatted="false">"Обновить данные"</string>
+    <string name="daytess_stop_finding_band" formatted="false">"Остановить поиск браслета"</string>
+    <string name="daytess_find_my_band" formatted="false">"Найти браслет"</string>
+    <string name="daytess_could_not_update_records" formatted="false">"Не удалось обновить записи"</string>
+    <string name="daytess_try_again" formatted="false">"Ещё раз"</string>
+    <string name="daytess_all_alarm_settings" formatted="false">"Все параметры будильников"</string>
+    <string name="daytess_more_band_features" formatted="false">"Дополнительные возможности браслета"</string>
+    <string name="daytess_brightness_wake_up_and_appearance" formatted="false">"Яркость, пробуждение и внешний вид"</string>
+    <string name="daytess_detailed_sleep_tracking" formatted="false">"Подробные данные о сне"</string>
+    <string name="daytess_track_stress_throughout_the_day" formatted="false">"Измерять стресс в течение дня"</string>
+    <string name="daytess_remind_me_to_move" formatted="false">"Напоминать о разминке"</string>
+    <string name="daytess_remind_me_to_take_a_break" formatted="false">"Напоминать об отдыхе при стрессе"</string>
+    <string name="daytess_connect_your_band_and_wait_for_sync_to_finish_before_changing_set" formatted="false">"Для настройки подключи браслет и дождись обновления данных."</string>
+    <string name="daytess_choose_notifications_for_your_band" formatted="false">"Выбрать уведомления для браслета"</string>
+    <string name="daytess_grant_permission_on_your_phone" formatted="false">"Разрешить доступ на телефоне"</string>
+    <string name="daytess_tracking_frequency_and_reminders" formatted="false">"Частота замеров и напоминания"</string>
+    <string name="daytess_all_band_settings" formatted="false">"Все настройки браслета"</string>
+    <string name="daytess_all_available_features" formatted="false">"Полный список доступных функций"</string>
+    <string name="daytess_backup" formatted="false">"Резервная копия"</string>
+    <string name="daytess_save_to_a_file_or_restore" formatted="false">"Сохранить в файл или восстановить"</string>
+    <string name="daytess_reconnect" formatted="false">"Подключить заново"</string>
+    <string name="daytess_switch" formatted="false">"Переключатель"</string>
+    <string name="daytess_text_1_readings_recorded_2">"%1$s. Записано значений: %2$s. "</string>
+    <string name="daytess_no_data" formatted="false">"нет данных"</string>
+    <string name="daytess_next_value" formatted="false">"Следующее значение"</string>
+    <string name="daytess_previous_value" formatted="false">"Предыдущее значение"</string>
+    <string name="daytess_text_1fh" formatted="false">"%.1fч"</string>
+    <string name="daytess_text_1_m">"%1$sм"</string>
+    <string name="daytess_text_1_k">"%1$sк"</string>
+    <string name="daytess_text_1fk" formatted="false">"%.1fк"</string>
+    <string name="daytess_choose_a_day" formatted="false">"Выбрать день"</string>
+    <string name="daytess_week" formatted="false">"Неделя"</string>
+    <string name="daytess_text_30_days" formatted="false">"30 дней"</string>
+    <string name="daytess_steps" formatted="false">"шагов"</string>
+    <string name="daytess_kcal" formatted="false">"ккал"</string>
+    <string name="daytess_h" formatted="false">"ч"</string>
+    <string name="daytess_of_sleep" formatted="false">"сна"</string>
+    <string name="daytess_bpm" formatted="false">"уд/мин"</string>
+    <string name="daytess_out_of_100" formatted="false">"из 100"</string>
+    <string name="daytess_daily_goal_reached" formatted="false">"Цель на день достигнута"</string>
+    <string name="daytess_daily_total" formatted="false">"За день — "</string>
+    <string name="daytess_higher" formatted="false">"выше"</string>
+    <string name="daytess_lower" formatted="false">"ниже"</string>
+    <string name="daytess_about_the_same_as_usual" formatted="false">"Примерно как обычно"</string>
+    <string name="daytess_more" formatted="false">"Больше"</string>
+    <string name="daytess_less" formatted="false">"Меньше"</string>
+    <string name="daytess_text_1_than_usual">"%1$s, чем обычно"</string>
+    <string name="daytess_previous_days_about" formatted="false">"В прошлые дни — около "</string>
+    <string name="daytess_more_movement" formatted="false">"Движения стало больше"</string>
+    <string name="daytess_less_movement" formatted="false">"Движения было меньше"</string>
+    <string name="daytess_previous_period_average_1">"Среднее %1$s прошлого периода"</string>
+    <string name="daytess_text_1_compared_with_the_previous_2_days">"На %1$s %% в сравнении с предыдущими %2$s днями."</string>
+    <string name="daytess_your_first_records_are_here" formatted="false">"Первые записи уже здесь"</string>
+    <string name="daytess_data_available_for_1_of_2_days">"Пока есть данные за %1$s из %2$s дней."</string>
+    <string name="daytess_most_movement" formatted="false">"Больше движения — "</string>
+    <string name="daytess_that_day_0200" formatted="false">" за этот день."</string>
+    <string name="daytess_most_time_for_sleep" formatted="false">"Больше времени на сон — "</string>
+    <string name="daytess_of_sleep_that_day" formatted="false">" сна за день."</string>
+    <string name="daytess_day_to_day_variation" formatted="false">"Разница между днями"</string>
+    <string name="daytess_daily_averages_range_from" formatted="false">"Средние по дням — от "</string>
+    <string name="daytess_to" formatted="false">" до "</string>
+    <string name="daytess_calories" formatted="false">"Калории ↗"</string>
+    <string name="daytess_text_1_kcal">"%1$s ккал"</string>
+    <string name="daytess_move_hours" formatted="false">"Разминка ↗"</string>
+    <string name="daytess_text_1_h">"%1$s ч"</string>
+    <string name="daytess_minimum" formatted="false">"Минимум"</string>
+    <string name="daytess_maximum" formatted="false">"Максимум"</string>
+    <string name="daytess_readings" formatted="false">"Замеров"</string>
+    <string name="daytess_of_sleep_0213" formatted="false">" сна"</string>
+    <string name="daytess_sleep_details" formatted="false">"Подробнее о сне"</string>
+    <string name="daytess_deep_1_rem_2">"Глубокий · %1$s    REM · %2$s"</string>
+    <string name="daytess_statistics" formatted="false">"Статистика"</string>
+    <string name="daytess_choose_a_date" formatted="false">"Выбрать дату"</string>
+    <string name="daytess_travelling" formatted="false">"В путешествии"</string>
+    <string name="daytess_travel_day" formatted="false">"День путешествия"</string>
+    <string name="daytess_some_records_could_not_be_loaded" formatted="false">"Не все записи удалось загрузить"</string>
+    <string name="daytess_retry" formatted="false">"Повторить"</string>
+    <string name="daytess_choose_an_activity_metric" formatted="false">"Выбрать показатель движения"</string>
+    <string name="daytess_open_day" formatted="false">"Открыть день"</string>
+    <string name="daytess_clear_selection" formatted="false">"Снять выбор значения"</string>
+    <string name="daytess_ordinary_days" formatted="false">"За обычные дни"</string>
+    <string name="daytess_trips_in_this_period" formatted="false">"В поездках за период"</string>
+    <string name="daytess_total_over_1_days">"Всего за %1$s дней"</string>
+    <string name="daytess_daily_averages" formatted="false">"В среднем по дням"</string>
+    <string name="daytess_daily_average" formatted="false">"В среднем за день"</string>
+    <string name="daytess_daily_total_0230" formatted="false">"За день"</string>
+    <string name="daytess_sleep_and_awakenings" formatted="false">"Сон и пробуждения"</string>
+    <string name="daytess_sleep_stages" formatted="false">"Распределение фаз"</string>
+    <string name="daytess_dashed_line_1_2_per_day">"Пунктир — %1$s %2$s в день"</string>
+    <string name="daytess_no_records_for_this_period" formatted="false">"За этот период нет записей"</string>
+    <string name="daytess_touch_the_chart_to_view_the_time" formatted="false">"Коснись графика, чтобы посмотреть время"</string>
+    <string name="daytess_choose_a_day_on_the_chart" formatted="false">"Выбери день на графике"</string>
+    <string name="daytess_outside_this_trip" formatted="false">"Вне этого путешествия"</string>
+    <string name="daytess_this_hour" formatted="false">"За этот час"</string>
+    <string name="daytess_this_day" formatted="false">"За этот день"</string>
+    <string name="daytess_text_1_no_record">"%1$s нет записи"</string>
+    <string name="daytess_slide_along_the_chart_to_compare" formatted="false">"Проведи по графику, чтобы сравнить"</string>
+    <string name="daytess_no_data_for_this_day" formatted="false">"Нет данных за этот день"</string>
+    <string name="daytess_no_hourly_records_yet" formatted="false">"Почасовых записей пока нет"</string>
+    <string name="daytess_average" formatted="false">"В среднем"</string>
+    <string name="daytess_days_recorded" formatted="false">"Дней с записями"</string>
+    <string name="daytess_text_1_of_2">"%1$s из %2$s"</string>
+    <string name="daytess_daily_goal_1_2">"Цель на день — %1$s %2$s"</string>
+    <string name="daytess_your_usual_range" formatted="false">"Твой обычный диапазон"</string>
+    <string name="daytess_not_enough_data_to_compare_yet" formatted="false">"Пока мало данных для сравнения"</string>
+    <string name="daytess_patterns" formatted="false">"Что повторяется"</string>
+    <string name="daytess_connections_between_sleep_and_activity" formatted="false">"Связи между сном и активностью"</string>
+    <string name="daytess_oxygen" formatted="false">"Кислород"</string>
+    <string name="daytess_previous_period" formatted="false">"Предыдущий период"</string>
+    <string name="daytess_next_period" formatted="false">"Следующий период"</string>
+    <string name="daytess_a_new_day_after_a_night_of_sleep" formatted="false">"Сон позади. Можно начинать день"</string>
+    <string name="daytess_less_sleep_than_usual_take_the_morning_slowly" formatted="false">"Сна меньше обычного. Начните день без спешки"</string>
+    <string name="daytess_a_little_more_time_for_sleep_last_night" formatted="false">"Сегодня удалось поспать подольше"</string>
+    <string name="daytess_about_as_much_sleep_as_usual" formatted="false">"Сна столько же, сколько обычно"</string>
+    <string name="daytess_more_tension_than_usual_time_for_a_break" formatted="false">"Напряжение выше обычного. Пора сделать паузу"</string>
+    <string name="daytess_more_tension_than_usual_a_short_break_may_help" formatted="false">"Напряжение выше обычного. Можно немного передохнуть"</string>
+    <string name="daytess_step_goal_reached_time_to_rest" formatted="false">"На сегодня шагов достаточно. Время отдыхать"</string>
+    <string name="daytess_last_night_was_short_an_earlier_bedtime_could_help" formatted="false">"Прошлая ночь была короткой. Сегодня можно лечь пораньше"</string>
+    <string name="daytess_the_day_is_behind_you_time_to_slow_down" formatted="false">"День позади. Можно сбавить темп"</string>
+    <string name="daytess_step_goal_reached_a_good_time_to_rest" formatted="false">"План по шагам выполнен. Хороший повод отдохнуть"</string>
+    <string name="daytess_today_s_step_goal_is_already_reached" formatted="false">"План по шагам уже выполнен"</string>
+    <string name="daytess_more_movement_today_time_to_slow_down" formatted="false">"Сегодня движения больше обычного. Можно сбавить темп"</string>
+    <string name="daytess_more_movement_than_usual_by_this_time" formatted="false">"Движения больше, чем обычно к этому часу"</string>
+    <string name="daytess_less_movement_today_how_about_a_short_walk" formatted="false">"Сегодня движения меньше обычного. Как насчёт короткой прогулки?"</string>
+    <string name="daytess_a_little_less_movement_than_usual_time_for_a_walk" formatted="false">"Движения чуть меньше обычного. Самое время пройтись"</string>
+    <string name="daytess_today_at_your_usual_pace" formatted="false">"Сегодня — в привычном темпе"</string>
+    <string name="daytess_moving_at_your_usual_pace" formatted="false">"Движение в привычном темпе"</string>
+    <string name="daytess_calmer_than_usual_at_this_time" formatted="false">"Сейчас спокойнее, чем обычно в это время"</string>
+    <string name="daytess_previous_years" formatted="false">"Предыдущие годы"</string>
+    <string name="daytess_previous_month" formatted="false">"Предыдущий месяц"</string>
+    <string name="daytess_next_years" formatted="false">"Следующие годы"</string>
+    <string name="daytess_next_month" formatted="false">"Следующий месяц"</string>
+    <string name="daytess_close_calendar" formatted="false">"Закрыть календарь"</string>
+    <string name="daytess_connect_your_band" formatted="false">"Подключи браслет"</string>
+    <string name="daytess_activity_sleep_and_heart_rate_in_one_place" formatted="false">"Активность, сон и пульс — в одном месте"</string>
+    <string name="daytess_add_a_band" formatted="false">"Добавить браслет"</string>
+    <string name="daytess_loading_data" formatted="false">"Загружаем данные"</string>
+    <string name="daytess_no_records_yet" formatted="false">"Пока нет записей"</string>
+    <string name="daytess_sync_data_from_your_band_0283" formatted="false">"Обнови данные с браслета"</string>
+    <string name="daytess_go_to_band" formatted="false">"К браслету"</string>
+    <string name="daytess_could_not_sync_data" formatted="false">"Не удалось обновить данные"</string>
+    <string name="daytess_syncing_data" formatted="false">"Обновляем данные…"</string>
+    <string name="daytess_connecting_your_band" formatted="false">"Подключаем браслет…"</string>
+    <string name="daytess_data_as_of" formatted="false">"Данные на "</string>
+    <string name="daytess_band_disconnected" formatted="false">"Браслет отключён"</string>
+    <string name="daytess_steps_0290" formatted="false">"Шаги"</string>
+    <string name="daytess_edit_goals" formatted="false">"Изменить цели"</string>
+    <string name="daytess_step_statistics" formatted="false">"Статистика шагов"</string>
+    <string name="daytess_goal" formatted="false">"Цель "</string>
+    <string name="daytess_no_readings" formatted="false">"Нет измерений"</string>
+    <string name="daytess_bpm_0295" formatted="false">"уд/мин · "</string>
+    <string name="daytess_stress" formatted="false">"Стресс"</string>
+    <string name="daytess_out_of_100_0297" formatted="false">"из 100 · "</string>
+    <string name="daytess_daily_average_0298" formatted="false">"Среднее за день"</string>
+    <string name="daytess_blood_oxygen" formatted="false">"Кислород в крови"</string>
+    <string name="daytess_sleep_stages_and_awakenings_during_the_night" formatted="false">"Фазы сна и пробуждения в течение ночи"</string>
+    <string name="daytess_based_on_previous_nights" formatted="false">"По предыдущим ночам"</string>
+    <string name="daytess_steps_by_02d_00_on_previous_days" formatted="false">"Шаги к %02d:00 в прошлые дни"</string>
+    <string name="daytess_usually_at_02d_02d_02d_02d" formatted="false">"Обычно в %02d:%02d–%02d:%02d"</string>
+    <string name="daytess_more_sleep_than_usual" formatted="false">"Сна больше обычного"</string>
+    <string name="daytess_less_sleep_than_usual_0305" formatted="false">"Сна меньше обычного"</string>
+    <string name="daytess_sleep_as_usual" formatted="false">"Сон как обычно"</string>
+    <string name="daytess_more_steps_than_usual" formatted="false">"Шагов больше обычного"</string>
+    <string name="daytess_fewer_steps_than_usual" formatted="false">"Шагов меньше обычного"</string>
+    <string name="daytess_at_your_usual_pace" formatted="false">"В привычном темпе"</string>
+    <string name="daytess_stress_above_usual" formatted="false">"Стресс выше обычного"</string>
+    <string name="daytess_stress_below_usual" formatted="false">"Стресс ниже обычного"</string>
+    <string name="daytess_stress_as_usual" formatted="false">"Стресс как обычно"</string>
+    <string name="daytess_heart_rate_above_usual" formatted="false">"Пульс выше обычного"</string>
+    <string name="daytess_heart_rate_below_usual" formatted="false">"Пульс ниже обычного"</string>
+    <string name="daytess_heart_rate_as_usual" formatted="false">"Пульс как обычно"</string>
+    <string name="daytess_oxygen_above_usual" formatted="false">"Кислород выше обычного"</string>
+    <string name="daytess_oxygen_below_usual" formatted="false">"Кислород ниже обычного"</string>
+    <string name="daytess_oxygen_as_usual" formatted="false">"Кислород как обычно"</string>
+    <string name="daytess_text_1_bpm">"%1$s уд/мин"</string>
+    <string name="daytess_text_1_out_of_100">"%1$s из 100"</string>
+    <string name="daytess_text_1_2_bpm">"%1$s–%2$s уд/мин"</string>
+    <string name="daytess_text_1_2_out_of_100">"%1$s–%2$s из 100"</string>
+    <string name="daytess_by_this_time" formatted="false">"К этому часу"</string>
+    <string name="daytess_latest_reading" formatted="false">"Последний замер"</string>
+    <string name="daytess_typical_reading_this_hour" formatted="false">"Типичный замер за час"</string>
+    <string name="daytess_usual_range" formatted="false">"Обычный диапазон"</string>
+    <string name="daytess_close" formatted="false">"Закрыть"</string>
+    <string name="daytess_getting_data" formatted="false">"Получаем данные…"</string>
+    <string name="daytess_steps_per_day" formatted="false">"шагов за день"</string>
+    <string name="daytess_active_kcal" formatted="false">"активных ккал"</string>
+    <string name="daytess_hours_with_movement" formatted="false">"часов с разминкой"</string>
+    <string name="daytess_sleep_per_day" formatted="false">"сна за день"</string>
+    <string name="daytess_latest_reading_0333" formatted="false">"Последнее измерение · "</string>
+    <string name="daytess_calories_0334" formatted="false">"Калории"</string>
+    <string name="daytess_move_hours_0335" formatted="false">"Разминка"</string>
+    <string name="daytess_daily_goal_1">"Дневная цель · %1$s"</string>
+    <string name="daytess_open_statistics" formatted="false">"Открыть статистику"</string>
+    <string name="daytess_awake_1">"Пробуждения · %1$s"</string>
+    <string name="daytess_sleeping_heart_rate_1_bpm">"Пульс во сне · %1$s уд/мин"</string>
+    <string name="daytess_based_on_1_readings">"По %1$s измерениям"</string>
+    <string name="daytess_deep" formatted="false">"Глубокий"</string>
+    <string name="daytess_light" formatted="false">"Лёгкий"</string>
+    <string name="daytess_awake" formatted="false">"Бодрствование · "</string>
+    <string name="daytess_my_band" formatted="false">"Мой браслет"</string>
+    <string name="daytess_updated" formatted="false">"Обновлено "</string>
+    <string name="daytess_band_controls" formatted="false">"Управление браслетом"</string>
+    <string name="daytess_daily_goals" formatted="false">"Цели на день"</string>
+    <string name="daytess_active_calories" formatted="false">"Активные калории"</string>
+    <string name="daytess_hours_0349" formatted="false">"часов"</string>
+    <string name="daytess_decrease_1">"Уменьшить: %1$s"</string>
+    <string name="daytess_increase_1">"Увеличить: %1$s"</string>
+    <string name="daytess_from" formatted="false">"От "</string>
+    <string name="daytess_km" formatted="false">" км"</string>
+    <string name="daytess_text_1_bpm_on_average">"%1$s уд/мин в среднем"</string>
+    <string name="daytess_text_1_on_average">"%1$s %% в среднем"</string>
+    <string name="daytess_text_1_points_on_average">"%1$s балл. в среднем"</string>
+    <string name="daytess_awakenings_1">"Пробуждения: %1$s"</string>
+    <string name="daytess_rem" formatted="false">"Быстрый (REM)"</string>
+    <string name="daytess_awake_0359" formatted="false">"Бодрствование"</string>
+    <string name="daytess_workouts" formatted="false">"Тренировки"</string>
+    <string name="daytess_january" formatted="false">"января"</string>
+    <string name="daytess_february" formatted="false">"февраля"</string>
+    <string name="daytess_march" formatted="false">"марта"</string>
+    <string name="daytess_april" formatted="false">"апреля"</string>
+    <string name="daytess_may" formatted="false">"мая"</string>
+    <string name="daytess_june" formatted="false">"июня"</string>
+    <string name="daytess_july" formatted="false">"июля"</string>
+    <string name="daytess_august" formatted="false">"августа"</string>
+    <string name="daytess_september" formatted="false">"сентября"</string>
+    <string name="daytess_october" formatted="false">"октября"</string>
+    <string name="daytess_november" formatted="false">"ноября"</string>
+    <string name="daytess_december" formatted="false">"декабря"</string>
+    <string name="daytess_text_1_min">"%1$s мин"</string>
+    <string name="daytess_text_1_h_2_min">"%1$s ч %2$s мин"</string>
+    <string name="daytess_connected" formatted="false">"На связи"</string>
+    <string name="daytess_connecting" formatted="false">"Подключение…"</string>
+    <string name="daytess_no_band_added" formatted="false">"Браслет не добавлен"</string>
+    <string name="daytess_could_not_resume_the_trip" formatted="false">"Не удалось продолжить поездку"</string>
+    <string name="daytess_could_not_save_the_recap" formatted="false">"Не удалось сохранить итоги"</string>
+    <string name="daytess_cancel_connection" formatted="false">"Отменить подключение"</string>
+    <string name="daytess_band_key" formatted="false">"Ключ браслета"</string>
+    <string name="daytess_paste_your_band_s_connection_key" formatted="false">"Вставь ключ подключения браслета."</string>
+    <string name="daytess_connection_key" formatted="false">"Ключ подключения"</string>
+    <string name="daytess_check_the_key_enter_32_characters_using_digits_0_9_and_letters_a" formatted="false">"Проверь ключ: нужны 32 символа — цифры 0–9 и буквы A–F."</string>
+    <string name="daytess_text_32_characters" formatted="false">"32 символа"</string>
+    <string name="daytess_hide_key" formatted="false">"Скрыть ключ"</string>
+    <string name="daytess_show_key" formatted="false">"Показать ключ"</string>
+    <string name="daytess_connect_0388" formatted="false">"Подключить"</string>
+    <string name="daytess_more_steps_tend_to_follow_longer_sleep" formatted="false">"После долгого сна обычно больше шагов"</string>
+    <string name="daytess_fewer_steps_tend_to_follow_longer_sleep" formatted="false">"После долгого сна обычно меньше шагов"</string>
+    <string name="daytess_sleep_tends_to_be_longer_after_active_days" formatted="false">"После подвижных дней сон чаще дольше"</string>
+    <string name="daytess_sleep_tends_to_be_shorter_after_active_days" formatted="false">"После подвижных дней сон чаще короче"</string>
+    <string name="daytess_sleep_the_following_night" formatted="false">"Сон следующей ночи"</string>
+    <string name="daytess_sleep_tends_to_be_longer_after_high_stress_days" formatted="false">"После дней с высоким уровнем стресса сон обычно дольше"</string>
+    <string name="daytess_sleep_tends_to_be_shorter_after_high_stress_days" formatted="false">"После дней с высоким уровнем стресса сон обычно короче"</string>
+    <string name="daytess_sleep_tends_to_be_longer_after_workouts" formatted="false">"После тренировок сон чаще дольше"</string>
+    <string name="daytess_sleep_tends_to_be_shorter_after_workouts" formatted="false">"После тренировок сон чаще короче"</string>
+    <string name="daytess_sessions" formatted="false">"Занятия"</string>
+    <string name="daytess_night_heart_rate_tends_to_be_higher_after_workouts" formatted="false">"После тренировок ночной пульс чаще выше"</string>
+    <string name="daytess_night_heart_rate_tends_to_be_lower_after_workouts" formatted="false">"После тренировок ночной пульс чаще ниже"</string>
+    <string name="daytess_heart_rate_the_following_night" formatted="false">"Пульс следующей ночью"</string>
+    <string name="daytess_stress_tends_to_be_higher_on_days_with_more_steps" formatted="false">"В дни с большим числом шагов уровень стресса обычно выше"</string>
+    <string name="daytess_stress_tends_to_be_lower_on_days_with_more_steps" formatted="false">"В дни с большим числом шагов уровень стресса обычно ниже"</string>
+    <string name="daytess_comparing_records" formatted="false">"Сравниваем записи"</string>
+    <string name="daytess_could_not_load_history_0405" formatted="false">"Не удалось собрать историю"</string>
+    <string name="daytess_try_again_0406" formatted="false">"Попробовать ещё раз"</string>
+    <string name="daytess_no_patterns_yet" formatted="false">"Пока нет закономерностей"</string>
+    <string name="daytess_keep_wearing_your_band_to_build_up_data_for_comparison" formatted="false">"Продолжай носить браслет, чтобы было больше данных для сравнения."</string>
+    <string name="daytess_text_1_days_in_history">"%1$s дней в истории"</string>
+    <string name="daytess_a_connection_does_not_mean_one_causes_the_other" formatted="false">"Совпадение не означает, что одно влияет на другое."</string>
+    <string name="daytess_paired_observations_1_2_points_3">"Совместные наблюдения: %1$s, %2$s. Точек: %3$s"</string>
+    <string name="daytess_activity_is_gradually_increasing" formatted="false">"Активность постепенно растёт"</string>
+    <string name="daytess_activity_is_gradually_decreasing" formatted="false">"Активность постепенно снижается"</string>
+    <string name="daytess_more_time_for_sleep" formatted="false">"На сон стало больше времени"</string>
+    <string name="daytess_less_time_for_sleep" formatted="false">"На сон стало меньше времени"</string>
+    <string name="daytess_average_values_are_increasing" formatted="false">"Средние значения растут"</string>
+    <string name="daytess_average_values_are_decreasing" formatted="false">"Средние значения снижаются"</string>
+    <string name="daytess_your_usual_values" formatted="false">"Обычно у тебя"</string>
+    <string name="daytess_below_your_usual_range" formatted="false">"Значение ниже обычного диапазона"</string>
+    <string name="daytess_above_your_usual_range" formatted="false">"Значение выше обычного диапазона"</string>
+    <string name="daytess_within_your_usual_range" formatted="false">"Значение в обычном диапазоне"</string>
+    <string name="daytess_based_on_your_records_over_the_last_30_days" formatted="false">"По твоим записям за последние 30 дней"</string>
+    <string name="daytess_daily_values_and_usual_range_days_recorded_1">"Личные значения по дням и привычный диапазон; записано дней: %1$s"</string>
+    <string name="daytess_weekdays_and_weekends" formatted="false">"Будни и выходные"</string>
+    <string name="daytess_weekdays_0425" formatted="false">"Будни"</string>
+    <string name="daytess_weekends_0426" formatted="false">"Выходные"</string>
+    <string name="daytess_at_rest_and_asleep" formatted="false">"В покое и во сне"</string>
+    <string name="daytess_at_rest" formatted="false">"В покое"</string>
+    <string name="daytess_asleep" formatted="false">"Во сне"</string>
+    <string name="daytess_bpm_typical_for_this_period" formatted="false">"уд/мин · обычно за период"</string>
+    <string name="daytess_text_1_d">"%1$s д."</string>
+    <string name="daytess_median" formatted="false">"Медиана"</string>
+    <string name="daytess_changes_over_time" formatted="false">"Как менялся показатель"</string>
+    <string name="daytess_sleep_stages_unavailable" formatted="false">"Фазы сна не определены"</string>
+    <string name="daytess_later" formatted="false">"позже"</string>
+    <string name="daytess_earlier" formatted="false">"раньше"</string>
+    <string name="daytess_weekend_wake_up_time_is_1_by_2">"В выходные подъём %1$s на %2$s"</string>
+    <string name="daytess_you_wake_up_at_about_the_same_time" formatted="false">"Просыпаешься примерно в одно время"</string>
+    <string name="daytess_when_you_sleep" formatted="false">"Когда ты спишь"</string>
+    <string name="daytess_last_1_nights">"Последние %1$s ночей"</string>
+    <string name="daytess_text_1_nights">"%1$s ночей"</string>
+    <string name="daytess_usual_bedtime" formatted="false">"Обычно засыпаешь"</string>
+    <string name="daytess_usual_wake_up_time" formatted="false">"Обычно просыпаешься"</string>
+    <string name="daytess_readings_by_hour" formatted="false">"Измерения по часам"</string>
+    <string name="daytess_with_gaps" formatted="false">"С перерывами"</string>
+    <string name="daytess_readings_in_1_of_2_elapsed_hours_blank_areas_have_no_readings">"Есть измерения в %1$s из %2$s прошедших часов; пустые участки — без измерений"</string>
+    <string name="daytess_on" formatted="false">"Включено"</string>
+    <string name="daytess_switch_to_light_theme" formatted="false">"Включить светлую тему"</string>
+    <string name="daytess_switch_to_dark_theme" formatted="false">"Включить тёмную тему"</string>
+    <string name="daytess_heart_rate_during_the_session" formatted="false">"Пульс во время занятия"</string>
+    <string name="daytess_heart_rate_zones" formatted="false">"Пульсовые зоны"</string>
+    <string name="daytess_time_in_each_zone" formatted="false">"Сколько времени в каждой зоне"</string>
+    <string name="daytess_four_zone_boundaries_bpm" formatted="false">"Четыре границы зон, уд/мин"</string>
+    <string name="daytess_enter_your_thresholds_in_increasing_order_you_can_use_those_from" formatted="false">"Впиши свои пороги по возрастанию. Их можно взять из твоего тренировочного плана."</string>
+    <string name="daytess_zone_1_boundary_bpm">"Граница зоны %1$s, уд/мин"</string>
+    <string name="daytess_save_boundaries" formatted="false">"Сохранить границы"</string>
+    <string name="daytess_discard_changes" formatted="false">"Отменить изменения"</string>
+    <string name="daytess_zone_1">"Зона %1$s"</string>
+    <string name="daytess_heart_rate_recorded_for_1_of_the_workout">"Пульс записан за %1$s %% тренировки"</string>
+    <string name="daytess_zone_based_load_0f" formatted="false">"Нагрузка по зонам · %.0f"</string>
+    <string name="daytess_more_frequent_heart_rate_readings_during_the_session_are_needed_t" formatted="false">"Для расчёта зон нужны более частые замеры пульса во время занятия."</string>
+    <string name="daytess_edit_zone_boundaries" formatted="false">"Изменить границы зон"</string>
+    <string name="daytess_no_heart_rate_readings_just_after_the_workout" formatted="false">"Нет измерений пульса сразу после тренировки"</string>
+    <string name="daytess_after_the_finish" formatted="false">"После финиша"</string>
+    <string name="daytess_bpm_0465" formatted="false">" уд/мин"</string>
+    <string name="daytess_not_enough_readings_at_the_finish_or_a_minute_later" formatted="false">"Для сравнения не хватает замеров у финиша или через минуту"</string>
+    <string name="daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm">"Пульс у финиша %1$s, через минуту %2$s ударов в минуту"</string>
+    <string name="daytess_at_the_finish" formatted="false">"У финиша"</string>
+    <string name="daytess_after_1_min" formatted="false">"Через ≈1 мин"</string>
+    <string name="daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it" formatted="false">"Не хватает измерений в конце тренировки или сразу после неё"</string>
+    <string name="daytess_other" formatted="false">"Другие"</string>
+    <string name="daytess_time_by_sport" formatted="false">"Время по видам спорта"</string>
+    <string name="daytess_text_1_s">"%1$s с"</string>
+    <string name="daytess_choose_a_workout_period" formatted="false">"Выбрать период тренировок"</string>
+    <string name="daytess_back_to_current_period" formatted="false">"К текущему периоду"</string>
+    <string name="daytess_refresh_records" formatted="false">"Обновить записи"</string>
+    <string name="daytess_time_in_motion" formatted="false">"Время в движении"</string>
+    <string name="daytess_sessions_0478" formatted="false">"Занятий"</string>
+    <string name="daytess_distance_0479" formatted="false">"Дистанция"</string>
+    <string name="daytess_choose_a_day_to_see_workouts" formatted="false">"Выбери день, чтобы посмотреть занятия"</string>
+    <string name="daytess_distance_and_calories_are_not_recorded_for_every_workout" formatted="false">"Расстояние и калории записаны не для всех тренировок"</string>
+    <string name="daytess_workout_journal" formatted="false">"Журнал тренировок"</string>
+    <string name="daytess_all_sessions" formatted="false">"Все занятия"</string>
+    <string name="daytess_no_workouts_on_this_day" formatted="false">"В этот день нет тренировок"</string>
+    <string name="daytess_no_workouts_yet" formatted="false">"Пока нет тренировок"</string>
+    <string name="daytess_start_a_workout_on_your_band_then_sync_your_data" formatted="false">"Запусти тренировку на браслете, а затем обнови данные."</string>
+    <string name="daytess_no_recorded_sessions" formatted="false">"нет записанных занятий"</string>
+    <string name="daytess_open_workout" formatted="false">"Открыть тренировку"</string>
+    <string name="daytess_ordinary_days_0489" formatted="false">"Обычные дни"</string>
+    <string name="daytess_trips" formatted="false">"Поездки"</string>
+    <string name="daytess_all" formatted="false">"Все"</string>
+    <string name="daytess_could_not_read_the_travel_archive" formatted="false">"Архив путешествий не удалось прочитать"</string>
+    <string name="daytess_could_not_save_the_trip" formatted="false">"Не удалось сохранить путешествие"</string>
+    <string name="daytess_my_trip" formatted="false">"Моё путешествие"</string>
+    <string name="daytess_singapore" formatted="false">"Сингапур"</string>
+    <string name="daytess_more_steps_shorter_nights" formatted="false">"Больше шагов, короче ночи"</string>
+    <string name="daytess_night_heart_rate_above_usual" formatted="false">"Ночной пульс выше привычного"</string>
+    <string name="daytess_night_heart_rate_below_usual" formatted="false">"Ночной пульс ниже привычного"</string>
+    <string name="daytess_recent_nights_have_been_shorter_than_usual" formatted="false">"Последние ночи короче обычного"</string>
+    <string name="daytess_more_movement_on_this_trip" formatted="false">"В поездке больше движения"</string>
+    <string name="daytess_less_movement_on_this_trip" formatted="false">"В поездке меньше движения"</string>
+    <string name="daytess_several_active_days_in_a_row" formatted="false">"Несколько активных дней подряд"</string>
+    <string name="daytess_less_sleep_on_this_trip" formatted="false">"Сна в поездке меньше"</string>
+    <string name="daytess_more_sleep_on_this_trip" formatted="false">"Сна в поездке больше"</string>
+    <string name="daytess_compared_with_home" formatted="false">"В сравнении с домом"</string>
+    <string name="daytess_based_on_available_records" formatted="false">"Итоги по доступным записям"</string>
+    <string name="daytess_end_this_ntrip" formatted="false">"Завершить\nпутешествие?"</string>
+    <string name="daytess_keep_travelling" formatted="false">"Продолжить путешествие"</string>
+    <string name="daytess_text_1_steps">"%1$s шагов"</string>
+    <string name="daytess_text_1f_km" formatted="false">"%.1f км"</string>
+    <string name="daytess_could_not_save_the_recap_please_try_again" formatted="false">"Не удалось сохранить итоги. Попробуй ещё раз."</string>
+    <string name="daytess_finish" formatted="false">"Завершить"</string>
+    <string name="daytess_travel_recap" formatted="false">"Итоги путешествия"</string>
+    <string name="daytess_some_records_could_not_be_updated" formatted="false">"Не все записи удалось обновить"</string>
+    <string name="daytess_connect_your_band_first" formatted="false">"Сначала подключи браслет"</string>
+    <string name="daytess_could_not_start_the_trip_try_again" formatted="false">"Не удалось начать поездку. Попробуем ещё раз?"</string>
+    <string name="daytess_back_to_band" formatted="false">"Вернуться к браслету"</string>
+    <string name="daytess_ready_for_na_trip" formatted="false">"Начнём\nпутешествие?"</string>
+    <string name="daytess_continue_nthe_trip" formatted="false">"Продолжим\nпутешествие?"</string>
+    <string name="daytess_trip_name" formatted="false">"НАЗВАНИЕ ПОЕЗДКИ"</string>
+    <string name="daytess_trip_name_0521" formatted="false">"Название путешествия"</string>
+    <string name="daytess_setting_off" formatted="false">"Отправляемся"</string>
+    <string name="daytess_let_s_go" formatted="false">"Поехали"</string>
+    <string name="daytess_travelling_0524" formatted="false">"Путешествие!"</string>
+    <string name="daytess_text_1_day_2">"%1$s · день %2$s"</string>
+    <string name="daytess_trip" formatted="false">"Путешествие"</string>
+    <string name="daytess_the_whole_trip" formatted="false">"Вся поездка"</string>
+    <string name="daytess_steps_on_this_trip" formatted="false">"шагов за поездку"</string>
+    <string name="daytess_total_distance" formatted="false">"весь путь"</string>
+    <string name="daytess_on_a_trip" formatted="false">"В поездке"</string>
+    <string name="daytess_start_a_trip" formatted="false">"В путешествие"</string>
+    <string name="daytess_past_trips" formatted="false">"Прошлые путешествия"</string>
+    <string name="daytess_go_back" formatted="false">"Вернуться"</string>
+    <string name="daytess_steps_on_this_trip_0534" formatted="false">"шагов за путешествие"</string>
+    <string name="daytess_distance_0535" formatted="false">"расстояние"</string>
+    <string name="daytess_travelling_0536" formatted="false">"в путешествии"</string>
+    <string name="daytess_days" formatted="false">"дней"</string>
+    <string name="daytess_day_0538" formatted="false">"день"</string>
+    <string name="daytess_days_0539" formatted="false">"дня"</string>
+    <string name="daytess_average_sleep" formatted="false">"сон в среднем"</string>
+    <string name="daytess_text_1_h_2_m">"%1$sч %2$sм"</string>
+    <string name="daytess_daily_record" formatted="false">"рекорд дня"</string>
+    <string name="daytess_more_0543" formatted="false">"больше"</string>
+    <string name="daytess_fewer" formatted="false">"меньше"</string>
+    <string name="daytess_text_1_2_steps_than_at_home">"На %1$s%% %2$s шагов, чем дома"</string>
+    <string name="daytess_steps_by_day" formatted="false">"Шаги по дням"</string>
+    <string name="daytess_text_1_day">"%1$s / день"</string>
+    <string name="daytess_first_day" formatted="false">"Первый день"</string>
+    <string name="daytess_most_steps" formatted="false">"Больше всего шагов"</string>
+    <string name="daytess_more_movement_than_at_home" formatted="false">"Больше движения, чем дома"</string>
+    <string name="daytess_less_movement_than_at_home" formatted="false">"Меньше движения, чем дома"</string>
+    <string name="daytess_average_per_night" formatted="false">"в среднем за ночь"</string>
+    <string name="daytess_text_1_2_than_at_home">"на %1$s %2$s, чем дома"</string>
+    <string name="daytess_sleep_on_this_trip" formatted="false">"Сон в путешествии"</string>
+    <string name="daytess_longest_night" formatted="false">"Самая длинная ночь"</string>
+    <string name="daytess_consecutive_active_days" formatted="false">"Подвижные дни подряд"</string>
+    <string name="daytess_longest_streak" formatted="false">"самая длинная серия"</string>
+    <string name="daytess_night_heart_rate" formatted="false">"Ночной пульс"</string>
+    <string name="daytess_text_1_2_bpm_0559">"%1$s%2$s уд/мин"</string>
+    <string name="daytess_higher_than_at_home" formatted="false">"выше, чем дома"</string>
+    <string name="daytess_lower_than_at_home" formatted="false">"ниже, чем дома"</string>
+    <string name="daytess_resume_trip" formatted="false">"Продолжить поездку"</string>
+    <string name="daytess_back_to_trip" formatted="false">"К путешествию"</string>
+    <string name="daytess_home" formatted="false">"На главную"</string>
+    <string name="daytess_details" formatted="false">"Подробнее"</string>
+    <string name="daytess_day_1">"День %1$s"</string>
+    <string name="daytess_end_trip" formatted="false">"Завершить путешествие"</string>
+    <string name="daytess_daily_observation" formatted="false">"Наблюдение дня"</string>
+    <string name="daytess_movement_0569" formatted="false">"движение"</string>
+    <string name="daytess_sleep_0570" formatted="false">"сон"</string>
+    <string name="daytess_night_heart_rate_0571" formatted="false">"ночной пульс"</string>
+    <string name="daytess_average_1">"в среднем · %1$s"</string>
+    <string name="daytess_text_3_days_steps" formatted="false">"за 3 дня · шагов"</string>
+    <string name="daytess_text_7_days_steps" formatted="false">"за 7 дней · шагов"</string>
+    <string name="daytess_active_days_in_a_row" formatted="false">"активных дней подряд"</string>
+    <string name="daytess_text_1_d_0576">"%1$s дн."</string>
+    <string name="daytess_travel_journal" formatted="false">"Дневник поездки"</string>
+    <string name="daytess_all_days" formatted="false">"Все дни"</string>
+    <string name="daytess_records_will_appear_after_syncing_your_band" formatted="false">"Записи появятся после синхронизации браслета"</string>
+    <string name="daytess_most_steps_0580" formatted="false">" · больше всего шагов"</string>
+    <string name="daytess_text_1_km">"%1$s км"</string>
+    <string name="daytess_sleep_1">"сон %1$s"</string>
+    <string name="daytess_no_records" formatted="false">"Нет записей"</string>
+    <string name="daytess_nights" formatted="false">"ночей"</string>
+    <string name="daytess_night_0585" formatted="false">"ночь"</string>
+    <string name="daytess_nights_0586" formatted="false">"ночи"</string>
+    <string name="daytess_your_trip" formatted="false">"ТВОЁ ПУТЕШЕСТВИЕ"</string>
+    <string name="daytess_km_0588" formatted="false">"— км"</string>
+    <string name="daytess_distance_on_this_trip" formatted="false">"расстояние за поездку"</string>
+    <string name="daytess_local_time" formatted="false">"Местное время"</string>
+    <string name="daytess_here" formatted="false">"здесь"</string>
+    <string name="daytess_home_0592" formatted="false">"дома"</string>
+    <string name="daytess_time_difference_from_home_1_2">"Разница с домом: %1$s%2$s"</string>
+    <string name="daytess_my_trips" formatted="false">"Мои путешествия"</string>
+    <string name="daytess_open_recap" formatted="false">"Открыть итоги"</string>
+    <string name="daytess_no_data_for_this_week" formatted="false">"Нет данных за неделю"</string>
+    <string name="daytess_weekly_maximum_1">"Максимум за неделю · %1$s"</string>
+    <string name="daytess_weekly_recap" formatted="false">"Итоги недели"</string>
+    <string name="daytess_what_changed_this_week" formatted="false">"Что изменилось за неделю"</string>
+    <string name="daytess_back" formatted="false">"Назад"</string>
+    <string name="daytess_about_weekly_recaps" formatted="false">"Об итогах недели"</string>
+    <string name="daytess_could_not_load_the_recap" formatted="false">"Не удалось загрузить итоги"</string>
+    <string name="daytess_preparing_your_weekly_recap" formatted="false">"Готовим итоги недели"</string>
+    <string name="daytess_trip_1">"Путешествие · %1$s"</string>
+    <string name="daytess_no_records_for_this_week" formatted="false">"Нет записей за неделю"</string>
+    <string name="daytess_choose_another_week_or_sync_data_from_your_band" formatted="false">"Выбери другую неделю или обнови данные с браслета."</string>
+    <string name="daytess_most_active_day" formatted="false">"Самый подвижный день"</string>
+    <string name="daytess_tips_for_the_week" formatted="false">"Советы на неделю"</string>
+    <string name="daytess_your_week" formatted="false">"Твоя неделя"</string>
+    <string name="daytess_monday_to_sunday" formatted="false">"С понедельника по воскресенье"</string>
+    <string name="daytess_we_only_compare_metrics_with_complete_records_for_both_weeks" formatted="false">"Сравниваем только показатели с полными записями за обе недели."</string>
+    <string name="daytess_sleep_is_the_daily_average_step_goals_use_your_current_target_tri" formatted="false">"Сон — в среднем за сутки. Цель по шагам — та, что выбрана сейчас. Поездки учитываем отдельно."</string>
+    <string name="daytess_your_week_in_numbers" formatted="false">"Неделя в цифрах"</string>
+    <string name="daytess_less_sleep_nthan_the_week_before" formatted="false">"Сна было меньше,\nчем неделей раньше."</string>
+    <string name="daytess_more_sleep_nthan_the_week_before" formatted="false">"Сна было больше,\nчем неделей раньше."</string>
+    <string name="daytess_fewer_steps_nthan_the_week_before" formatted="false">"Шагов было меньше,\nчем неделей раньше."</string>
+    <string name="daytess_goal_reached_non_most_days" formatted="false">"Цель достигнута\nв большинстве дней."</string>
+    <string name="daytess_more_steps_nthan_the_week_before" formatted="false">"Шагов было больше,\nчем неделей раньше."</string>
+    <string name="daytess_a_look_back_at_the_week" formatted="false">"Вот как прошла неделя."</string>
+    <string name="daytess_text_1_2_min">"%1$s%2$s мин"</string>
+    <string name="daytess_text_1_2_km">"%1$s%2$s км"</string>
+    <string name="daytess_weekly_movement_statistics" formatted="false">"Статистика движения за неделю"</string>
+    <string name="daytess_total_steps" formatted="false">"Всего шагов"</string>
+    <string name="daytess_text_1_7_days">"%1$s/7 дней"</string>
+    <string name="daytess_text_1_nvs_last_week">"%1$s\nк прошлой неделе"</string>
+    <string name="daytess_about_the_same_nas_last_week" formatted="false">"Почти как\nнеделю назад"</string>
+    <string name="daytess_no_record" formatted="false">"нет записи"</string>
+    <string name="daytess_text_1_2_steps_last_week_3">"%1$s: %2$s шагов; неделю назад: %3$s"</string>
+    <string name="daytess_this_week" formatted="false">"Эта неделя"</string>
+    <string name="daytess_last_week" formatted="false">"Прошлая"</string>
+    <string name="daytess_daily_sleep" formatted="false">"Сон за сутки"</string>
+    <string name="daytess_same_as_last_week" formatted="false">"Как неделю назад"</string>
+    <string name="daytess_text_1_vs_last_week">"%1$s к прошлой"</string>
+    <string name="daytess_about_the_same" formatted="false">"Почти как раньше"</string>
+    <string name="daytess_text_1_7_days_recorded">"%1$s/7 дней с записями"</string>
+    <string name="daytess_step_goal" formatted="false">"Цель по шагам"</string>
+    <string name="daytess_vitality" formatted="false">"Жизненный тонус"</string>
+    <string name="daytess_no_data_yet" formatted="false">"Пока нет данных"</string>
+    <string name="daytess_about_vitality" formatted="false">"О жизненном тонусе"</string>
+    <string name="daytess_vitality_1_points_over_7_days_goal_100">"Жизненный тонус: %1$s баллов за 7 дней. Цель — 100"</string>
+    <string name="daytess_vitality_no_data_yet" formatted="false">"Жизненный тонус: пока нет данных"</string>
+    <string name="daytess_points_by_day" formatted="false">"Баллы по дням"</string>
+    <string name="daytess_text_1_points">"%1$s баллов"</string>
+    <string name="daytess_sync_your_band_this_feature_is_not_available_on_all_models" formatted="false">"Обнови данные с браслета. Функция есть не на всех моделях."</string>
+    <string name="daytess_weekly_goal_reached" formatted="false">"Цель на неделю достигнута"</string>
+    <string name="daytess_points_for_movement_nand_workouts" formatted="false">"Баллы за движение\nи тренировки"</string>
+    <string name="daytess_points_for_movement" formatted="false">"Баллы за движение"</string>
+    <string name="daytess_your_band_uses_heart_rate_and_activity_intensity_xiaomi_s_target" formatted="false">"Браслет учитывает пульс и интенсивность активности. Ориентир Xiaomi — 100 баллов за последние 7 дней."</string>
+    <string name="daytess_the_band_s_score_also_includes_travel_days" formatted="false">"В баллы браслета входят и дни поездок."</string>
+    <string name="daytess_who_guidance_for_adults_150_300_minutes_of_moderate_activity_or_7" formatted="false">"Ориентир ВОЗ для взрослых — 150–300 минут умеренной активности или 75–150 минут интенсивной за неделю."</string>
+    <string name="daytess_more_on_xiaomi_s_website" formatted="false">"Подробнее на сайте Xiaomi ↗"</string>
+    <string name="daytess_take_a_breath" formatted="false">"Подышать"</string>
+    <string name="daytess_breathing_5_minutes" formatted="false">"Дыхание · 5 минут"</string>
+    <string name="daytess_daily_goals_0654" formatted="false">"Дневные цели"</string>
+    <string name="daytess_text_1_steps_2_kcal_3_h">"%1$s шагов · %2$s ккал · %3$s ч"</string>
+    <string name="daytess_stress_break" formatted="false">"Пауза при стрессе"</string>
+    <string name="daytess_your_band_will_remind_you" formatted="false">"Напомнит браслет"</string>
+    <string name="daytess_calm_breathing" formatted="false">"Спокойное дыхание"</string>
+    <string name="daytess_take_your_time" formatted="false">"Без спешки"</string>
+    <string name="daytess_breathe_in" formatted="false">"Вдох"</string>
+    <string name="daytess_breathe_out" formatted="false">"Выдох"</string>
+    <string name="daytess_breathe_gently_if_this_pace_feels_uncomfortable_follow_your_own_r" formatted="false">"Дыши спокойно. Если темп неудобен, дыши в своём."</string>
+    <string name="daytess_pause" formatted="false">"Пауза"</string>
+    <string name="daytess_resume" formatted="false">"Продолжить"</string>
+    <string name="daytess_start_0665" formatted="false">"Начать"</string>
+    <string name="daytess_sleep_timing" formatted="false">"Время сна"</string>
+    <string name="daytess_try_an_earlier_bedtime" formatted="false">"Попробуй лечь пораньше"</string>
+    <string name="daytess_keep_a_regular_bedtime" formatted="false">"Ложись примерно в одно время"</string>
+    <string name="daytess_try_short_walks" formatted="false">"Попробуй короткие прогулки"</string>
+    <string name="daytess_make_time_to_rest" formatted="false">"Оставь время на отдых"</string>
+    <string name="daytess_pay_attention_to_how_you_feel" formatted="false">"Прислушайся к самочувствию"</string>
+    <string name="daytess_take_a_break" formatted="false">"Сделай перерыв"</string>
+    <string name="daytess_sleep_is_staying_steady" formatted="false">"Сон без заметных изменений"</string>
+    <string name="daytess_activity_at_your_usual_level" formatted="false">"Активность на привычном уровне"</string>
+    <string name="daytess_try_finishing_your_evening_tasks_a_little_earlier_to_leave_more_t" formatted="false">"Попробуй закончить вечерние дела чуть раньше и оставить больше времени на сон."</string>
+    <string name="daytess_try_waking_up_at_about_the_same_time_including_on_weekends" formatted="false">"Попробуй вставать примерно в одно время, в том числе в выходные."</string>
+    <string name="daytess_start_with_a_short_walk_at_a_convenient_time_build_up_gradually_d" formatted="false">"Начни с короткой прогулки в удобное время. Добавляй движение постепенно, по самочувствию."</string>
+    <string name="daytess_if_you_feel_tired_take_an_easier_day_and_leave_the_evening_free_t" formatted="false">"Если чувствуешь усталость, выбери спокойный день и оставь вечер свободным для отдыха."</string>
+    <string name="daytess_check_that_your_band_fits_comfortably_if_the_change_persists_or_y" formatted="false">"Проверь, удобно ли сидит браслет. Если изменение сохраняется или беспокоит самочувствие, обсуди это с врачом."</string>
+    <string name="daytess_if_you_feel_tense_set_things_aside_for_a_few_minutes_and_breathe" formatted="false">"Если чувствуешь напряжение, отложи дела на несколько минут и подыши спокойно, без усилия."</string>
+    <string name="daytess_sleep_duration_has_barely_changed_try_to_keep_regular_bedtimes_an" formatted="false">"Продолжительность сна почти не изменилась. Старайся ложиться и вставать в одно время."</string>
+    <string name="daytess_activity_is_around_your_usual_level_keep_enjoying_your_walks" formatted="false">"Активность примерно на обычном уровне. Продолжай гулять, как тебе нравится."</string>
+    <string name="daytess_who_movement" formatted="false">"ВОЗ · движение"</string>
+    <string name="daytess_nhs_calm_breathing" formatted="false">"NHS · спокойное дыхание"</string>
+    <string name="daytess_aha_heart_rate" formatted="false">"AHA · о пульсе"</string>
+    <string name="daytess_cdc_sleep_habits" formatted="false">"CDC · привычки сна"</string>
+    <string name="daytess_recommendations" formatted="false">"Рекомендации"</string>
+    <string name="daytess_sleep_movement_and_rest" formatted="false">"Сон, движение и отдых"</string>
+    <string name="daytess_back_to_statistics" formatted="false">"Назад к статистике"</string>
+    <string name="daytess_how_tips_are_created" formatted="false">"Как появляются советы"</string>
+    <string name="daytess_we_compare_the_week_with_the_preceding_month_tips_need_at_least_4" formatted="false">"Сравниваем неделю с предыдущим месяцем. Для советов нужны записи хотя бы за 4 дня этой недели и 7 дней до неё."</string>
+    <string name="daytess_we_use_complete_records_travel_days_are_compared_separately" formatted="false">"Учитываем полные записи. Дни поездок сравниваем отдельно."</string>
+    <string name="daytess_your_band_helps_you_notice_changes_but_cannot_assess_your_health" formatted="false">"Браслет помогает замечать изменения, но не определяет состояние здоровья."</string>
+    <string name="daytess_sleep_movement_nand_rest" formatted="false">"Сон, движение\nи отдых"</string>
+    <string name="daytess_weekly_observations" formatted="false">"Наблюдения за неделю"</string>
+    <string name="daytess_loading_this_week_s_data" formatted="false">"Загружаем данные за неделю"</string>
+    <string name="daytess_days_recorded_0697" formatted="false">"Дни с записями"</string>
+    <string name="daytess_not_enough_records_yet" formatted="false">"Пока мало записей"</string>
+    <string name="daytess_no_new_tips" formatted="false">"Без новых советов"</string>
+    <string name="daytess_recommendations_need_more_records_wear_your_band_during_the_day_a" formatted="false">"Для рекомендаций нужно больше записей. Носи браслет днём и ночью."</string>
+    <string name="daytess_no_new_recommendations_this_week" formatted="false">"На этой неделе новых рекомендаций нет."</string>
+    <string name="daytess_based_on_band_records_pay_attention_to_how_you_feel" formatted="false">"По записям браслета · ориентируйся на самочувствие"</string>
+    <string name="daytess_open_1">"Открыть %1$s"</string>
+    <string name="daytess_text_1_complete_records_for_2_of_7_days">"%1$s: полные записи за %2$s из 7 дней"</string>
+    <string name="daytess_hide_observation" formatted="false">"Скрыть наблюдение"</string>
+    <string name="daytess_why_this_tip" formatted="false">"Почему этот совет"</string>
+    <string name="daytess_as_usual" formatted="false">"Как обычно"</string>
+    <string name="daytess_sleep_and_heart_rate" formatted="false">"Сон и пульс"</string>
+    <string name="daytess_heart_rate_and_activity" formatted="false">"Пульс и нагрузка"</string>
+    <string name="daytess_hide" formatted="false">"Скрыть"</string>
+    <string name="daytess_why" formatted="false">"Почему"</string>
+    <string name="daytess_bedtime_shifted_by_an_hour_or_more_several_times_this_week" formatted="false">"Время засыпания сдвигалось на час или больше несколько раз за неделю."</string>
+    <string name="daytess_night_heart_rate_has_been_above_usual_for_several_nights" formatted="false">"Ночной пульс выше привычного несколько ночей. "</string>
+    <string name="daytess_less_sleep_and_more_steps" formatted="false">"Сон стал короче, а шагов больше."</string>
+    <string name="daytess_sleep_has_also_been_shorter" formatted="false">"При этом сон стал короче."</string>
+    <string name="daytess_step_counts_are_also_noticeably_higher" formatted="false">"При этом шагов заметно больше."</string>
+    <string name="daytess_the_increase_appears_over_several_nights_your_band_cannot_identif" formatted="false">"Рост повторяется несколько ночей. Его причину по браслету определить нельзя."</string>
+    <string name="daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate" formatted="false">"Сравниваем дневные замеры с 9 до 21 часа. Оценка браслета может отличаться от твоих ощущений."</string>
+    <string name="daytess_the_dashed_line_shows_your_usual_values" formatted="false">"Пунктир показывает твои обычные значения."</string>
+    <string name="daytess_heart_rate_0720" formatted="false">"пульс"</string>
+    <string name="daytess_stress_0721" formatted="false">"стресс"</string>
+    <string name="daytess_text_1_open_source">"%1$s: открыть источник"</string>
+    <string name="daytess_text_1_days_recorded">"%1$s дней с записями"</string>
+    <string name="daytess_sleep_timing_varies_noticeably" formatted="false">"Время сна заметно меняется"</string>
+    <string name="daytess_text_1_2_min_of_sleep_on_average">"%1$s%2$s мин сна в среднем"</string>
+    <string name="daytess_text_1_less_movement">"%1$s%% меньше движения"</string>
+    <string name="daytess_text_1_bpm_at_night">"+%1$s уд/мин ночью"</string>
+    <string name="daytess_readings_above_usual" formatted="false">"Замеры выше привычных"</string>
+    <string name="daytess_average_1_0729">"В среднем · %1$s"</string>
+    <string name="daytess_usually_1">"Обычно · %1$s"</string>
+    <string name="daytess_average_heart_rate" formatted="false">"Средний пульс"</string>
+    <string name="daytess_retry_loading_heart_rate" formatted="false">"Повторить загрузку пульса"</string>
+    <string name="daytess_share_year_recap" formatted="false">"Поделиться итогами года"</string>
+    <string name="daytess_altai" formatted="false">"Алтай"</string>
+    <string name="daytess_by_the_sea" formatted="false">"У моря"</string>
+    <string name="daytess_saint_petersburg" formatted="false">"Петербург"</string>
+    <string name="daytess_my_year" formatted="false">"Мой год"</string>
+    <string name="daytess_records" formatted="false">"Рекорды"</string>
+    <string name="daytess_months" formatted="false">"Месяцы"</string>
+    <string name="daytess_trips_0740" formatted="false">"Путешествия"</string>
+    <string name="daytess_postcard" formatted="false">"Открытка"</string>
+    <string name="daytess_happy_new_year" formatted="false">"С НОВЫМ ГОДОМ"</string>
+    <string name="daytess_my_1">"Мой %1$s"</string>
+    <string name="daytess_a_look_back_at_the_year" formatted="false">"Вспомним, каким он был"</string>
+    <string name="daytess_it_was" formatted="false">"ЭТО БЫЛ"</string>
+    <string name="daytess_a_year_nin_motion" formatted="false">"Год\nв движении"</string>
+    <string name="daytess_no_records_nfor_this_year_yet" formatted="false">"Пока нет\nзаписей за год"</string>
+    <string name="daytess_let_s_revisit_the_highlights" formatted="false">"Вспомним самое интересное"</string>
+    <string name="daytess_no_records_for_1_yet">"За %1$s пока нет записей."</string>
+    <string name="daytess_steps_and_distance" formatted="false">"Шаги и расстояние"</string>
+    <string name="daytess_a_year_nof_movement" formatted="false">"Движение\nза год"</string>
+    <string name="daytess_steps_counted" formatted="false">"шагов подсчитано"</string>
+    <string name="daytess_in_marathons_1">"В марафонах — %1$s"</string>
+    <string name="daytess_text_1_2_of_movement">"%1$s %2$s с движением"</string>
+    <string name="daytess_this_year_s_nrecord" formatted="false">"Рекорд\nза этот год"</string>
+    <string name="daytess_step" formatted="false">"шаг"</string>
+    <string name="daytess_steps_0757" formatted="false">"шага"</string>
+    <string name="daytess_text_1_in_a_single_day">"%1$s за один день"</string>
+    <string name="daytess_longest_streak_0759" formatted="false">"Самая длинная серия"</string>
+    <string name="daytess_text_1_in_a_row">"%1$s подряд"</string>
+    <string name="daytess_at_least_1_steps_a_day">"от %1$s шагов в день"</string>
+    <string name="daytess_activity_by_month" formatted="false">"Активность по месяцам"</string>
+    <string name="daytess_month_nby_month" formatted="false">"Месяц\nза месяцем"</string>
+    <string name="daytess_most_movement_in" formatted="false">"Больше всего движения —"</string>
+    <string name="daytess_text_1_steps_a_day">"%1$s шагов в день"</string>
+    <string name="daytess_a_year_of_sleep" formatted="false">"Сон за год"</string>
+    <string name="daytess_time_nfor_sleep" formatted="false">"Время\nдля сна"</string>
+    <string name="daytess_average_sleep_per_day" formatted="false">"сна в среднем за сутки"</string>
+    <string name="daytess_hour" formatted="false">"час"</string>
+    <string name="daytess_hours_0770" formatted="false">"часа"</string>
+    <string name="daytess_text_1_2_of_sleep_this_year">"%1$s %2$s сна за год"</string>
+    <string name="daytess_more_time_for_sleep_in_1">"Больше времени на сон — %1$s"</string>
+    <string name="daytess_time_nfor_sport" formatted="false">"Время\nв спорте"</string>
+    <string name="daytess_workout_0774" formatted="false">"тренировка"</string>
+    <string name="daytess_workouts_0775" formatted="false">"тренировки"</string>
+    <string name="daytess_workouts_0776" formatted="false">"тренировок"</string>
+    <string name="daytess_text_1_this_year">"%1$s за год"</string>
+    <string name="daytess_most_time_spent_on_1">"Больше времени — %1$s"</string>
+    <string name="daytess_where_the_nyear_took_you" formatted="false">"Где прошёл\nэтот год"</string>
+    <string name="daytess_trip_0780" formatted="false">"путешествие"</string>
+    <string name="daytess_trips_0781" formatted="false">"путешествия"</string>
+    <string name="daytess_trips_0782" formatted="false">"путешествий"</string>
+    <string name="daytess_text_1_2_travelling">"%1$s %2$s в путешествиях"</string>
+    <string name="daytess_my_year_in_motion" formatted="false">"МОЙ ГОД В ДВИЖЕНИИ"</string>
+    <string name="daytess_text_0f_km" formatted="false">"%,.0f км"</string>
+    <string name="daytess_text_1_of_movement">"%1$s с движением"</string>
+    <string name="daytess_text_1_in_a_row_nat_least_2_steps">"%1$s подряд\nот %2$s шагов"</string>
+    <string name="daytess_streak_of_at_least_1_steps">"серия от %1$s шагов"</string>
+    <string name="daytess_text_1_with_at_least_2_steps">"%1$s от %2$s шагов"</string>
+    <string name="daytess_have_a_wonderful_new_year" formatted="false">"Хорошего нового года!"</string>
+    <string name="daytess_image_saved" formatted="false">"Картинка сохранена"</string>
+    <string name="daytess_could_not_save_image" formatted="false">"Не удалось сохранить картинку"</string>
+    <string name="daytess_could_not_load_year_recap" formatted="false">"Не удалось загрузить итоги года"</string>
+    <string name="daytess_you_can_try_again" formatted="false">"Можно попробовать ещё раз"</string>
+    <string name="daytess_preparing_your_year_recap" formatted="false">"Собираем итоги года"</string>
+    <string name="daytess_saved_to_gallery" formatted="false">"Сохранено в галерею"</string>
+    <string name="daytess_could_not_prepare_image" formatted="false">"Не удалось подготовить картинку"</string>
+    <string name="daytess_save_image" formatted="false">"Сохранить картинку"</string>
+    <string name="daytess_share_image" formatted="false">"Поделиться картинкой"</string>
+    <string name="daytess_text_1_of_2_3">"%1$s из %2$s: %3$s"</string>
+    <string name="daytess_close_year_recap" formatted="false">"Закрыть итоги года"</string>
+    <string name="daytess_preparing_backup" formatted="false">"Готовим копию"</string>
+    <string name="daytess_saving_file" formatted="false">"Сохраняем файл"</string>
+    <string name="daytess_backup_saved" formatted="false">"Копия сохранена"</string>
+    <string name="daytess_could_not_save_backup_try_another_folder" formatted="false">"Не удалось сохранить копию. Попробуй другую папку"</string>
+    <string name="daytess_opening_file" formatted="false">"Открываем файл"</string>
+    <string name="daytess_could_not_open_backup_check_the_file_and_available_storage" formatted="false">"Не удалось открыть копию. Проверь файл и свободное место"</string>
+    <string name="daytess_preparing_to_restore" formatted="false">"Готовим восстановление"</string>
+    <string name="daytess_data_restored" formatted="false">"Данные восстановлены"</string>
+    <string name="daytess_could_not_restore_backup" formatted="false">"Не удалось восстановить копию"</string>
+    <string name="daytess_restoring_previous_data" formatted="false">"Возвращаем предыдущие данные"</string>
+    <string name="daytess_restore_complete" formatted="false">"Восстановление завершено"</string>
+    <string name="daytess_could_not_recover_previous_data_free_up_space_and_try_again" formatted="false">"Не удалось вернуть предыдущие данные. Освободи место и повтори"</string>
+    <string name="daytess_keep_your_data_safe" formatted="false">"Сохрани свои данные"</string>
+    <string name="daytess_history_trips_goals_and_app_settings" formatted="false">"История, поездки, цели и настройки приложения"</string>
+    <string name="daytess_save_previous_backup" formatted="false">"Сохранить прежнюю копию"</string>
+    <string name="daytess_you_may_need_to_grant_phone_permissions_again" formatted="false">"Разрешения телефона может понадобиться выдать заново."</string>
+    <string name="daytess_open_app" formatted="false">"Открыть приложение"</string>
+    <string name="daytess_save_to_file" formatted="false">"Сохранить в файл"</string>
+    <string name="daytess_choose_a_backup_folder" formatted="false">"Выбрать папку для копии"</string>
+    <string name="daytess_restore_from_file" formatted="false">"Восстановить из файла"</string>
+    <string name="daytess_choose_a_saved_backup" formatted="false">"Выбрать сохранённую копию"</string>
+    <string name="daytess_the_backup_contains_personal_data_and_band_connection_keys" formatted="false">"Копия содержит личные данные и ключи подключения к браслету."</string>
+    <string name="daytess_restore_data" formatted="false">"Восстановить данные?"</string>
+    <string name="daytess_your_current_data_will_be_replaced_we_will_back_it_up_first_your" formatted="false">"Текущие данные будут заменены. Перед этим сохраним их копию. Браслет отключится, а приложение перезапустится."</string>
+    <string name="daytess_restore" formatted="false">"Восстановить"</string>
+    <string name="daytess_choose_notification_apps" formatted="false">"От кого получать уведомления"</string>
+    <string name="daytess_more_settings" formatted="false">"Дополнительно"</string>
+    <string name="daytess_grant_on_phone" formatted="false">"Разрешить на телефоне"</string>
+    <string name="daytess_s" formatted="false">" с"</string>
+    <string name="daytess_interval_ms" formatted="false">"Интервал, мс"</string>
+    <string name="daytess_up" formatted="false">"Выше"</string>
+    <string name="daytess_down" formatted="false">"Ниже"</string>
+    <string name="daytess_calendar_access" formatted="false">"Доступ к календарю"</string>
+    <string name="daytess_contacts_access" formatted="false">"Доступ к контактам"</string>
+    <string name="daytess_location_access" formatted="false">"Доступ к геопозиции"</string>
+    <string name="daytess_permission_needed" formatted="false">"Нужно разрешение"</string>
+    <string name="daytess_vibration" formatted="false">"Вибрации"</string>
+    <string name="daytess_notifications_on_your_band" formatted="false">"Уведомления на браслете"</string>
+    <string name="daytess_dismiss_with_phone" formatted="false">"Закрывать вместе с телефоном"</string>
+    <string name="daytess_navigation_arrows" formatted="false">"Стрелки маршрута"</string>
+    <string name="daytess_update_route" formatted="false">"Обновлять маршрут"</string>
+    <string name="daytess_refresh_interval" formatted="false">"Интервал обновления"</string>
+    <string name="daytess_sleep_tracking" formatted="false">"Наблюдение за сном"</string>
+    <string name="daytess_sleep_breathing_quality" formatted="false">"Качество дыхания во сне"</string>
+    <string name="daytess_sleep_breathing_rate" formatted="false">"Частота дыхания во сне"</string>
+    <string name="daytess_heart_rate_tracking_frequency" formatted="false">"Как часто измерять пульс"</string>
+    <string name="daytess_stress_tracking" formatted="false">"Наблюдение за стрессом"</string>
+    <string name="daytess_remind_me_to_rest" formatted="false">"Напоминать об отдыхе"</string>
+    <string name="daytess_request_sent_to_band" formatted="false">"Запрос отправлен на браслет"</string>
+    <string name="daytess_could_not_send_request" formatted="false">"Не удалось отправить запрос"</string>
+    <string name="daytess_refresh" formatted="false">"Обновить"</string>
+    <string name="daytess_add_pattern" formatted="false">"Добавить ритм"</string>
+    <string name="daytess_could_not_load_vibration_patterns" formatted="false">"Не удалось загрузить ритмы вибрации"</string>
+    <string name="daytess_notification_patterns" formatted="false">"Ритмы уведомлений"</string>
+    <string name="daytess_refresh_the_list_from_your_band" formatted="false">"Обнови список с браслета"</string>
+    <string name="daytess_custom_patterns" formatted="false">"Свои ритмы"</string>
+    <string name="daytess_delete_pattern" formatted="false">"Удалить ритм"</string>
+    <string name="daytess_delete_1">"Удалить «%1$s»?"</string>
+    <string name="daytess_delete" formatted="false">"Удалить"</string>
+    <string name="daytess_new_pattern" formatted="false">"Новый ритм"</string>
+    <string name="daytess_name" formatted="false">"Название"</string>
+    <string name="daytess_pulse" formatted="false">"Импульс"</string>
+    <string name="daytess_delete_pattern_segment" formatted="false">"Удалить часть ритма"</string>
+    <string name="daytess_duration_ms" formatted="false">"Длительность, мс"</string>
+    <string name="daytess_intensity_set_by_band" formatted="false">"Сила — как на браслете"</string>
+    <string name="daytess_intensity_1">"Сила — %1$s %%"</string>
+    <string name="daytess_pattern_segment" formatted="false">"+ Часть ритма"</string>
+    <string name="daytess_too_many_files" formatted="false">"Слишком много файлов"</string>
+    <string name="daytess_unknown_preference_type" formatted="false">"Неизвестный тип настройки"</string>
+    <string name="daytess_preferences_file_is_too_large" formatted="false">"Слишком большой файл настроек"</string>
+    <string name="daytess_duplicate_preference" formatted="false">"Повтор настройки"</string>
+    <string name="daytess_could_not_save_settings" formatted="false">"Не удалось сохранить настройки"</string>
+    <string name="daytess_file_is_too_large" formatted="false">"Файл слишком большой"</string>
+    <string name="daytess_collecting_history" formatted="false">"Собираем историю"</string>
+    <string name="daytess_saving_settings" formatted="false">"Сохраняем настройки"</string>
+    <string name="daytess_collecting_files" formatted="false">"Собираем файлы"</string>
+    <string name="daytess_too_many_files_for_one_backup" formatted="false">"Слишком много файлов для одной копии"</string>
+    <string name="daytess_checking_file" formatted="false">"Проверяем файл"</string>
+    <string name="daytess_invalid_backup_structure" formatted="false">"Неверная структура копии"</string>
+    <string name="daytess_this_is_not_a_daytess_backup" formatted="false">"Это не резервная копия Daytess"</string>
+    <string name="daytess_this_backup_version_is_not_supported" formatted="false">"Эта версия копии не поддерживается"</string>
+    <string name="daytess_this_backup_was_created_by_another_app" formatted="false">"Копия создана в другом приложении"</string>
+    <string name="daytess_this_backup_needs_a_newer_app_version" formatted="false">"Для этой копии нужна более новая версия приложения"</string>
+    <string name="daytess_backup_is_incomplete" formatted="false">"Копия неполная"</string>
+    <string name="daytess_invalid_path_in_backup" formatted="false">"Недопустимый путь в копии"</string>
+    <string name="daytess_invalid_file_size" formatted="false">"Неверный размер файла"</string>
+    <string name="daytess_not_enough_storage_to_restore" formatted="false">"Не хватает места для восстановления"</string>
+    <string name="daytess_backup_is_damaged" formatted="false">"Копия повреждена"</string>
+    <string name="daytess_app_settings_are_missing_from_the_backup" formatted="false">"В копии нет настроек приложения"</string>
+    <string name="daytess_history_is_missing_from_the_backup" formatted="false">"В копии нет истории"</string>
+    <string name="daytess_invalid_history_version" formatted="false">"Неверная версия истории"</string>
+    <string name="daytess_history_is_damaged" formatted="false">"История повреждена"</string>
+    <string name="daytess_invalid_history_format" formatted="false">"Неверный формат истории"</string>
+    <string name="daytess_backup_is_ready_to_restore" formatted="false">"Копия готова к восстановлению"</string>
+    <string name="daytess_restoring_history" formatted="false">"Восстанавливаем историю"</string>
+    <string name="daytess_restoring_files" formatted="false">"Восстанавливаем файлы"</string>
+    <string name="daytess_invalid_path" formatted="false">"Недопустимый путь"</string>
+    <string name="daytess_could_not_replace_file" formatted="false">"Не удалось заменить файл"</string>
+    <string name="daytess_restoring_settings" formatted="false">"Восстанавливаем настройки"</string>
+    <string name="daytess_could_not_disconnect_your_band_disconnect_it_before_restoring" formatted="false">"Не удалось отключить браслет. Отключи его перед восстановлением"</string>
+    <string name="daytess_finish_the_previous_restore_first" formatted="false">"Сначала нужно завершить предыдущее восстановление"</string>
+    <string name="daytess_saving_current_data" formatted="false">"Сохраняем текущие данные"</string>
+    <string name="daytess_could_not_save_current_data" formatted="false">"Не удалось сохранить текущие данные"</string>
+    <string name="daytess_could_not_finish_restoring" formatted="false">"Не удалось завершить восстановление"</string>
+    <string name="daytess_restore_interrupted_your_previous_backup_is_safe_retry_on_the_nex" formatted="false">"Восстановление прервано. Предыдущая копия сохранена; повтори восстановление при запуске"</string>
+    <string name="daytess_could_not_restore_file_previous_data_has_been_recovered" formatted="false">"Не удалось восстановить файл. Предыдущие данные возвращены"</string>
+    <string name="daytess_running" formatted="false">"Бег"</string>
+    <string name="daytess_connect_your_band_to_save" formatted="false">"Подключи браслет для сохранения"</string>
+    <string name="daytess_no_free_alarm_slots" formatted="false">"Нет свободного места для будильника"</string>
+    <string name="daytess_find_an_app" formatted="false">"Найти приложение"</string>
+    <string name="daytess_clear" formatted="false">"Очистить"</string>
+    <string name="daytess_selected" formatted="false">"Выбранные"</string>
+    <string name="daytess_system" formatted="false">"Системные"</string>
+    <string name="daytess_notification_access" formatted="false">"Доступ к уведомлениям"</string>
+    <string name="daytess_grant_on_phone_0916" formatted="false">"Разрешить на телефоне →"</string>
+    <string name="daytess_other_apps" formatted="false">"Остальные приложения"</string>
+    <string name="daytess_no_app_selection" formatted="false">"Без отдельного выбора"</string>
+    <string name="daytess_your_selection_applies_to_all_bands" formatted="false">"Выбор действует для всех браслетов"</string>
+    <string name="daytess_no_selected_apps" formatted="false">"Нет выбранных приложений"</string>
+    <string name="daytess_nothing_found" formatted="false">"Ничего не найдено"</string>
+    <string name="daytess_file_added" formatted="false">"Файл добавлен"</string>
+    <string name="daytess_connect_your_band_and_choose_the_file_again" formatted="false">"Подключи браслет и повтори выбор файла"</string>
+    <string name="daytess_this_file_is_not_compatible_with_your_band" formatted="false">"Файл не подходит для этого браслета"</string>
+    <string name="daytess_allow_access_to_nearby_devices_to_connect" formatted="false">"Для подключения разреши доступ к устройствам поблизости"</string>
+    <string name="daytess_connect_your_band_and_wait_for_sync_to_finish" formatted="false">"Подключи браслет и дождись обновления данных"</string>
+    <string name="daytess_this_feature_is_not_available_on_your_band" formatted="false">"Эта функция недоступна на браслете"</string>
+</resources>

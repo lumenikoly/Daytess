@@ -1,0 +1,40 @@
+name: Publish Daytess landing page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/index.html
+      - docs/landing/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Collect landing page files
+        run: |
+          mkdir -p "$RUNNER_TEMP/daytess-site"
+          cp -R docs/index.html docs/landing "$RUNNER_TEMP/daytess-site/"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/daytess-site
+      - uses: actions/deploy-pages@v5
+        id: deploy

@@ -358,7 +358,8 @@ open class GBApplication : Application() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        updateLanguage(getLanguage())
+        if (BuildConfig.OPENBAND) setLanguage(gbPrefs.getString("language", "default") ?: "default")
+        else updateLanguage(getLanguage())
     }
 
     /**

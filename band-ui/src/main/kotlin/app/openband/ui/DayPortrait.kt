@@ -36,9 +36,12 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
-private enum class DayLight(val label: String, val greeting: String) {
-    MORNING("Утро", "Доброе утро"), DAY("День", "Добрый день"),
-    EVENING("Вечер", "Добрый вечер"), NIGHT("Ночь", "Доброй ночи");
+private enum class DayLight(private val labelRes: Int, private val greetingRes: Int) {
+    MORNING(R.string.daytess_morning, R.string.daytess_good_morning), DAY(R.string.daytess_day, R.string.daytess_good_afternoon),
+    EVENING(R.string.daytess_evening, R.string.daytess_good_evening), NIGHT(R.string.daytess_night, R.string.daytess_good_night);
+
+    val label: String get() = l(labelRes)
+    val greeting: String get() = l(greetingRes)
 
     companion object {
         fun at(hour: Int) = when (hour) { in 6..10 -> MORNING; in 11..16 -> DAY; in 17..21 -> EVENING; else -> NIGHT }
@@ -79,10 +82,10 @@ internal fun DayPortrait(state: BandScreenState, open: (Metric) -> Unit, now: In
     val sunX by animateFloatAsState(when (light) {
         DayLight.MORNING -> .78f; DayLight.DAY -> .84f; DayLight.EVENING -> .87f; DayLight.NIGHT -> .84f
     }, tween(1000), label = "Sun position")
-    val sunY by animateFloatAsState(if (light == DayLight.DAY || light == DayLight.NIGHT) 60f else 84f,
+    val sunY by animateFloatAsState(if (light == DayLight.DAY || light == DayLight.NIGHT) 44f else 64f,
         tween(1000), label = "Sun height")
     val day = state.days.lastOrNull { it.date == state.through }
-    val brief = remember(day, state.days, state.goals, clock.hour, clock.toLocalDate()) {
+    val brief = remember(day, state.days, state.goals, now) {
         homeBrief(day, state.days, state.goals, now)
     }
     val background = scheme.background
@@ -90,7 +93,9 @@ internal fun DayPortrait(state: BandScreenState, open: (Metric) -> Unit, now: In
         drawRect(Brush.verticalGradient(0f to background, .28f to sky, .6f to horizon, 1f to background))
     }.padding(top = 8.dp)) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val sceneHeight = (maxWidth * .64f).coerceIn(200.dp, 280.dp)
+            // Crop the transparent sky, keeping the landscape at its original width and scale.
+            // The trees and winding path stay visible directly beneath the brief.
+            val sceneHeight = (maxWidth * .42f).coerceIn(144.dp, 184.dp)
                 Canvas(Modifier.matchParentSize()) {
                     val center = Offset(size.width * sunX, sunY.dp.toPx())
                     val radius = size.width * .075f
@@ -138,10 +143,10 @@ private fun BriefWords(brief: HomeBrief, open: (Metric) -> Unit, caption: String
     val scheme = MaterialTheme.colorScheme
     AnimatedContent(brief, label = "Day words", modifier = Modifier.fillMaxWidth(),
         transitionSpec = { fadeIn(tween(220)).togetherWith(fadeOut(tween(130))) }) { shown ->
-        Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 16.dp, bottom = 8.dp)
+        Column(Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 4.dp)
             .clickable(enabled = shown.metric != null, role = Role.Button,
-                onClickLabel = "Подробнее о показателе", onClick = { shown.metric?.let(open) }),
-            verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                onClickLabel = l(R.string.daytess_more_about_this_metric), onClick = { shown.metric?.let(open) }),
+            verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(caption, Modifier.padding(end = 64.dp),
                 style = MaterialTheme.typography.headlineLarge.copy(fontFamily = dayGreetingFont,
                     fontSize = 36.sp, lineHeight = 42.sp, fontWeight = FontWeight.Bold,

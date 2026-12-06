@@ -84,12 +84,21 @@ public class GBDatabase {
     }
 
     void importDB(final InputStream inputStream) throws IllegalStateException, IOException {
-        final String dbPath = getClosedDBPath();
+        // Stage the full input on the same filesystem before replacing the live database.
+        // A process death while copying must not leave a truncated live database.
+        final File target = context.getDatabasePath(DATABASE_NAME);
+        final File staged = File.createTempFile("restore-", ".db", target.getParentFile());
+        boolean closed = false;
         try {
-            final File toFile = new File(dbPath);
-            FileUtils.copyStreamToFile(inputStream, toFile);
+            FileUtils.copyStreamToFile(inputStream, staged);
+            closed = true;
+            getClosedDBPath();
+            if (!staged.renameTo(target)) {
+                throw new IOException("Could not atomically replace database");
+            }
         } finally {
-            setupDatabase();
+            staged.delete();
+            if (closed) setupDatabase();
         }
 
         // Validate database - must be AFTER setupDatabase so that helper is not null

@@ -58,8 +58,8 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
         val fraction = ((x - leftPx) / (width - leftPx - rightPx)).coerceIn(0f, 1f)
         points.indices.minByOrNull { abs(points[it].x - fraction) }?.let(select)
     }
-    val description = "${metric.title}. Записано значений: ${values.size}. " +
-        selected?.let { points.getOrNull(it)?.let { p -> p.label + ": " + (p.value?.let { v -> historyNumber(v, metric) } ?: "нет данных") } }.orEmpty()
+    val description = l(R.string.daytess_text_1_readings_recorded_2, metric.title, values.size) +
+        selected?.let { points.getOrNull(it)?.let { p -> p.label + ": " + (p.value?.let { v -> historyNumber(v, metric) } ?: l(R.string.daytess_no_data)) } }.orEmpty()
     Box(Modifier.fillMaxWidth().height(184.dp)
         .pointerInput(points) {
             detectHorizontalDragGestures(onDragStart = { pick(it.x, size.width) }) { change, _ ->
@@ -71,11 +71,11 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
         } else Modifier).semantics {
             contentDescription = description
             customActions = listOf(
-                CustomAccessibilityAction("Следующее значение") {
+                CustomAccessibilityAction(l(R.string.daytess_next_value)) {
                     val next = ((selected ?: -1) + 1).coerceAtMost(points.lastIndex)
                     if (next >= 0) { select(next); true } else false
                 },
-                CustomAccessibilityAction("Предыдущее значение") {
+                CustomAccessibilityAction(l(R.string.daytess_previous_value)) {
                     val previous = ((selected ?: points.size) - 1).coerceAtLeast(0)
                     if (points.isNotEmpty()) { select(previous); true } else false
                 })
@@ -91,9 +91,9 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
             fun x(p: HistoryPoint) = left + p.x * width
             fun y(v: Long) = bottom - ((v.toFloat() - low) / (high - low)).coerceIn(0f, 1f) * height
             fun axis(value: Float): String = when {
-                metric == Metric.SLEEP -> if (value >= 60) String.format(russian, "%.1fч", value / 60) else "${value.roundToLong()}м"
-                value >= 10_000 -> "${(value / 1000).roundToLong()}к"
-                value >= 1000 -> String.format(russian, "%.1fк", value / 1000)
+                metric == Metric.SLEEP -> if (value >= 60) String.format(appLocale, l(R.string.daytess_text_1fh), value / 60) else l(R.string.daytess_text_1_m, value.roundToLong())
+                value >= 10_000 -> l(R.string.daytess_text_1_k, (value / 1000).roundToLong())
+                value >= 1000 -> String.format(appLocale, l(R.string.daytess_text_1fk), value / 1000)
                 else -> value.roundToLong().toString()
             }
             repeat(3) { row ->
@@ -151,7 +151,7 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
                 else points.mapIndexedNotNull { index, point ->
                     val show = period == HistoryPeriod.WEEK || index in listOf(0, 7, 14, 21, points.lastIndex)
                     if (!show) null else point.x to if (period == HistoryPeriod.WEEK)
-                        point.date!!.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, russian)
+                        point.date!!.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, appLocale)
                     else point.date!!.dayOfMonth.toString()
                 }
             ticks.forEach { (fraction, value) ->
@@ -161,7 +161,7 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
             }
             chosen?.let {
                 val caption = if (period == HistoryPeriod.DAY) it.label.take(5) else if (period == HistoryPeriod.WEEK)
-                    it.date!!.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, russian) else it.date!!.dayOfMonth.toString()
+                    it.date!!.dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, appLocale) else it.date!!.dayOfMonth.toString()
                 val label = measurer.measure(caption, axisStyle.copy(color = colors.surface, fontWeight = FontWeight.SemiBold))
                 val pillWidth = label.size.width + 16.dp.toPx()
                 val pillHeight = label.size.height + 8.dp.toPx()
@@ -173,10 +173,10 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
         if (period != HistoryPeriod.DAY) Row(Modifier.matchParentSize().padding(start = 37.dp, end = 8.dp, top = 4.dp)) {
             points.forEachIndexed { index, point ->
                 Box(Modifier.weight(1f).fillMaxHeight().clickable(interactionSource = null, indication = null,
-                    role = Role.Button, onClickLabel = "Выбрать день") { select(index) }
+                    role = Role.Button, onClickLabel = l(R.string.daytess_choose_a_day)) { select(index) }
                     .clearAndSetSemantics {
-                        contentDescription = point.label + " · " + (point.value?.let { formatMetric(it, metric) } ?: "нет данных")
-                        onClick("Выбрать день") { select(index); true }
+                        contentDescription = point.label + " · " + (point.value?.let { formatMetric(it, metric) } ?: l(R.string.daytess_no_data))
+                        onClick(l(R.string.daytess_choose_a_day)) { select(index); true }
                         this.selected = selected == index
                     })
             }

@@ -34,7 +34,7 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
                           find: (Boolean) -> Unit, pair: () -> Unit, notifications: () -> Unit,
                           setSetting: (BandSetting, Boolean) -> Unit, retry: () -> Unit,
                           saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configure: (BandConfig) -> Unit = {},
-                          travel: @Composable () -> Unit = {}) {
+                          selectDevice: (String) -> Unit = {}, travel: @Composable () -> Unit = {}) {
     val status = state.status
     val colors = categoryColors(Category.DEVICE)
     val busy = status.connection == Connection.CONNECTING ||
@@ -42,19 +42,25 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
     val editable = status.connection == Connection.READY && !busy
     val demo = status.source == DEMO_SOURCE
     var menu by remember { mutableStateOf(false) }
+    var languageSheet by rememberSaveable { mutableStateOf(false) }
     var demoConfig by rememberSaveable(status.source) { mutableStateOf<BandConfig?>(null) }
     var library by rememberSaveable(status.source) { mutableStateOf<BandConfig?>(null) }
     fun openConfig(section: BandConfig) { if (demo) demoConfig = section else configure(section) }
     DisposableEffect(Unit) { onDispose { find(false) } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        WellnessHeading("Браслет") {
+        WellnessHeading(l(R.string.daytess_band)) {
             ThemeToggle()
             Box {
                 IconButton(onClick = { menu = true }) { Text("···", style = MaterialTheme.typography.headlineSmall) }
                 DropdownMenu(menu, { menu = false }, shape = DaytessSpace.metric) {
-                    DropdownMenuItem(text = { Text("Подключить браслет") }, onClick = { menu = false; pair() })
+                    if (status.devices.size > 1) status.devices.forEach { device ->
+                        DropdownMenuItem(text = { Text((if (device.source == status.source) "✓ " else "") + device.name) },
+                            onClick = { menu = false; selectDevice(device.source) })
+                    }
+                    DropdownMenuItem(text = { Text(l(R.string.daytess_connect_a_band)) }, onClick = { menu = false; pair() })
                     val appearance = LocalThemeControl.current
-                    DropdownMenuItem(text = { Text("Тема как на устройстве") }, onClick = { menu = false; appearance.followSystem() })
+                    DropdownMenuItem(text = { Text(l(R.string.daytess_use_device_theme)) }, onClick = { menu = false; appearance.followSystem() })
+                    DropdownMenuItem(text = { Text(l(R.string.daytess_language)) }, onClick = { menu = false; languageSheet = true })
                 }
             }
         }
@@ -62,11 +68,13 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BandPortrait(status.battery, status.connection == Connection.READY, Modifier.width(44.dp).height(72.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    Text("Smart Band 10", style = MaterialTheme.typography.titleMedium)
+                    Text(status.deviceName, style = MaterialTheme.typography.titleMedium)
+                    if (status.experimental) Text(l(R.string.daytess_experimental_support), style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(6.dp).background(if (editable) categoryColors(Category.ACTIVITY).accent else colors.medium, CircleShape)
                             .semantics { contentDescription = status.connection.label() })
-                        if (status.connection == Connection.READY) Text(status.battery?.let { "$it %" } ?: "—", style = MaterialTheme.typography.labelMedium, color = colors.text)
+                        if (status.connection == Connection.READY) Text(status.battery?.let { "${it} %" } ?: "—", style = MaterialTheme.typography.labelMedium, color = colors.text)
                         else Text(status.connection.label(), style = MaterialTheme.typography.labelSmall, color = colors.text)
                     }
                     status.lastTransferMillis?.let { stamp -> Text(time(stamp / 1000), style = MaterialTheme.typography.labelSmall,
@@ -74,23 +82,23 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
                 }
                 if (busy) CircularProgressIndicator(Modifier.size(24.dp), color = colors.accent, strokeWidth = 2.dp)
                 else ActionIcon(R.drawable.band_sync, when (status.connection) {
-                    Connection.UNPAIRED -> "Подключить браслет"; Connection.OFFLINE -> "Подключиться"; else -> "Обновить данные"
+                    Connection.UNPAIRED -> l(R.string.daytess_connect_a_band); Connection.OFFLINE -> l(R.string.daytess_connect); else -> l(R.string.daytess_sync_data)
                 }, { when (status.connection) { Connection.UNPAIRED -> pair(); Connection.OFFLINE -> connect(); Connection.READY -> sync(); else -> Unit } })
-                if (editable) ActionIcon(R.drawable.band_watch, if (state.finding) "Остановить поиск браслета" else "Найти браслет", { find(!state.finding) })
+                if (editable) ActionIcon(R.drawable.band_watch, if (state.finding) l(R.string.daytess_stop_finding_band) else l(R.string.daytess_find_my_band), { find(!state.finding) })
             }
             state.syncMessage?.takeIf { !busy }?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.text) }
         }
         if (state.error != null) Surface(shape = DaytessSpace.metric, color = MaterialTheme.colorScheme.errorContainer) {
             Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Не удалось обновить записи", Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = retry) { Text("Ещё раз") }
+                Text(l(R.string.daytess_could_not_update_records), Modifier.weight(1f), style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = retry) { Text(l(R.string.daytess_try_again)) }
             }
         }
         travel()
         BandAlarms(status, editable, saveAlarm)
         if (status.connection != Connection.UNPAIRED) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                listOf(BandConfig.WATCHFACES to "Циферблаты", BandConfig.APPS to "Приложения").forEach { (kind, title) ->
+                listOf(BandConfig.WATCHFACES to l(R.string.daytess_watch_faces), BandConfig.APPS to l(R.string.daytess_apps)).forEach { (kind, title) ->
                     Surface(onClick = { library = kind }, shape = DaytessSpace.metric, color = colors.surface, modifier = Modifier.weight(1f)) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(painterResource(if (kind == BandConfig.WATCHFACES) R.drawable.band_watch else R.drawable.band_dashboard), null,
@@ -101,21 +109,22 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
                 }
             }
         }
-        if (!demo && status.alarmSlots > 0) HistoryAction("Все параметры будильников", "Дополнительные возможности браслета", R.drawable.band_nights_stay, colors) { configure(BandConfig.ALARMS) }
+        if (!demo && status.alarmSlots > 0) HistoryAction(l(R.string.daytess_all_alarm_settings), l(R.string.daytess_more_band_features), R.drawable.band_nights_stay, colors) { configure(BandConfig.ALARMS) }
         if (status.connection != Connection.UNPAIRED) {
-            Text("Под твой день", style = MaterialTheme.typography.titleLarge)
-            HistoryAction("Экран и жесты", "Яркость, пробуждение и внешний вид", R.drawable.band_watch, colors) { openConfig(BandConfig.DISPLAY) }
-            HistoryAction("Тихий режим", "Не беспокоить и расписание", R.drawable.band_nights_stay, colors) { openConfig(BandConfig.QUIET) }
+            Text(l(R.string.daytess_band_settings), style = MaterialTheme.typography.titleLarge)
+            HistoryAction(l(R.string.daytess_display_and_gestures), l(R.string.daytess_brightness_wake_up_and_appearance), R.drawable.band_watch, colors) { openConfig(BandConfig.DISPLAY) }
+            HistoryAction(l(R.string.daytess_quiet_mode), l(R.string.daytess_do_not_disturb_and_schedule), R.drawable.band_nights_stay, colors) { openConfig(BandConfig.QUIET) }
         }
         if (status.settings.isNotEmpty()) {
-            Text("На каждый день", style = MaterialTheme.typography.titleLarge)
+            Text(l(R.string.daytess_everyday_settings), style = MaterialTheme.typography.titleLarge)
             Surface(shape = DaytessSpace.metric, color = MaterialTheme.colorScheme.surface) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp)) {
                     status.settings.forEach { (setting, checked) ->
                         val label = when (setting) {
-                            BandSetting.SLEEP_MONITORING -> "Расширенный мониторинг сна"
-                            BandSetting.STRESS_MONITORING -> "Измерять стресс в течение дня"
-                            BandSetting.MOVE_REMINDERS -> "Напоминать о разминке"
+                            BandSetting.SLEEP_MONITORING -> l(R.string.daytess_detailed_sleep_tracking)
+                            BandSetting.STRESS_MONITORING -> l(R.string.daytess_track_stress_throughout_the_day)
+                            BandSetting.MOVE_REMINDERS -> l(R.string.daytess_remind_me_to_move)
+                            BandSetting.STRESS_REMINDERS -> l(R.string.daytess_remind_me_to_take_a_break)
                         }
                         Row(Modifier.fillMaxWidth().toggleable(checked, enabled = editable, role = Role.Switch) { setSetting(setting, it) }
                             .heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,16 +135,32 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
                     }
                 }
             }
-            if (!editable) Text("Настройки доступны, когда браслет на связи и обмен завершён.",
+            if (!editable) Text(l(R.string.daytess_connect_your_band_and_wait_for_sync_to_finish_before_changing_set),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (status.connection != Connection.UNPAIRED) HistoryAction("Уведомления", if (status.notificationAccess) "Доступ разрешён · настроить пересылку"
-            else "Разрешить доступ на телефоне", R.drawable.band_dashboard, colors) { if (demo || status.notificationAccess) openConfig(BandConfig.NOTIFICATIONS) else notifications() }
-        if (status.connection != Connection.UNPAIRED) HistoryAction("Здоровье и измерения", "Частота замеров и напоминания", R.drawable.band_heart, colors) { openConfig(BandConfig.HEALTH) }
-        if (status.connection != Connection.UNPAIRED) HistoryAction("Все настройки браслета", "Полный список доступных функций", R.drawable.band_bar_chart, colors) { openConfig(BandConfig.ALL) }
-        if (status.connection == Connection.OFFLINE) TextButton(onClick = pair, shape = CircleShape) { Text("Повторить сопряжение") }
+        if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_notifications), if (status.notificationAccess) l(R.string.daytess_choose_notifications_for_your_band)
+            else l(R.string.daytess_grant_permission_on_your_phone), R.drawable.band_dashboard, colors) { if (demo || status.notificationAccess) openConfig(BandConfig.NOTIFICATIONS) else notifications() }
+        if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_health_and_tracking), l(R.string.daytess_tracking_frequency_and_reminders), R.drawable.band_heart, colors) { openConfig(BandConfig.HEALTH) }
+        if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_all_band_settings), l(R.string.daytess_all_available_features), R.drawable.band_bar_chart, colors) { openConfig(BandConfig.ALL) }
+        HistoryAction(l(R.string.daytess_backup), l(R.string.daytess_save_to_a_file_or_restore), R.drawable.band_sync, colors) { configure(BandConfig.BACKUP) }
+        if (status.connection == Connection.OFFLINE) TextButton(onClick = pair, shape = CircleShape) { Text(l(R.string.daytess_reconnect)) }
     }
-    demoConfig?.let { DemoBandConfiguration(it) { demoConfig = null } }
+    if (languageSheet) HomeSheet(l(R.string.daytess_language), { languageSheet = false }) {
+        val language = LocalLanguageControl.current
+        listOf("default" to l(R.string.daytess_language_system), "ru" to "Русский", "en" to "English").forEach { (code, title) ->
+            val selected = language.selected == code
+            Surface(onClick = { languageSheet = false; if (!selected) language.select(code) },
+                shape = DaytessSpace.softControl,
+                color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    if (selected) Text("✓", color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
+    }
+    demoConfig?.let { DemoBandConfiguration(it, applications = { configure(BandConfig.NOTIFICATION_APPS) }) { demoConfig = null } }
     library?.let { kind -> BandLibrary(kind, demo, editable, configure, dismiss = { library = null }) }
 }
 

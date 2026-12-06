@@ -34,9 +34,9 @@ internal fun PhaseLabel(label: String, color: Color) {
 internal fun SleepPhaseLegend(night: Night) {
     val colors = sleepPhaseColors()
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf(Triple("Глубокий", night.deepMinutes, colors.deep), Triple("Лёгкий", night.lightMinutes, colors.light),
-            Triple("REM", night.remMinutes, colors.rem), Triple("Бодрствование", night.awakeMinutes, colors.awake))
-            .filter { it.second > 0 }.forEach { (label, minutes, color) -> PhaseLabel("$label · ${duration(minutes)}", color) }
-        if (night.stages.any { it.phase == null && !it.awake }) PhaseLabel("Сон без разбивки", colors.unknown)
+        listOf(Triple(l(R.string.daytess_deep), night.deepMinutes, colors.deep), Triple(l(R.string.daytess_light), night.lightMinutes, colors.light),
+            Triple("REM", night.remMinutes, colors.rem), Triple(l(R.string.daytess_awake_0359), night.awakeMinutes, colors.awake))
+            .filter { it.second > 0 }.forEach { (label, minutes, color) -> PhaseLabel("${label} · ${duration(minutes)}", color) }
+        if (night.stages.any { it.phase == null && !it.awake }) PhaseLabel(l(R.string.daytess_sleep_stages_unavailable), colors.unknown)
     }
 }

@@ -10,6 +10,7 @@ plugins {
     id("gadgetbridge.git")
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.parcelize)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kaitai)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
@@ -95,6 +96,7 @@ android {
         aidl = true
         buildConfig = true
         viewBinding = true
+        compose = true
         resValues = true
     }
 
@@ -278,6 +280,9 @@ tasks.withType<Test>().configureEach {
 dependencies {
     "openbandImplementation"(project(":band-api"))
     "openbandImplementation"(project(":band-ui"))
+    "openbandImplementation"("androidx.compose.material3:material3:1.4.0")
+    "openbandImplementation"("androidx.compose.ui:ui:1.9.4")
+    "openbandImplementation"("androidx.activity:activity-compose:${libs.versions.androidx.activity.get()}")
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 
     // AndroidX & UI

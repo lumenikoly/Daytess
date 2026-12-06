@@ -44,28 +44,28 @@ internal fun WorkoutDetails(workout: Workout, days: List<BandDay>, load: suspend
         .windowInsetsPadding(WindowInsets.safeDrawing).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionIcon(R.drawable.band_chevron_left, "Назад", close)
+            ActionIcon(R.drawable.band_chevron_left, l(R.string.daytess_back), close)
             Box(Modifier.weight(1f)) { WellnessHeading(workout.sport) }
         }
         Text(date.format(dateText) + " · " + time(workout.startMillis / 1000) + " — " + time(workout.endMillis / 1000),
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         HistoryCard(categoryColors(Category.ACTIVITY)) {
-            Text("Время в движении", style = MaterialTheme.typography.bodySmall)
+            Text(l(R.string.daytess_time_in_motion), style = MaterialTheme.typography.bodySmall)
             Text(trainingDuration(workoutSeconds(workout)), style = MaterialTheme.typography.headlineLarge)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                HistoryFact("Расстояние", workout.meters?.let { kilometers(it / 1000) } ?: "—", Modifier.weight(1f))
-                HistoryFact("Калории", workout.kcal?.let { "$it ккал" } ?: "—", Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_distance), workout.meters?.let { kilometers(it / 1000) } ?: "—", Modifier.weight(1f))
+                HistoryFact(l(R.string.daytess_calories_0334), workout.kcal?.let { l(R.string.daytess_text_1_kcal, it) } ?: "—", Modifier.weight(1f))
             }
             workout.averagePulse?.let { average ->
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.band_heart), null, Modifier.size(18.dp), tint = categoryColors(Category.PULSE).accent)
-                    Text("Средний пульс", Modifier.padding(start = 8.dp).weight(1f), style = MaterialTheme.typography.bodySmall)
-                    Text("$average уд/мин", style = MaterialTheme.typography.titleSmall)
+                    Text(l(R.string.daytess_average_heart_rate), Modifier.padding(start = 8.dp).weight(1f), style = MaterialTheme.typography.bodySmall)
+                    Text(l(R.string.daytess_text_1_bpm, average), style = MaterialTheme.typography.titleSmall)
                 }
             }
         }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp))
-        if (failed) TextButton(onClick = { retry++ }) { Text("Дополнить записи пульса") }
+        if (failed) TextButton(onClick = { retry++ }) { Text(l(R.string.daytess_retry_loading_heart_rate)) }
         TrainingDetails(workout, records)
     }
 }

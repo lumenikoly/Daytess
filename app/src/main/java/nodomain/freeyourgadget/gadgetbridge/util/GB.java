@@ -214,7 +214,7 @@ public class GB {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS);
         if (devices.isEmpty()){
             builder.setContentTitle(context.getString(R.string.info_no_devices_connected))
-                    .setSmallIcon(R.drawable.ic_notification_disconnected)
+                    .setSmallIcon(BuildConfig.OPENBAND ? R.drawable.daytess_notification : (R.drawable.ic_notification_disconnected))
                     .setContentIntent(getContentIntent(context))
                     .setShowWhen(false)
                     .setOngoing(true);
@@ -233,7 +233,7 @@ public class GB {
             builder.setContentTitle(deviceName)
                     .setTicker(deviceName + " - " + text)
                     .setContentText(text)
-                    .setSmallIcon(connected ? device.getNotificationIconConnected() : device.getNotificationIconDisconnected())
+                    .setSmallIcon(BuildConfig.OPENBAND ? R.drawable.daytess_notification : (connected ? device.getNotificationIconConnected() : device.getNotificationIconDisconnected()))
                     .setContentIntent(getContentIntent(context))
                     .setShowWhen(false)
                     .setOngoing(true);
@@ -300,7 +300,7 @@ public class GB {
 
             builder.setContentTitle(title)
                     .setContentText(formated)
-                    .setSmallIcon(isConnected ? R.drawable.ic_notification : R.drawable.ic_notification_disconnected)
+                    .setSmallIcon(BuildConfig.OPENBAND ? R.drawable.daytess_notification : (isConnected ? R.drawable.ic_notification : R.drawable.ic_notification_disconnected))
                     .setContentIntent(getContentIntent(context))
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(formated).setBigContentTitle(title))
                     .setShowWhen(false)
@@ -360,7 +360,7 @@ public class GB {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS);
         builder.setTicker(text)
                 .setContentText(text)
-                .setSmallIcon(R.drawable.ic_notification_disconnected)
+                .setSmallIcon(BuildConfig.OPENBAND ? R.drawable.daytess_notification : (R.drawable.ic_notification_disconnected))
                 .setContentIntent(getContentIntent(context))
                 .setShowWhen(false)
                 .setOngoing(true);
@@ -719,7 +719,7 @@ public class GB {
                 .setContentTitle(context.getString(R.string.notif_export_failed_title))
                 .setContentText(text)
                 .setContentIntent(pendingIntent)
-                .setSmallIcon(R.drawable.ic_notification)
+                .setSmallIcon(BuildConfig.OPENBAND ? R.drawable.daytess_notification : (R.drawable.ic_notification))
                 .setPriority(Notification.PRIORITY_HIGH)
                 .setOngoing(false);
 

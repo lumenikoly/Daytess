@@ -1,22 +1,29 @@
 package app.openband.android
 
+import app.openband.ui.l
+import app.openband.ui.R as UiR
+
 import app.openband.api.*
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.util.Random
+import kotlin.math.*
 
 /** Synthetic readings are generated per local date and never written to Gadgetbridge. */
 internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List<BandDay> {
     val now = ZonedDateTime.now()
     val today = now.toLocalDate()
     return (6 downTo 0).map { through.minusDays(it.toLong()) }
-        .filter { it in today.minusDays(96)..today }
+        .filter { it in today.minusYears(2).withDayOfYear(1)..today }
+        .filterNot { it < today.minusDays(96) && ((it.monthValue == 2 && it.dayOfMonth == 17) || (it.monthValue == 9 && it.dayOfMonth == 4)) }
         .map { date ->
             val travelIndex = travelEnd?.let { java.time.temporal.ChronoUnit.DAYS.between(it.minusDays(4), date).toInt() }
                 ?.takeIf { it in 0..4 }
             val travelSteps = travelIndex?.let { listOf(16240L, 22810L, 18450L, 25370L, 20680L)[it] }
             val travelSleep = travelIndex?.let { listOf(452L, 401L, 368L, 438L, 390L)[it] }
-            val travelPulse = travelIndex?.let { listOf(58, 60, 62, 61, 59)[it] }
+            val travelPulse = travelIndex?.let { listOf(61, 63, 65, 64, 62)[it] }
+            val wellnessIndex = travelEnd?.let { java.time.temporal.ChronoUnit.DAYS.between(it.minusDays(11), date).toInt() }
+                ?.takeIf { it in 0..6 }
             val random = Random(date.toEpochDay())
             val start = date.atStartOfDay(now.zone)
             val end = if (date == today) now else date.plusDays(1).atStartOfDay(now.zone)
@@ -45,12 +52,16 @@ internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List
                 }
                 pulse += Pulse(stamp, bpm)
                 if (cursor.minute == 0) oxygen += Measurement(stamp, 96 + random.nextInt(4))
-                if (cursor.minute % 15 == 0) stress += Measurement(stamp, if (cursor.hour < 7) 14 + random.nextInt(10) else 22 + random.nextInt(29))
+                if (cursor.minute % 15 == 0) stress += Measurement(stamp, if (cursor.hour < 7) 14 + random.nextInt(10)
+                    else 22 + random.nextInt(29) + if (wellnessIndex != null && wellnessIndex >= 2) 20 else 0)
                 cursor = cursor.plusMinutes(5)
             }
             val sleepRandom = Random(date.toEpochDay() * 31)
             val wake = date.atTime(6, 40).atZone(now.zone).plusMinutes(sleepRandom.nextInt(51).toLong())
-            val asleep = travelSleep ?: (408L + sleepRandom.nextInt(89))
+            val archival = date < today.minusDays(96)
+            val archiveSleep = if (archival) (450 + 25 * cos((date.monthValue - 1) * PI / 6) + sleepRandom.nextInt(61) - 30).roundToLong() else null
+            val asleep = travelSleep ?: archiveSleep ?: wellnessIndex?.let { listOf(452L, 401L, 398L, 405L, 410L, 402L, 420L)[it] }
+                ?: (408L + sleepRandom.nextInt(89))
             val deep = asleep / 5
             val rem = asleep / 4
             val sleepStages = mutableListOf<StageInterval>()
@@ -74,19 +85,31 @@ internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List
                 asleep, asleep - deep - rem, deep, rem, 9, sleepStages))
             val workouts = if (exercise && !exerciseEnd.isAfter(end)) listOf(Workout(
                 exerciseStart.toInstant().toEpochMilli(), exerciseEnd.toInstant().toEpochMilli(),
-                "Бег", 4600.0, 290, pulse.filter { it.epochSeconds in exerciseStart.toEpochSecond() until exerciseEnd.toEpochSecond() }
+                l(UiR.string.daytess_running), 4600.0, 290, pulse.filter { it.epochSeconds in exerciseStart.toEpochSecond() until exerciseEnd.toEpochSecond() }
                     .map { it.bpm }.average().toInt())) else emptyList()
             val originalHours = hourlySteps(steps, now.zone)
             val originalTotal = originalHours.sumOf { it.steps.toLong() }
-            val hours = if (travelSteps != null && originalTotal > 0) {
-                val scaled = originalHours.map { it.copy(steps = (it.steps.toLong() * travelSteps / originalTotal).toInt()) }.toMutableList()
+            val archiveSteps = if (!archival) null else when {
+                date.monthValue == 6 && date.dayOfMonth == 21 -> 42680L
+                date.monthValue == 8 && date.dayOfMonth in 7..16 -> (22800 + random.nextInt(7000)).toLong()
+                else -> (originalTotal * (.85 + .48 * sin((date.monthValue - 3) * PI / 6)) * (.9 + random.nextDouble() * .2)).roundToLong()
+            }
+            val targetSteps = travelSteps ?: archiveSteps
+            val hours = if (targetSteps != null && originalTotal > 0) {
+                val scaled = originalHours.map { it.copy(steps = (it.steps.toLong() * targetSteps / originalTotal).toInt()) }.toMutableList()
                 val last = scaled.indexOfLast { it.steps > 0 }
-                if (last >= 0) scaled[last] = scaled[last].copy(steps = scaled[last].steps + (travelSteps - scaled.sumOf { it.steps.toLong() }).toInt())
+                if (last >= 0) scaled[last] = scaled[last].copy(steps = scaled[last].steps + (targetSteps - scaled.sumOf { it.steps.toLong() }).toInt())
                 scaled
             } else originalHours
             val total = hours.sumOf { it.steps.toLong() }
+            fun vitalityParts(on: LocalDate): List<Int> {
+                val onTrip = travelEnd?.let { on in it.minusDays(4)..it } == true
+                return listOf(if (onTrip) 8 else 3, if (onTrip) 12 else 5, if (on.dayOfWeek.value in listOf(2, 4, 6)) 12 else 2)
+            }
+            val vitality = vitalityParts(date)
             BandDay(date, total, hours, nights, pulse, kcal = (total * .043).toInt(),
                 distanceKm = total * .00073, standing = hours.count { it.steps >= 100 },
-                oxygen = oxygen, stress = stress, workouts = workouts, zoneId = now.zone.id)
+                oxygen = oxygen, stress = stress, workouts = workouts, zoneId = now.zone.id,
+                vitality = Vitality((0L..6L).sumOf { vitalityParts(date.minusDays(it)).sum() }, vitality[0], vitality[1], vitality[2]))
         }
 }

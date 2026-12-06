@@ -1,0 +1,929 @@
+<resources>
+    <string name="daytess_hours" formatted="false">"Hours"</string>
+    <string name="daytess_minutes" formatted="false">"Minutes"</string>
+    <string name="daytess_increase" formatted="false">"Increase"</string>
+    <string name="daytess_decrease" formatted="false">"Decrease"</string>
+    <string name="daytess_once" formatted="false">"Once"</string>
+    <string name="daytess_weekdays" formatted="false">"Weekdays"</string>
+    <string name="daytess_weekends" formatted="false">"Weekends"</string>
+    <string name="daytess_every_day" formatted="false">"Every day"</string>
+    <string name="daytess_mon" formatted="false">"Mon"</string>
+    <string name="daytess_tue" formatted="false">"Tue"</string>
+    <string name="daytess_wed" formatted="false">"Wed"</string>
+    <string name="daytess_thu" formatted="false">"Thu"</string>
+    <string name="daytess_fri" formatted="false">"Fri"</string>
+    <string name="daytess_sat" formatted="false">"Sat"</string>
+    <string name="daytess_sun" formatted="false">"Sun"</string>
+    <string name="daytess_alarms" formatted="false">"Alarms"</string>
+    <string name="daytess_add" formatted="false">"+ Add"</string>
+    <string name="daytess_no_alarms_yet" formatted="false">"No alarms yet"</string>
+    <string name="daytess_add_an_alarm_to_your_band" formatted="false">"Add an alarm to your band"</string>
+    <string name="daytess_alarm_02d_02d" formatted="false">"Alarm %02d:%02d"</string>
+    <string name="daytess_connect_your_band_to_edit_alarms" formatted="false">"Connect your band to edit alarms"</string>
+    <string name="daytess_all_alarm_slots_are_in_use" formatted="false">"All alarm slots are in use"</string>
+    <string name="daytess_alarm" formatted="false">"Alarm"</string>
+    <string name="daytess_new_alarm" formatted="false">"New alarm"</string>
+    <string name="daytess_repeat" formatted="false">"Repeat"</string>
+    <string name="daytess_smart_wake_up" formatted="false">"Smart wake-up"</string>
+    <string name="daytess_delete_alarm" formatted="false">"Delete alarm"</string>
+    <string name="daytess_save" formatted="false">"Save"</string>
+    <string name="daytess_display_and_gestures" formatted="false">"Display and gestures"</string>
+    <string name="daytess_health_and_tracking" formatted="false">"Health and tracking"</string>
+    <string name="daytess_quiet_mode" formatted="false">"Quiet mode"</string>
+    <string name="daytess_notifications" formatted="false">"Notifications"</string>
+    <string name="daytess_band_settings" formatted="false">"Band settings"</string>
+    <string name="daytess_collapse" formatted="false">"Collapse"</string>
+    <string name="daytess_expand" formatted="false">"Expand"</string>
+    <string name="daytess_collapse_options" formatted="false">"Collapse options"</string>
+    <string name="daytess_choose_a_value" formatted="false">"Choose a value"</string>
+    <string name="daytess_done" formatted="false">"Done"</string>
+    <string name="daytess_cancel" formatted="false">"Cancel"</string>
+    <string name="daytess_brightness_and_wake_up" formatted="false">"Brightness and wake-up"</string>
+    <string name="daytess_automatic_brightness" formatted="false">"Automatic brightness"</string>
+    <string name="daytess_brightness" formatted="false">"Brightness"</string>
+    <string name="daytess_raise_to_wake" formatted="false">"Raise to wake"</string>
+    <string name="daytess_always_on_display" formatted="false">"Always-on display"</string>
+    <string name="daytess_screen_timeout" formatted="false">"Screen timeout"</string>
+    <string name="daytess_text_5_seconds" formatted="false">"5 seconds"</string>
+    <string name="daytess_text_10_seconds" formatted="false">"10 seconds"</string>
+    <string name="daytess_text_15_seconds" formatted="false">"15 seconds"</string>
+    <string name="daytess_do_not_disturb_and_schedule" formatted="false">"Do not disturb and schedule"</string>
+    <string name="daytess_do_not_disturb" formatted="false">"Do not disturb"</string>
+    <string name="daytess_off" formatted="false">"Off"</string>
+    <string name="daytess_always" formatted="false">"Always"</string>
+    <string name="daytess_during_sleep" formatted="false">"During sleep"</string>
+    <string name="daytess_scheduled" formatted="false">"Scheduled"</string>
+    <string name="daytess_start" formatted="false">"Start"</string>
+    <string name="daytess_end" formatted="false">"End"</string>
+    <string name="daytess_dim_the_screen_in_quiet_mode" formatted="false">"Dim the screen in quiet mode"</string>
+    <string name="daytess_calls_messages_and_connection" formatted="false">"Calls, messages and connection"</string>
+    <string name="daytess_apps" formatted="false">"Apps"</string>
+    <string name="daytess_choose_apps" formatted="false">"Choose apps"</string>
+    <string name="daytess_messages_and_apps" formatted="false">"Messages and apps"</string>
+    <string name="daytess_incoming_calls" formatted="false">"Incoming calls"</string>
+    <string name="daytess_wake_screen_for_notifications" formatted="false">"Wake screen for notifications"</string>
+    <string name="daytess_alert_when_disconnected" formatted="false">"Alert when disconnected"</string>
+    <string name="daytess_tracking_throughout_the_day" formatted="false">"Tracking throughout the day"</string>
+    <string name="daytess_heart_rate_tracking" formatted="false">"Heart rate tracking"</string>
+    <string name="daytess_every_minute" formatted="false">"Every minute"</string>
+    <string name="daytess_every_5_minutes" formatted="false">"Every 5 minutes"</string>
+    <string name="daytess_every_10_minutes" formatted="false">"Every 10 minutes"</string>
+    <string name="daytess_every_30_minutes" formatted="false">"Every 30 minutes"</string>
+    <string name="daytess_track_oxygen_during_sleep" formatted="false">"Track oxygen during sleep"</string>
+    <string name="daytess_detect_workouts" formatted="false">"Detect workouts"</string>
+    <string name="daytess_advanced_breathing_monitoring" formatted="false">"Advanced breathing monitoring"</string>
+    <string name="daytess_everyday_settings" formatted="false">"Everyday settings"</string>
+    <string name="daytess_wrist_time_and_units" formatted="false">"Wrist, time and units"</string>
+    <string name="daytess_wearing_wrist" formatted="false">"Wearing wrist"</string>
+    <string name="daytess_left" formatted="false">"Left"</string>
+    <string name="daytess_right" formatted="false">"Right"</string>
+    <string name="daytess_time_format" formatted="false">"Time format"</string>
+    <string name="daytess_text_24_hour" formatted="false">"24-hour"</string>
+    <string name="daytess_text_12_hour" formatted="false">"12-hour"</string>
+    <string name="daytess_distance" formatted="false">"Distance"</string>
+    <string name="daytess_kilometres" formatted="false">"Kilometres"</string>
+    <string name="daytess_miles" formatted="false">"Miles"</string>
+    <string name="daytess_soft_glow" formatted="false">"Soft glow"</string>
+    <string name="daytess_watch_faces" formatted="false">"Watch faces"</string>
+    <string name="daytess_digits" formatted="false">"Digits"</string>
+    <string name="daytess_heart_rate" formatted="false">"Heart rate"</string>
+    <string name="daytess_timer" formatted="false">"Timer"</string>
+    <string name="daytess_notes" formatted="false">"Notes"</string>
+    <string name="daytess_on_your_band" formatted="false">"On your band"</string>
+    <string name="daytess_choose_and_delete_watch_faces" formatted="false">"Choose and delete watch faces"</string>
+    <string name="daytess_open_configure_and_delete_apps" formatted="false">"Open, configure and delete apps"</string>
+    <string name="daytess_upload_from_file" formatted="false">"Upload from file"</string>
+    <string name="daytess_connection_lost_connect_your_band_and_sync_again" formatted="false">"Connection lost. Connect your band and sync again."</string>
+    <string name="daytess_could_not_load_history" formatted="false">"Could not load history"</string>
+    <string name="daytess_alarm_saved" formatted="false">"Alarm saved"</string>
+    <string name="daytess_alarm_settings_sent" formatted="false">"Alarm settings sent"</string>
+    <string name="daytess_could_not_save_alarm" formatted="false">"Could not save alarm"</string>
+    <string name="daytess_request_sent" formatted="false">"Request sent"</string>
+    <string name="daytess_your_band_did_not_respond_try_syncing_again" formatted="false">"Your band did not respond. Try syncing again."</string>
+    <string name="daytess_readings_1_range_2_3">"Readings: %1$s; range: %2$s–%3$s"</string>
+    <string name="daytess_touch_the_chart_to_view_a_reading" formatted="false">"Touch the chart to view a reading"</string>
+    <string name="daytess_hourly_steps_hours_recorded_1">"Hourly steps, hours recorded: %1$s"</string>
+    <string name="daytess_sleep_stage_durations_details_in_sleep_statistics" formatted="false">"Sleep stage durations; details in sleep statistics"</string>
+    <string name="daytess_no_nrecords_yet" formatted="false">"No\nrecords yet"</string>
+    <string name="daytess_sync_data_from_your_band" formatted="false">"Sync data from your band."</string>
+    <string name="daytess_more_sleep_nthan_usual" formatted="false">"More sleep\nthan usual"</string>
+    <string name="daytess_less_sleep_than_usual" formatted="false">"Less sleep than usual"</string>
+    <string name="daytess_longer" formatted="false">"longer"</string>
+    <string name="daytess_shorter" formatted="false">"shorter"</string>
+    <string name="daytess_sleep_was_1_by_2_compared_with_the_previous_3_nights_today_4">"Sleep was %1$s by %2$s compared with the previous %3$s nights. Today: %4$s."</string>
+    <string name="daytess_your_day" formatted="false">"Your day"</string>
+    <string name="daytess_text_1_steps_and_2_of_sleep">"%1$s steps and %2$s of sleep."</string>
+    <string name="daytess_today" formatted="false">"today"</string>
+    <string name="daytess_that_day" formatted="false">"that day"</string>
+    <string name="daytess_text_1_steps_2">"%1$s steps %2$s."</string>
+    <string name="daytess_text_1_of_sleep">"%1$s of sleep."</string>
+    <string name="daytess_your_first_readings_are_here" formatted="false">"Your first readings are here."</string>
+    <string name="daytess_today_0120" formatted="false">"Today"</string>
+    <string name="daytess_previous_week" formatted="false">"Previous week"</string>
+    <string name="daytess_previous_day" formatted="false">"Previous day"</string>
+    <string name="daytess_next_week" formatted="false">"Next week"</string>
+    <string name="daytess_next_day" formatted="false">"Next day"</string>
+    <string name="daytess_morning" formatted="false">"Morning"</string>
+    <string name="daytess_good_morning" formatted="false">"Good morning"</string>
+    <string name="daytess_day" formatted="false">"Day"</string>
+    <string name="daytess_good_afternoon" formatted="false">"Good afternoon"</string>
+    <string name="daytess_evening" formatted="false">"Evening"</string>
+    <string name="daytess_good_evening" formatted="false">"Good evening"</string>
+    <string name="daytess_night" formatted="false">"Night"</string>
+    <string name="daytess_good_night" formatted="false">"Good night"</string>
+    <string name="daytess_more_about_this_metric" formatted="false">"More about this metric"</string>
+    <string name="daytess_daily_rhythm" formatted="false">"Daily rhythm"</string>
+    <string name="daytess_now" formatted="false">"Now "</string>
+    <string name="daytess_daily_timeline_sleep_movement_and_workouts_movement_marks_hours_w" formatted="false">"Daily timeline: sleep, movement and workouts. Movement marks hours with recorded steps."</string>
+    <string name="daytess_sleep" formatted="false">"Sleep"</string>
+    <string name="daytess_movement" formatted="false">"Movement"</string>
+    <string name="daytess_workout" formatted="false">"Workout"</string>
+    <string name="daytess_band" formatted="false">"Band"</string>
+    <string name="daytess_connect_a_band" formatted="false">"Connect a band"</string>
+    <string name="daytess_use_device_theme" formatted="false">"Use device theme"</string>
+    <string name="daytess_experimental_support" formatted="false">"Experimental support"</string>
+    <string name="daytess_connect" formatted="false">"Connect"</string>
+    <string name="daytess_sync_data" formatted="false">"Sync data"</string>
+    <string name="daytess_stop_finding_band" formatted="false">"Stop finding band"</string>
+    <string name="daytess_find_my_band" formatted="false">"Find my band"</string>
+    <string name="daytess_could_not_update_records" formatted="false">"Could not update records"</string>
+    <string name="daytess_try_again" formatted="false">"Try again"</string>
+    <string name="daytess_all_alarm_settings" formatted="false">"All alarm settings"</string>
+    <string name="daytess_more_band_features" formatted="false">"More band features"</string>
+    <string name="daytess_brightness_wake_up_and_appearance" formatted="false">"Brightness, wake-up and appearance"</string>
+    <string name="daytess_detailed_sleep_tracking" formatted="false">"Detailed sleep tracking"</string>
+    <string name="daytess_track_stress_throughout_the_day" formatted="false">"Track stress throughout the day"</string>
+    <string name="daytess_remind_me_to_move" formatted="false">"Remind me to move"</string>
+    <string name="daytess_remind_me_to_take_a_break" formatted="false">"Remind me to take a break"</string>
+    <string name="daytess_connect_your_band_and_wait_for_sync_to_finish_before_changing_set" formatted="false">"Connect your band and wait for sync to finish before changing settings."</string>
+    <string name="daytess_choose_notifications_for_your_band" formatted="false">"Choose notifications for your band"</string>
+    <string name="daytess_grant_permission_on_your_phone" formatted="false">"Grant permission on your phone"</string>
+    <string name="daytess_tracking_frequency_and_reminders" formatted="false">"Tracking frequency and reminders"</string>
+    <string name="daytess_all_band_settings" formatted="false">"All band settings"</string>
+    <string name="daytess_all_available_features" formatted="false">"All available features"</string>
+    <string name="daytess_backup" formatted="false">"Backup"</string>
+    <string name="daytess_save_to_a_file_or_restore" formatted="false">"Save to a file or restore"</string>
+    <string name="daytess_reconnect" formatted="false">"Reconnect"</string>
+    <string name="daytess_switch" formatted="false">"Switch"</string>
+    <string name="daytess_text_1_readings_recorded_2">"%1$s. Readings recorded: %2$s. "</string>
+    <string name="daytess_no_data" formatted="false">"no data"</string>
+    <string name="daytess_next_value" formatted="false">"Next value"</string>
+    <string name="daytess_previous_value" formatted="false">"Previous value"</string>
+    <string name="daytess_text_1fh" formatted="false">"%.1fh"</string>
+    <string name="daytess_text_1_m">"%1$sm"</string>
+    <string name="daytess_text_1_k">"%1$sk"</string>
+    <string name="daytess_text_1fk" formatted="false">"%.1fk"</string>
+    <string name="daytess_choose_a_day" formatted="false">"Choose a day"</string>
+    <string name="daytess_week" formatted="false">"Week"</string>
+    <string name="daytess_text_30_days" formatted="false">"30 days"</string>
+    <string name="daytess_steps" formatted="false">"steps"</string>
+    <string name="daytess_kcal" formatted="false">"kcal"</string>
+    <string name="daytess_h" formatted="false">"h"</string>
+    <string name="daytess_of_sleep" formatted="false">"of sleep"</string>
+    <string name="daytess_bpm" formatted="false">"bpm"</string>
+    <string name="daytess_out_of_100" formatted="false">"out of 100"</string>
+    <string name="daytess_daily_goal_reached" formatted="false">"Daily goal reached"</string>
+    <string name="daytess_daily_total" formatted="false">"Daily total: "</string>
+    <string name="daytess_higher" formatted="false">"higher"</string>
+    <string name="daytess_lower" formatted="false">"lower"</string>
+    <string name="daytess_about_the_same_as_usual" formatted="false">"About the same as usual"</string>
+    <string name="daytess_more" formatted="false">"More"</string>
+    <string name="daytess_less" formatted="false">"Less"</string>
+    <string name="daytess_text_1_than_usual">"%1$s than usual"</string>
+    <string name="daytess_previous_days_about" formatted="false">"Previous days: about "</string>
+    <string name="daytess_more_movement" formatted="false">"More movement"</string>
+    <string name="daytess_less_movement" formatted="false">"Less movement"</string>
+    <string name="daytess_previous_period_average_1">"Previous period average: %1$s"</string>
+    <string name="daytess_text_1_compared_with_the_previous_2_days">"%1$s%% compared with the previous %2$s days."</string>
+    <string name="daytess_your_first_records_are_here" formatted="false">"Your first records are here"</string>
+    <string name="daytess_data_available_for_1_of_2_days">"Data available for %1$s of %2$s days."</string>
+    <string name="daytess_most_movement" formatted="false">"Most movement: "</string>
+    <string name="daytess_that_day_0200" formatted="false">" that day."</string>
+    <string name="daytess_most_time_for_sleep" formatted="false">"Most time for sleep: "</string>
+    <string name="daytess_of_sleep_that_day" formatted="false">" of sleep that day."</string>
+    <string name="daytess_day_to_day_variation" formatted="false">"Day-to-day variation"</string>
+    <string name="daytess_daily_averages_range_from" formatted="false">"Daily averages range from "</string>
+    <string name="daytess_to" formatted="false">" to "</string>
+    <string name="daytess_calories" formatted="false">"Calories ↗"</string>
+    <string name="daytess_text_1_kcal">"%1$s kcal"</string>
+    <string name="daytess_move_hours" formatted="false">"Move hours ↗"</string>
+    <string name="daytess_text_1_h">"%1$s h"</string>
+    <string name="daytess_minimum" formatted="false">"Minimum"</string>
+    <string name="daytess_maximum" formatted="false">"Maximum"</string>
+    <string name="daytess_readings" formatted="false">"Readings"</string>
+    <string name="daytess_of_sleep_0213" formatted="false">" of sleep"</string>
+    <string name="daytess_sleep_details" formatted="false">"Sleep details"</string>
+    <string name="daytess_deep_1_rem_2">"Deep · %1$s    REM · %2$s"</string>
+    <string name="daytess_statistics" formatted="false">"Statistics"</string>
+    <string name="daytess_choose_a_date" formatted="false">"Choose a date"</string>
+    <string name="daytess_travelling" formatted="false">"Travelling"</string>
+    <string name="daytess_travel_day" formatted="false">"Travel day"</string>
+    <string name="daytess_some_records_could_not_be_loaded" formatted="false">"Some records could not be loaded"</string>
+    <string name="daytess_retry" formatted="false">"Retry"</string>
+    <string name="daytess_choose_an_activity_metric" formatted="false">"Choose an activity metric"</string>
+    <string name="daytess_open_day" formatted="false">"Open day"</string>
+    <string name="daytess_clear_selection" formatted="false">"Clear selection"</string>
+    <string name="daytess_ordinary_days" formatted="false">"Ordinary days"</string>
+    <string name="daytess_trips_in_this_period" formatted="false">"Trips in this period"</string>
+    <string name="daytess_total_over_1_days">"Total over %1$s days"</string>
+    <string name="daytess_daily_averages" formatted="false">"Daily averages"</string>
+    <string name="daytess_daily_average" formatted="false">"Daily average"</string>
+    <string name="daytess_daily_total_0230" formatted="false">"Daily total"</string>
+    <string name="daytess_sleep_and_awakenings" formatted="false">"Sleep and awakenings"</string>
+    <string name="daytess_sleep_stages" formatted="false">"Sleep stages"</string>
+    <string name="daytess_dashed_line_1_2_per_day">"Dashed line: %1$s %2$s per day"</string>
+    <string name="daytess_no_records_for_this_period" formatted="false">"No records for this period"</string>
+    <string name="daytess_touch_the_chart_to_view_the_time" formatted="false">"Touch the chart to view the time"</string>
+    <string name="daytess_choose_a_day_on_the_chart" formatted="false">"Choose a day on the chart"</string>
+    <string name="daytess_outside_this_trip" formatted="false">"Outside this trip"</string>
+    <string name="daytess_this_hour" formatted="false">"This hour"</string>
+    <string name="daytess_this_day" formatted="false">"This day"</string>
+    <string name="daytess_text_1_no_record">"%1$s: no record"</string>
+    <string name="daytess_slide_along_the_chart_to_compare" formatted="false">"Slide along the chart to compare"</string>
+    <string name="daytess_no_data_for_this_day" formatted="false">"No data for this day"</string>
+    <string name="daytess_no_hourly_records_yet" formatted="false">"No hourly records yet"</string>
+    <string name="daytess_average" formatted="false">"Average"</string>
+    <string name="daytess_days_recorded" formatted="false">"Days recorded"</string>
+    <string name="daytess_text_1_of_2">"%1$s of %2$s"</string>
+    <string name="daytess_daily_goal_1_2">"Daily goal: %1$s %2$s"</string>
+    <string name="daytess_your_usual_range" formatted="false">"Your usual range"</string>
+    <string name="daytess_not_enough_data_to_compare_yet" formatted="false">"Not enough data to compare yet"</string>
+    <string name="daytess_patterns" formatted="false">"Patterns"</string>
+    <string name="daytess_connections_between_sleep_and_activity" formatted="false">"Connections between sleep and activity"</string>
+    <string name="daytess_oxygen" formatted="false">"Oxygen"</string>
+    <string name="daytess_previous_period" formatted="false">"Previous period"</string>
+    <string name="daytess_next_period" formatted="false">"Next period"</string>
+    <string name="daytess_a_new_day_after_a_night_of_sleep" formatted="false">"A new day after a night of sleep"</string>
+    <string name="daytess_less_sleep_than_usual_take_the_morning_slowly" formatted="false">"Less sleep than usual. Take the morning slowly"</string>
+    <string name="daytess_a_little_more_time_for_sleep_last_night" formatted="false">"A little more time for sleep last night"</string>
+    <string name="daytess_about_as_much_sleep_as_usual" formatted="false">"About as much sleep as usual"</string>
+    <string name="daytess_more_tension_than_usual_time_for_a_break" formatted="false">"More tension than usual. Time for a break"</string>
+    <string name="daytess_more_tension_than_usual_a_short_break_may_help" formatted="false">"More tension than usual. A short break may help"</string>
+    <string name="daytess_step_goal_reached_time_to_rest" formatted="false">"Step goal reached. Time to rest"</string>
+    <string name="daytess_last_night_was_short_an_earlier_bedtime_could_help" formatted="false">"Last night was short. An earlier bedtime could help"</string>
+    <string name="daytess_the_day_is_behind_you_time_to_slow_down" formatted="false">"The day is behind you. Time to slow down"</string>
+    <string name="daytess_step_goal_reached_a_good_time_to_rest" formatted="false">"Step goal reached. A good time to rest"</string>
+    <string name="daytess_today_s_step_goal_is_already_reached" formatted="false">"Today\'s step goal is already reached"</string>
+    <string name="daytess_more_movement_today_time_to_slow_down" formatted="false">"More movement today. Time to slow down"</string>
+    <string name="daytess_more_movement_than_usual_by_this_time" formatted="false">"More movement than usual by this time"</string>
+    <string name="daytess_less_movement_today_how_about_a_short_walk" formatted="false">"Less movement today. How about a short walk?"</string>
+    <string name="daytess_a_little_less_movement_than_usual_time_for_a_walk" formatted="false">"A little less movement than usual. Time for a walk?"</string>
+    <string name="daytess_today_at_your_usual_pace" formatted="false">"Today, at your usual pace"</string>
+    <string name="daytess_moving_at_your_usual_pace" formatted="false">"Moving at your usual pace"</string>
+    <string name="daytess_calmer_than_usual_at_this_time" formatted="false">"Calmer than usual at this time"</string>
+    <string name="daytess_previous_years" formatted="false">"Previous years"</string>
+    <string name="daytess_previous_month" formatted="false">"Previous month"</string>
+    <string name="daytess_next_years" formatted="false">"Next years"</string>
+    <string name="daytess_next_month" formatted="false">"Next month"</string>
+    <string name="daytess_close_calendar" formatted="false">"Close calendar"</string>
+    <string name="daytess_connect_your_band" formatted="false">"Connect your band"</string>
+    <string name="daytess_activity_sleep_and_heart_rate_in_one_place" formatted="false">"Activity, sleep and heart rate in one place"</string>
+    <string name="daytess_add_a_band" formatted="false">"Add a band"</string>
+    <string name="daytess_loading_data" formatted="false">"Loading data"</string>
+    <string name="daytess_no_records_yet" formatted="false">"No records yet"</string>
+    <string name="daytess_sync_data_from_your_band_0283" formatted="false">"Sync data from your band"</string>
+    <string name="daytess_go_to_band" formatted="false">"Go to band"</string>
+    <string name="daytess_could_not_sync_data" formatted="false">"Could not sync data"</string>
+    <string name="daytess_syncing_data" formatted="false">"Syncing data…"</string>
+    <string name="daytess_connecting_your_band" formatted="false">"Connecting your band…"</string>
+    <string name="daytess_data_as_of" formatted="false">"Data as of "</string>
+    <string name="daytess_band_disconnected" formatted="false">"Band disconnected"</string>
+    <string name="daytess_steps_0290" formatted="false">"Steps"</string>
+    <string name="daytess_edit_goals" formatted="false">"Edit goals"</string>
+    <string name="daytess_step_statistics" formatted="false">"Step statistics"</string>
+    <string name="daytess_goal" formatted="false">"Goal "</string>
+    <string name="daytess_no_readings" formatted="false">"No readings"</string>
+    <string name="daytess_bpm_0295" formatted="false">"bpm · "</string>
+    <string name="daytess_stress" formatted="false">"Stress"</string>
+    <string name="daytess_out_of_100_0297" formatted="false">"out of 100 · "</string>
+    <string name="daytess_daily_average_0298" formatted="false">"Daily average"</string>
+    <string name="daytess_blood_oxygen" formatted="false">"Blood oxygen"</string>
+    <string name="daytess_sleep_stages_and_awakenings_during_the_night" formatted="false">"Sleep stages and awakenings during the night"</string>
+    <string name="daytess_based_on_previous_nights" formatted="false">"Based on previous nights"</string>
+    <string name="daytess_steps_by_02d_00_on_previous_days" formatted="false">"Steps by %02d:00 on previous days"</string>
+    <string name="daytess_usually_at_02d_02d_02d_02d" formatted="false">"Usually at %02d:%02d–%02d:%02d"</string>
+    <string name="daytess_more_sleep_than_usual" formatted="false">"More sleep than usual"</string>
+    <string name="daytess_less_sleep_than_usual_0305" formatted="false">"Less sleep than usual"</string>
+    <string name="daytess_sleep_as_usual" formatted="false">"Sleep as usual"</string>
+    <string name="daytess_more_steps_than_usual" formatted="false">"More steps than usual"</string>
+    <string name="daytess_fewer_steps_than_usual" formatted="false">"Fewer steps than usual"</string>
+    <string name="daytess_at_your_usual_pace" formatted="false">"At your usual pace"</string>
+    <string name="daytess_stress_above_usual" formatted="false">"Stress above usual"</string>
+    <string name="daytess_stress_below_usual" formatted="false">"Stress below usual"</string>
+    <string name="daytess_stress_as_usual" formatted="false">"Stress as usual"</string>
+    <string name="daytess_heart_rate_above_usual" formatted="false">"Heart rate above usual"</string>
+    <string name="daytess_heart_rate_below_usual" formatted="false">"Heart rate below usual"</string>
+    <string name="daytess_heart_rate_as_usual" formatted="false">"Heart rate as usual"</string>
+    <string name="daytess_oxygen_above_usual" formatted="false">"Oxygen above usual"</string>
+    <string name="daytess_oxygen_below_usual" formatted="false">"Oxygen below usual"</string>
+    <string name="daytess_oxygen_as_usual" formatted="false">"Oxygen as usual"</string>
+    <string name="daytess_text_1_bpm">"%1$s bpm"</string>
+    <string name="daytess_text_1_out_of_100">"%1$s out of 100"</string>
+    <string name="daytess_text_1_2_bpm">"%1$s–%2$s bpm"</string>
+    <string name="daytess_text_1_2_out_of_100">"%1$s–%2$s out of 100"</string>
+    <string name="daytess_by_this_time" formatted="false">"By this time"</string>
+    <string name="daytess_latest_reading" formatted="false">"Latest reading"</string>
+    <string name="daytess_typical_reading_this_hour" formatted="false">"Typical reading this hour"</string>
+    <string name="daytess_usual_range" formatted="false">"Usual range"</string>
+    <string name="daytess_close" formatted="false">"Close"</string>
+    <string name="daytess_getting_data" formatted="false">"Getting data…"</string>
+    <string name="daytess_steps_per_day" formatted="false">"steps per day"</string>
+    <string name="daytess_active_kcal" formatted="false">"active kcal"</string>
+    <string name="daytess_hours_with_movement" formatted="false">"hours with movement"</string>
+    <string name="daytess_sleep_per_day" formatted="false">"sleep per day"</string>
+    <string name="daytess_latest_reading_0333" formatted="false">"Latest reading · "</string>
+    <string name="daytess_calories_0334" formatted="false">"Calories"</string>
+    <string name="daytess_move_hours_0335" formatted="false">"Move hours"</string>
+    <string name="daytess_daily_goal_1">"Daily goal · %1$s"</string>
+    <string name="daytess_open_statistics" formatted="false">"Open statistics"</string>
+    <string name="daytess_awake_1">"Awake · %1$s"</string>
+    <string name="daytess_sleeping_heart_rate_1_bpm">"Sleeping heart rate · %1$s bpm"</string>
+    <string name="daytess_based_on_1_readings">"Based on %1$s readings"</string>
+    <string name="daytess_deep" formatted="false">"Deep"</string>
+    <string name="daytess_light" formatted="false">"Light"</string>
+    <string name="daytess_awake" formatted="false">"Awake · "</string>
+    <string name="daytess_my_band" formatted="false">"My band"</string>
+    <string name="daytess_updated" formatted="false">"Updated "</string>
+    <string name="daytess_band_controls" formatted="false">"Band controls"</string>
+    <string name="daytess_daily_goals" formatted="false">"Daily goals"</string>
+    <string name="daytess_active_calories" formatted="false">"Active calories"</string>
+    <string name="daytess_hours_0349" formatted="false">"hours"</string>
+    <string name="daytess_decrease_1">"Decrease: %1$s"</string>
+    <string name="daytess_increase_1">"Increase: %1$s"</string>
+    <string name="daytess_from" formatted="false">"From "</string>
+    <string name="daytess_km" formatted="false">" km"</string>
+    <string name="daytess_text_1_bpm_on_average">"%1$s bpm on average"</string>
+    <string name="daytess_text_1_on_average">"%1$s%% on average"</string>
+    <string name="daytess_text_1_points_on_average">"%1$s points on average"</string>
+    <string name="daytess_awakenings_1">"Awakenings: %1$s"</string>
+    <string name="daytess_rem" formatted="false">"REM"</string>
+    <string name="daytess_awake_0359" formatted="false">"Awake"</string>
+    <string name="daytess_workouts" formatted="false">"Workouts"</string>
+    <string name="daytess_january" formatted="false">"January"</string>
+    <string name="daytess_february" formatted="false">"February"</string>
+    <string name="daytess_march" formatted="false">"March"</string>
+    <string name="daytess_april" formatted="false">"April"</string>
+    <string name="daytess_may" formatted="false">"May"</string>
+    <string name="daytess_june" formatted="false">"June"</string>
+    <string name="daytess_july" formatted="false">"July"</string>
+    <string name="daytess_august" formatted="false">"August"</string>
+    <string name="daytess_september" formatted="false">"September"</string>
+    <string name="daytess_october" formatted="false">"October"</string>
+    <string name="daytess_november" formatted="false">"November"</string>
+    <string name="daytess_december" formatted="false">"December"</string>
+    <string name="daytess_text_1_min">"%1$s min"</string>
+    <string name="daytess_text_1_h_2_min">"%1$s h %2$s min"</string>
+    <string name="daytess_connected" formatted="false">"Connected"</string>
+    <string name="daytess_connecting" formatted="false">"Connecting…"</string>
+    <string name="daytess_no_band_added" formatted="false">"No band added"</string>
+    <string name="daytess_could_not_resume_the_trip" formatted="false">"Could not resume the trip"</string>
+    <string name="daytess_could_not_save_the_recap" formatted="false">"Could not save the recap"</string>
+    <string name="daytess_cancel_connection" formatted="false">"Cancel connection"</string>
+    <string name="daytess_band_key" formatted="false">"Band key"</string>
+    <string name="daytess_paste_your_band_s_connection_key" formatted="false">"Paste your band\'s connection key."</string>
+    <string name="daytess_connection_key" formatted="false">"Connection key"</string>
+    <string name="daytess_check_the_key_enter_32_characters_using_digits_0_9_and_letters_a" formatted="false">"Check the key: enter 32 characters using digits 0–9 and letters A–F."</string>
+    <string name="daytess_text_32_characters" formatted="false">"32 characters"</string>
+    <string name="daytess_hide_key" formatted="false">"Hide key"</string>
+    <string name="daytess_show_key" formatted="false">"Show key"</string>
+    <string name="daytess_connect_0388" formatted="false">"Connect"</string>
+    <string name="daytess_more_steps_tend_to_follow_longer_sleep" formatted="false">"More steps tend to follow longer sleep"</string>
+    <string name="daytess_fewer_steps_tend_to_follow_longer_sleep" formatted="false">"Fewer steps tend to follow longer sleep"</string>
+    <string name="daytess_sleep_tends_to_be_longer_after_active_days" formatted="false">"Sleep tends to be longer after active days"</string>
+    <string name="daytess_sleep_tends_to_be_shorter_after_active_days" formatted="false">"Sleep tends to be shorter after active days"</string>
+    <string name="daytess_sleep_the_following_night" formatted="false">"Sleep the following night"</string>
+    <string name="daytess_sleep_tends_to_be_longer_after_high_stress_days" formatted="false">"Sleep tends to be longer after high-stress days"</string>
+    <string name="daytess_sleep_tends_to_be_shorter_after_high_stress_days" formatted="false">"Sleep tends to be shorter after high-stress days"</string>
+    <string name="daytess_sleep_tends_to_be_longer_after_workouts" formatted="false">"Sleep tends to be longer after workouts"</string>
+    <string name="daytess_sleep_tends_to_be_shorter_after_workouts" formatted="false">"Sleep tends to be shorter after workouts"</string>
+    <string name="daytess_sessions" formatted="false">"Sessions"</string>
+    <string name="daytess_night_heart_rate_tends_to_be_higher_after_workouts" formatted="false">"Night heart rate tends to be higher after workouts"</string>
+    <string name="daytess_night_heart_rate_tends_to_be_lower_after_workouts" formatted="false">"Night heart rate tends to be lower after workouts"</string>
+    <string name="daytess_heart_rate_the_following_night" formatted="false">"Heart rate the following night"</string>
+    <string name="daytess_stress_tends_to_be_higher_on_days_with_more_steps" formatted="false">"Stress tends to be higher on days with more steps"</string>
+    <string name="daytess_stress_tends_to_be_lower_on_days_with_more_steps" formatted="false">"Stress tends to be lower on days with more steps"</string>
+    <string name="daytess_comparing_records" formatted="false">"Comparing records"</string>
+    <string name="daytess_could_not_load_history_0405" formatted="false">"Could not load history"</string>
+    <string name="daytess_try_again_0406" formatted="false">"Try again"</string>
+    <string name="daytess_no_patterns_yet" formatted="false">"No patterns yet"</string>
+    <string name="daytess_keep_wearing_your_band_to_build_up_data_for_comparison" formatted="false">"Keep wearing your band to build up data for comparison."</string>
+    <string name="daytess_text_1_days_in_history">"%1$s days in history"</string>
+    <string name="daytess_a_connection_does_not_mean_one_causes_the_other" formatted="false">"A connection does not mean one causes the other."</string>
+    <string name="daytess_paired_observations_1_2_points_3">"Paired observations: %1$s, %2$s. Points: %3$s"</string>
+    <string name="daytess_activity_is_gradually_increasing" formatted="false">"Activity is gradually increasing"</string>
+    <string name="daytess_activity_is_gradually_decreasing" formatted="false">"Activity is gradually decreasing"</string>
+    <string name="daytess_more_time_for_sleep" formatted="false">"More time for sleep"</string>
+    <string name="daytess_less_time_for_sleep" formatted="false">"Less time for sleep"</string>
+    <string name="daytess_average_values_are_increasing" formatted="false">"Average values are increasing"</string>
+    <string name="daytess_average_values_are_decreasing" formatted="false">"Average values are decreasing"</string>
+    <string name="daytess_your_usual_values" formatted="false">"Your usual values"</string>
+    <string name="daytess_below_your_usual_range" formatted="false">"Below your usual range"</string>
+    <string name="daytess_above_your_usual_range" formatted="false">"Above your usual range"</string>
+    <string name="daytess_within_your_usual_range" formatted="false">"Within your usual range"</string>
+    <string name="daytess_based_on_your_records_over_the_last_30_days" formatted="false">"Based on your records over the last 30 days"</string>
+    <string name="daytess_daily_values_and_usual_range_days_recorded_1">"Daily values and usual range; days recorded: %1$s"</string>
+    <string name="daytess_weekdays_and_weekends" formatted="false">"Weekdays and weekends"</string>
+    <string name="daytess_weekdays_0425" formatted="false">"Weekdays"</string>
+    <string name="daytess_weekends_0426" formatted="false">"Weekends"</string>
+    <string name="daytess_at_rest_and_asleep" formatted="false">"At rest and asleep"</string>
+    <string name="daytess_at_rest" formatted="false">"At rest"</string>
+    <string name="daytess_asleep" formatted="false">"Asleep"</string>
+    <string name="daytess_bpm_typical_for_this_period" formatted="false">"bpm · typical for this period"</string>
+    <string name="daytess_text_1_d">"%1$s d"</string>
+    <string name="daytess_median" formatted="false">"Median"</string>
+    <string name="daytess_changes_over_time" formatted="false">"Changes over time"</string>
+    <string name="daytess_sleep_stages_unavailable" formatted="false">"Sleep stages unavailable"</string>
+    <string name="daytess_later" formatted="false">"later"</string>
+    <string name="daytess_earlier" formatted="false">"earlier"</string>
+    <string name="daytess_weekend_wake_up_time_is_1_by_2">"Weekend wake-up time is %1$s by %2$s"</string>
+    <string name="daytess_you_wake_up_at_about_the_same_time" formatted="false">"You wake up at about the same time"</string>
+    <string name="daytess_when_you_sleep" formatted="false">"When you sleep"</string>
+    <string name="daytess_last_1_nights">"Last %1$s nights"</string>
+    <string name="daytess_text_1_nights">"%1$s nights"</string>
+    <string name="daytess_usual_bedtime" formatted="false">"Usual bedtime"</string>
+    <string name="daytess_usual_wake_up_time" formatted="false">"Usual wake-up time"</string>
+    <string name="daytess_readings_by_hour" formatted="false">"Readings by hour"</string>
+    <string name="daytess_with_gaps" formatted="false">"With gaps"</string>
+    <string name="daytess_readings_in_1_of_2_elapsed_hours_blank_areas_have_no_readings">"Readings in %1$s of %2$s elapsed hours; blank areas have no readings"</string>
+    <string name="daytess_on" formatted="false">"On"</string>
+    <string name="daytess_switch_to_light_theme" formatted="false">"Switch to light theme"</string>
+    <string name="daytess_switch_to_dark_theme" formatted="false">"Switch to dark theme"</string>
+    <string name="daytess_heart_rate_during_the_session" formatted="false">"Heart rate during the session"</string>
+    <string name="daytess_heart_rate_zones" formatted="false">"Heart rate zones"</string>
+    <string name="daytess_time_in_each_zone" formatted="false">"Time in each zone"</string>
+    <string name="daytess_four_zone_boundaries_bpm" formatted="false">"Four zone boundaries, bpm"</string>
+    <string name="daytess_enter_your_thresholds_in_increasing_order_you_can_use_those_from" formatted="false">"Enter your thresholds in increasing order. You can use those from your training plan."</string>
+    <string name="daytess_zone_1_boundary_bpm">"Zone %1$s boundary, bpm"</string>
+    <string name="daytess_save_boundaries" formatted="false">"Save boundaries"</string>
+    <string name="daytess_discard_changes" formatted="false">"Discard changes"</string>
+    <string name="daytess_zone_1">"Zone %1$s"</string>
+    <string name="daytess_heart_rate_recorded_for_1_of_the_workout">"Heart rate recorded for %1$s%% of the workout"</string>
+    <string name="daytess_zone_based_load_0f" formatted="false">"Zone-based load · %.0f"</string>
+    <string name="daytess_more_frequent_heart_rate_readings_during_the_session_are_needed_t" formatted="false">"More frequent heart rate readings during the session are needed to calculate zones."</string>
+    <string name="daytess_edit_zone_boundaries" formatted="false">"Edit zone boundaries"</string>
+    <string name="daytess_no_heart_rate_readings_just_after_the_workout" formatted="false">"No heart rate readings just after the workout"</string>
+    <string name="daytess_after_the_finish" formatted="false">"After the finish"</string>
+    <string name="daytess_bpm_0465" formatted="false">" bpm"</string>
+    <string name="daytess_not_enough_readings_at_the_finish_or_a_minute_later" formatted="false">"Not enough readings at the finish or a minute later"</string>
+    <string name="daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm">"Heart rate at the finish: %1$s; one minute later: %2$s bpm"</string>
+    <string name="daytess_at_the_finish" formatted="false">"At the finish"</string>
+    <string name="daytess_after_1_min" formatted="false">"After ≈1 min"</string>
+    <string name="daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it" formatted="false">"Not enough readings at the end of the workout or just after it"</string>
+    <string name="daytess_other" formatted="false">"Other"</string>
+    <string name="daytess_time_by_sport" formatted="false">"Time by sport"</string>
+    <string name="daytess_text_1_s">"%1$s s"</string>
+    <string name="daytess_choose_a_workout_period" formatted="false">"Choose a workout period"</string>
+    <string name="daytess_back_to_current_period" formatted="false">"Back to current period"</string>
+    <string name="daytess_refresh_records" formatted="false">"Refresh records"</string>
+    <string name="daytess_time_in_motion" formatted="false">"Time in motion"</string>
+    <string name="daytess_sessions_0478" formatted="false">"Sessions"</string>
+    <string name="daytess_distance_0479" formatted="false">"Distance"</string>
+    <string name="daytess_choose_a_day_to_see_workouts" formatted="false">"Choose a day to see workouts"</string>
+    <string name="daytess_distance_and_calories_are_not_recorded_for_every_workout" formatted="false">"Distance and calories are not recorded for every workout"</string>
+    <string name="daytess_workout_journal" formatted="false">"Workout journal"</string>
+    <string name="daytess_all_sessions" formatted="false">"All sessions"</string>
+    <string name="daytess_no_workouts_on_this_day" formatted="false">"No workouts on this day"</string>
+    <string name="daytess_no_workouts_yet" formatted="false">"No workouts yet"</string>
+    <string name="daytess_start_a_workout_on_your_band_then_sync_your_data" formatted="false">"Start a workout on your band, then sync your data."</string>
+    <string name="daytess_no_recorded_sessions" formatted="false">"no recorded sessions"</string>
+    <string name="daytess_open_workout" formatted="false">"Open workout"</string>
+    <string name="daytess_ordinary_days_0489" formatted="false">"Ordinary days"</string>
+    <string name="daytess_trips" formatted="false">"Trips"</string>
+    <string name="daytess_all" formatted="false">"All"</string>
+    <string name="daytess_could_not_read_the_travel_archive" formatted="false">"Could not read the travel archive"</string>
+    <string name="daytess_could_not_save_the_trip" formatted="false">"Could not save the trip"</string>
+    <string name="daytess_my_trip" formatted="false">"My trip"</string>
+    <string name="daytess_singapore" formatted="false">"Singapore"</string>
+    <string name="daytess_more_steps_shorter_nights" formatted="false">"More steps, shorter nights"</string>
+    <string name="daytess_night_heart_rate_above_usual" formatted="false">"Night heart rate above usual"</string>
+    <string name="daytess_night_heart_rate_below_usual" formatted="false">"Night heart rate below usual"</string>
+    <string name="daytess_recent_nights_have_been_shorter_than_usual" formatted="false">"Recent nights have been shorter than usual"</string>
+    <string name="daytess_more_movement_on_this_trip" formatted="false">"More movement on this trip"</string>
+    <string name="daytess_less_movement_on_this_trip" formatted="false">"Less movement on this trip"</string>
+    <string name="daytess_several_active_days_in_a_row" formatted="false">"Several active days in a row"</string>
+    <string name="daytess_less_sleep_on_this_trip" formatted="false">"Less sleep on this trip"</string>
+    <string name="daytess_more_sleep_on_this_trip" formatted="false">"More sleep on this trip"</string>
+    <string name="daytess_compared_with_home" formatted="false">"Compared with home"</string>
+    <string name="daytess_based_on_available_records" formatted="false">"Based on available records"</string>
+    <string name="daytess_end_this_ntrip" formatted="false">"End this\ntrip?"</string>
+    <string name="daytess_keep_travelling" formatted="false">"Keep travelling"</string>
+    <string name="daytess_text_1_steps">"%1$s steps"</string>
+    <string name="daytess_text_1f_km" formatted="false">"%.1f km"</string>
+    <string name="daytess_could_not_save_the_recap_please_try_again" formatted="false">"Could not save the recap. Please try again."</string>
+    <string name="daytess_finish" formatted="false">"Finish"</string>
+    <string name="daytess_travel_recap" formatted="false">"Travel recap"</string>
+    <string name="daytess_some_records_could_not_be_updated" formatted="false">"Some records could not be updated"</string>
+    <string name="daytess_connect_your_band_first" formatted="false">"Connect your band first"</string>
+    <string name="daytess_could_not_start_the_trip_try_again" formatted="false">"Could not start the trip. Try again?"</string>
+    <string name="daytess_back_to_band" formatted="false">"Back to band"</string>
+    <string name="daytess_ready_for_na_trip" formatted="false">"Ready for\na trip?"</string>
+    <string name="daytess_continue_nthe_trip" formatted="false">"Continue\nthe trip?"</string>
+    <string name="daytess_trip_name" formatted="false">"TRIP NAME"</string>
+    <string name="daytess_trip_name_0521" formatted="false">"Trip name"</string>
+    <string name="daytess_setting_off" formatted="false">"Setting off"</string>
+    <string name="daytess_let_s_go" formatted="false">"Let\'s go"</string>
+    <string name="daytess_travelling_0524" formatted="false">"Travelling!"</string>
+    <string name="daytess_text_1_day_2">"%1$s · day %2$s"</string>
+    <string name="daytess_trip" formatted="false">"Trip"</string>
+    <string name="daytess_the_whole_trip" formatted="false">"The whole trip"</string>
+    <string name="daytess_steps_on_this_trip" formatted="false">"steps on this trip"</string>
+    <string name="daytess_total_distance" formatted="false">"total distance"</string>
+    <string name="daytess_on_a_trip" formatted="false">"On a trip"</string>
+    <string name="daytess_start_a_trip" formatted="false">"Start a trip"</string>
+    <string name="daytess_past_trips" formatted="false">"Past trips"</string>
+    <string name="daytess_go_back" formatted="false">"Go back"</string>
+    <string name="daytess_steps_on_this_trip_0534" formatted="false">"steps on this trip"</string>
+    <string name="daytess_distance_0535" formatted="false">"distance"</string>
+    <string name="daytess_travelling_0536" formatted="false">"travelling"</string>
+    <string name="daytess_days" formatted="false">"days"</string>
+    <string name="daytess_day_0538" formatted="false">"day"</string>
+    <string name="daytess_days_0539" formatted="false">"days"</string>
+    <string name="daytess_average_sleep" formatted="false">"average sleep"</string>
+    <string name="daytess_text_1_h_2_m">"%1$sh %2$sm"</string>
+    <string name="daytess_daily_record" formatted="false">"daily record"</string>
+    <string name="daytess_more_0543" formatted="false">"more"</string>
+    <string name="daytess_fewer" formatted="false">"fewer"</string>
+    <string name="daytess_text_1_2_steps_than_at_home">"%1$s%% %2$s steps than at home"</string>
+    <string name="daytess_steps_by_day" formatted="false">"Steps by day"</string>
+    <string name="daytess_text_1_day">"%1$s / day"</string>
+    <string name="daytess_first_day" formatted="false">"First day"</string>
+    <string name="daytess_most_steps" formatted="false">"Most steps"</string>
+    <string name="daytess_more_movement_than_at_home" formatted="false">"More movement than at home"</string>
+    <string name="daytess_less_movement_than_at_home" formatted="false">"Less movement than at home"</string>
+    <string name="daytess_average_per_night" formatted="false">"average per night"</string>
+    <string name="daytess_text_1_2_than_at_home">"%1$s %2$s than at home"</string>
+    <string name="daytess_sleep_on_this_trip" formatted="false">"Sleep on this trip"</string>
+    <string name="daytess_longest_night" formatted="false">"Longest night"</string>
+    <string name="daytess_consecutive_active_days" formatted="false">"Consecutive active days"</string>
+    <string name="daytess_longest_streak" formatted="false">"longest streak"</string>
+    <string name="daytess_night_heart_rate" formatted="false">"Night heart rate"</string>
+    <string name="daytess_text_1_2_bpm_0559">"%1$s%2$s bpm"</string>
+    <string name="daytess_higher_than_at_home" formatted="false">"higher than at home"</string>
+    <string name="daytess_lower_than_at_home" formatted="false">"lower than at home"</string>
+    <string name="daytess_resume_trip" formatted="false">"Resume trip"</string>
+    <string name="daytess_back_to_trip" formatted="false">"Back to trip"</string>
+    <string name="daytess_home" formatted="false">"Home"</string>
+    <string name="daytess_details" formatted="false">"Details"</string>
+    <string name="daytess_day_1">"Day %1$s"</string>
+    <string name="daytess_end_trip" formatted="false">"End trip"</string>
+    <string name="daytess_daily_observation" formatted="false">"Daily observation"</string>
+    <string name="daytess_movement_0569" formatted="false">"movement"</string>
+    <string name="daytess_sleep_0570" formatted="false">"sleep"</string>
+    <string name="daytess_night_heart_rate_0571" formatted="false">"night heart rate"</string>
+    <string name="daytess_average_1">"average · %1$s"</string>
+    <string name="daytess_text_3_days_steps" formatted="false">"3 days · steps"</string>
+    <string name="daytess_text_7_days_steps" formatted="false">"7 days · steps"</string>
+    <string name="daytess_active_days_in_a_row" formatted="false">"active days in a row"</string>
+    <string name="daytess_text_1_d_0576">"%1$s d"</string>
+    <string name="daytess_travel_journal" formatted="false">"Travel journal"</string>
+    <string name="daytess_all_days" formatted="false">"All days"</string>
+    <string name="daytess_records_will_appear_after_syncing_your_band" formatted="false">"Records will appear after syncing your band"</string>
+    <string name="daytess_most_steps_0580" formatted="false">" · most steps"</string>
+    <string name="daytess_text_1_km">"%1$s km"</string>
+    <string name="daytess_sleep_1">"sleep %1$s"</string>
+    <string name="daytess_no_records" formatted="false">"No records"</string>
+    <string name="daytess_nights" formatted="false">"nights"</string>
+    <string name="daytess_night_0585" formatted="false">"night"</string>
+    <string name="daytess_nights_0586" formatted="false">"nights"</string>
+    <string name="daytess_your_trip" formatted="false">"YOUR TRIP"</string>
+    <string name="daytess_km_0588" formatted="false">"— km"</string>
+    <string name="daytess_distance_on_this_trip" formatted="false">"distance on this trip"</string>
+    <string name="daytess_local_time" formatted="false">"Local time"</string>
+    <string name="daytess_here" formatted="false">"here"</string>
+    <string name="daytess_home_0592" formatted="false">"home"</string>
+    <string name="daytess_time_difference_from_home_1_2">"Time difference from home: %1$s%2$s"</string>
+    <string name="daytess_my_trips" formatted="false">"My trips"</string>
+    <string name="daytess_open_recap" formatted="false">"Open recap"</string>
+    <string name="daytess_no_data_for_this_week" formatted="false">"No data for this week"</string>
+    <string name="daytess_weekly_maximum_1">"Weekly maximum · %1$s"</string>
+    <string name="daytess_weekly_recap" formatted="false">"Weekly recap"</string>
+    <string name="daytess_what_changed_this_week" formatted="false">"What changed this week"</string>
+    <string name="daytess_back" formatted="false">"Back"</string>
+    <string name="daytess_about_weekly_recaps" formatted="false">"About weekly recaps"</string>
+    <string name="daytess_could_not_load_the_recap" formatted="false">"Could not load the recap"</string>
+    <string name="daytess_preparing_your_weekly_recap" formatted="false">"Preparing your weekly recap"</string>
+    <string name="daytess_trip_1">"Trip · %1$s"</string>
+    <string name="daytess_no_records_for_this_week" formatted="false">"No records for this week"</string>
+    <string name="daytess_choose_another_week_or_sync_data_from_your_band" formatted="false">"Choose another week or sync data from your band."</string>
+    <string name="daytess_most_active_day" formatted="false">"Most active day"</string>
+    <string name="daytess_tips_for_the_week" formatted="false">"Tips for the week"</string>
+    <string name="daytess_your_week" formatted="false">"Your week"</string>
+    <string name="daytess_monday_to_sunday" formatted="false">"Monday to Sunday"</string>
+    <string name="daytess_we_only_compare_metrics_with_complete_records_for_both_weeks" formatted="false">"We only compare metrics with complete records for both weeks."</string>
+    <string name="daytess_sleep_is_the_daily_average_step_goals_use_your_current_target_tri" formatted="false">"Sleep is the daily average. Step goals use your current target. Trips are counted separately."</string>
+    <string name="daytess_your_week_in_numbers" formatted="false">"Your week in numbers"</string>
+    <string name="daytess_less_sleep_nthan_the_week_before" formatted="false">"Less sleep\nthan the week before"</string>
+    <string name="daytess_more_sleep_nthan_the_week_before" formatted="false">"More sleep\nthan the week before"</string>
+    <string name="daytess_fewer_steps_nthan_the_week_before" formatted="false">"Fewer steps\nthan the week before"</string>
+    <string name="daytess_goal_reached_non_most_days" formatted="false">"Goal reached\non most days"</string>
+    <string name="daytess_more_steps_nthan_the_week_before" formatted="false">"More steps\nthan the week before"</string>
+    <string name="daytess_a_look_back_at_the_week" formatted="false">"A look back at the week"</string>
+    <string name="daytess_text_1_2_min">"%1$s%2$s min"</string>
+    <string name="daytess_text_1_2_km">"%1$s%2$s km"</string>
+    <string name="daytess_weekly_movement_statistics" formatted="false">"Weekly movement statistics"</string>
+    <string name="daytess_total_steps" formatted="false">"Total steps"</string>
+    <string name="daytess_text_1_7_days">"%1$s/7 days"</string>
+    <string name="daytess_text_1_nvs_last_week">"%1$s\nvs last week"</string>
+    <string name="daytess_about_the_same_nas_last_week" formatted="false">"About the same\nas last week"</string>
+    <string name="daytess_no_record" formatted="false">"no record"</string>
+    <string name="daytess_text_1_2_steps_last_week_3">"%1$s: %2$s steps; last week: %3$s"</string>
+    <string name="daytess_this_week" formatted="false">"This week"</string>
+    <string name="daytess_last_week" formatted="false">"Last week"</string>
+    <string name="daytess_daily_sleep" formatted="false">"Daily sleep"</string>
+    <string name="daytess_same_as_last_week" formatted="false">"Same as last week"</string>
+    <string name="daytess_text_1_vs_last_week">"%1$s vs last week"</string>
+    <string name="daytess_about_the_same" formatted="false">"About the same"</string>
+    <string name="daytess_text_1_7_days_recorded">"%1$s/7 days recorded"</string>
+    <string name="daytess_step_goal" formatted="false">"Step goal"</string>
+    <string name="daytess_vitality" formatted="false">"Vitality"</string>
+    <string name="daytess_no_data_yet" formatted="false">"No data yet"</string>
+    <string name="daytess_about_vitality" formatted="false">"About Vitality"</string>
+    <string name="daytess_vitality_1_points_over_7_days_goal_100">"Vitality: %1$s points over 7 days. Goal: 100"</string>
+    <string name="daytess_vitality_no_data_yet" formatted="false">"Vitality: no data yet"</string>
+    <string name="daytess_points_by_day" formatted="false">"Points by day"</string>
+    <string name="daytess_text_1_points">"%1$s points"</string>
+    <string name="daytess_sync_your_band_this_feature_is_not_available_on_all_models" formatted="false">"Sync your band. This feature is not available on all models."</string>
+    <string name="daytess_weekly_goal_reached" formatted="false">"Weekly goal reached"</string>
+    <string name="daytess_points_for_movement_nand_workouts" formatted="false">"Points for movement\nand workouts"</string>
+    <string name="daytess_points_for_movement" formatted="false">"Points for movement"</string>
+    <string name="daytess_your_band_uses_heart_rate_and_activity_intensity_xiaomi_s_target" formatted="false">"Your band uses heart rate and activity intensity. Xiaomi\'s target is 100 points over the last 7 days."</string>
+    <string name="daytess_the_band_s_score_also_includes_travel_days" formatted="false">"The band\'s score also includes travel days."</string>
+    <string name="daytess_who_guidance_for_adults_150_300_minutes_of_moderate_activity_or_7" formatted="false">"WHO guidance for adults: 150–300 minutes of moderate activity or 75–150 minutes of vigorous activity per week."</string>
+    <string name="daytess_more_on_xiaomi_s_website" formatted="false">"More on Xiaomi\'s website ↗"</string>
+    <string name="daytess_take_a_breath" formatted="false">"Take a breath"</string>
+    <string name="daytess_breathing_5_minutes" formatted="false">"Breathing · 5 minutes"</string>
+    <string name="daytess_daily_goals_0654" formatted="false">"Daily goals"</string>
+    <string name="daytess_text_1_steps_2_kcal_3_h">"%1$s steps · %2$s kcal · %3$s h"</string>
+    <string name="daytess_stress_break" formatted="false">"Stress break"</string>
+    <string name="daytess_your_band_will_remind_you" formatted="false">"Your band will remind you"</string>
+    <string name="daytess_calm_breathing" formatted="false">"Calm breathing"</string>
+    <string name="daytess_take_your_time" formatted="false">"Take your time"</string>
+    <string name="daytess_breathe_in" formatted="false">"Breathe in"</string>
+    <string name="daytess_breathe_out" formatted="false">"Breathe out"</string>
+    <string name="daytess_breathe_gently_if_this_pace_feels_uncomfortable_follow_your_own_r" formatted="false">"Breathe gently. If this pace feels uncomfortable, follow your own rhythm."</string>
+    <string name="daytess_pause" formatted="false">"Pause"</string>
+    <string name="daytess_resume" formatted="false">"Resume"</string>
+    <string name="daytess_start_0665" formatted="false">"Start"</string>
+    <string name="daytess_sleep_timing" formatted="false">"Sleep timing"</string>
+    <string name="daytess_try_an_earlier_bedtime" formatted="false">"Try an earlier bedtime"</string>
+    <string name="daytess_keep_a_regular_bedtime" formatted="false">"Keep a regular bedtime"</string>
+    <string name="daytess_try_short_walks" formatted="false">"Try short walks"</string>
+    <string name="daytess_make_time_to_rest" formatted="false">"Make time to rest"</string>
+    <string name="daytess_pay_attention_to_how_you_feel" formatted="false">"Pay attention to how you feel"</string>
+    <string name="daytess_take_a_break" formatted="false">"Take a break"</string>
+    <string name="daytess_sleep_is_staying_steady" formatted="false">"Sleep is staying steady"</string>
+    <string name="daytess_activity_at_your_usual_level" formatted="false">"Activity at your usual level"</string>
+    <string name="daytess_try_finishing_your_evening_tasks_a_little_earlier_to_leave_more_t" formatted="false">"Try finishing your evening tasks a little earlier to leave more time for sleep."</string>
+    <string name="daytess_try_waking_up_at_about_the_same_time_including_on_weekends" formatted="false">"Try waking up at about the same time, including on weekends."</string>
+    <string name="daytess_start_with_a_short_walk_at_a_convenient_time_build_up_gradually_d" formatted="false">"Start with a short walk at a convenient time. Build up gradually, depending on how you feel."</string>
+    <string name="daytess_if_you_feel_tired_take_an_easier_day_and_leave_the_evening_free_t" formatted="false">"If you feel tired, take an easier day and leave the evening free to rest."</string>
+    <string name="daytess_check_that_your_band_fits_comfortably_if_the_change_persists_or_y" formatted="false">"Check that your band fits comfortably. If the change persists or you feel unwell, talk to a doctor."</string>
+    <string name="daytess_if_you_feel_tense_set_things_aside_for_a_few_minutes_and_breathe" formatted="false">"If you feel tense, set things aside for a few minutes and breathe gently, without forcing it."</string>
+    <string name="daytess_sleep_duration_has_barely_changed_try_to_keep_regular_bedtimes_an" formatted="false">"Sleep duration has barely changed. Try to keep regular bedtimes and wake-up times."</string>
+    <string name="daytess_activity_is_around_your_usual_level_keep_enjoying_your_walks" formatted="false">"Activity is around your usual level. Keep enjoying your walks."</string>
+    <string name="daytess_who_movement" formatted="false">"WHO · movement"</string>
+    <string name="daytess_nhs_calm_breathing" formatted="false">"NHS · calm breathing"</string>
+    <string name="daytess_aha_heart_rate" formatted="false">"AHA · heart rate"</string>
+    <string name="daytess_cdc_sleep_habits" formatted="false">"CDC · sleep habits"</string>
+    <string name="daytess_recommendations" formatted="false">"Recommendations"</string>
+    <string name="daytess_sleep_movement_and_rest" formatted="false">"Sleep, movement and rest"</string>
+    <string name="daytess_back_to_statistics" formatted="false">"Back to statistics"</string>
+    <string name="daytess_how_tips_are_created" formatted="false">"How tips are created"</string>
+    <string name="daytess_we_compare_the_week_with_the_preceding_month_tips_need_at_least_4" formatted="false">"We compare the week with the preceding month. Tips need at least 4 recorded days this week and 7 before it."</string>
+    <string name="daytess_we_use_complete_records_travel_days_are_compared_separately" formatted="false">"We use complete records. Travel days are compared separately."</string>
+    <string name="daytess_your_band_helps_you_notice_changes_but_cannot_assess_your_health" formatted="false">"Your band helps you notice changes, but cannot assess your health."</string>
+    <string name="daytess_sleep_movement_nand_rest" formatted="false">"Sleep, movement\nand rest"</string>
+    <string name="daytess_weekly_observations" formatted="false">"Weekly observations"</string>
+    <string name="daytess_loading_this_week_s_data" formatted="false">"Loading this week\'s data"</string>
+    <string name="daytess_days_recorded_0697" formatted="false">"Days recorded"</string>
+    <string name="daytess_not_enough_records_yet" formatted="false">"Not enough records yet"</string>
+    <string name="daytess_no_new_tips" formatted="false">"No new tips"</string>
+    <string name="daytess_recommendations_need_more_records_wear_your_band_during_the_day_a" formatted="false">"Recommendations need more records. Wear your band during the day and at night."</string>
+    <string name="daytess_no_new_recommendations_this_week" formatted="false">"No new recommendations this week."</string>
+    <string name="daytess_based_on_band_records_pay_attention_to_how_you_feel" formatted="false">"Based on band records · pay attention to how you feel"</string>
+    <string name="daytess_open_1">"Open %1$s"</string>
+    <string name="daytess_text_1_complete_records_for_2_of_7_days">"%1$s: complete records for %2$s of 7 days"</string>
+    <string name="daytess_hide_observation" formatted="false">"Hide observation"</string>
+    <string name="daytess_why_this_tip" formatted="false">"Why this tip"</string>
+    <string name="daytess_as_usual" formatted="false">"As usual"</string>
+    <string name="daytess_sleep_and_heart_rate" formatted="false">"Sleep and heart rate"</string>
+    <string name="daytess_heart_rate_and_activity" formatted="false">"Heart rate and activity"</string>
+    <string name="daytess_hide" formatted="false">"Hide"</string>
+    <string name="daytess_why" formatted="false">"Why"</string>
+    <string name="daytess_bedtime_shifted_by_an_hour_or_more_several_times_this_week" formatted="false">"Bedtime shifted by an hour or more several times this week."</string>
+    <string name="daytess_night_heart_rate_has_been_above_usual_for_several_nights" formatted="false">"Night heart rate has been above usual for several nights. "</string>
+    <string name="daytess_less_sleep_and_more_steps" formatted="false">"Less sleep and more steps."</string>
+    <string name="daytess_sleep_has_also_been_shorter" formatted="false">"Sleep has also been shorter."</string>
+    <string name="daytess_step_counts_are_also_noticeably_higher" formatted="false">"Step counts are also noticeably higher."</string>
+    <string name="daytess_the_increase_appears_over_several_nights_your_band_cannot_identif" formatted="false">"The increase appears over several nights. Your band cannot identify the cause."</string>
+    <string name="daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate" formatted="false">"We compare daytime readings from 9 am to 9 pm. The band\'s estimate may differ from how you feel."</string>
+    <string name="daytess_the_dashed_line_shows_your_usual_values" formatted="false">"The dashed line shows your usual values."</string>
+    <string name="daytess_heart_rate_0720" formatted="false">"heart rate"</string>
+    <string name="daytess_stress_0721" formatted="false">"stress"</string>
+    <string name="daytess_text_1_open_source">"%1$s: open source"</string>
+    <string name="daytess_text_1_days_recorded">"%1$s days recorded"</string>
+    <string name="daytess_sleep_timing_varies_noticeably" formatted="false">"Sleep timing varies noticeably"</string>
+    <string name="daytess_text_1_2_min_of_sleep_on_average">"%1$s%2$s min of sleep on average"</string>
+    <string name="daytess_text_1_less_movement">"%1$s%% less movement"</string>
+    <string name="daytess_text_1_bpm_at_night">"+%1$s bpm at night"</string>
+    <string name="daytess_readings_above_usual" formatted="false">"Readings above usual"</string>
+    <string name="daytess_average_1_0729">"Average · %1$s"</string>
+    <string name="daytess_usually_1">"Usually · %1$s"</string>
+    <string name="daytess_average_heart_rate" formatted="false">"Average heart rate"</string>
+    <string name="daytess_retry_loading_heart_rate" formatted="false">"Retry loading heart rate"</string>
+    <string name="daytess_share_year_recap" formatted="false">"Share year recap"</string>
+    <string name="daytess_altai" formatted="false">"Altai"</string>
+    <string name="daytess_by_the_sea" formatted="false">"By the sea"</string>
+    <string name="daytess_saint_petersburg" formatted="false">"Saint Petersburg"</string>
+    <string name="daytess_my_year" formatted="false">"My year"</string>
+    <string name="daytess_records" formatted="false">"Records"</string>
+    <string name="daytess_months" formatted="false">"Months"</string>
+    <string name="daytess_trips_0740" formatted="false">"Trips"</string>
+    <string name="daytess_postcard" formatted="false">"Postcard"</string>
+    <string name="daytess_happy_new_year" formatted="false">"HAPPY NEW YEAR"</string>
+    <string name="daytess_my_1">"My %1$s"</string>
+    <string name="daytess_a_look_back_at_the_year" formatted="false">"A look back at the year"</string>
+    <string name="daytess_it_was" formatted="false">"IT WAS"</string>
+    <string name="daytess_a_year_nin_motion" formatted="false">"A year\nin motion"</string>
+    <string name="daytess_no_records_nfor_this_year_yet" formatted="false">"No records\nfor this year yet"</string>
+    <string name="daytess_let_s_revisit_the_highlights" formatted="false">"Let\'s revisit the highlights"</string>
+    <string name="daytess_no_records_for_1_yet">"No records for %1$s yet."</string>
+    <string name="daytess_steps_and_distance" formatted="false">"Steps and distance"</string>
+    <string name="daytess_a_year_nof_movement" formatted="false">"A year\nof movement"</string>
+    <string name="daytess_steps_counted" formatted="false">"steps counted"</string>
+    <string name="daytess_in_marathons_1">"In marathons: %1$s"</string>
+    <string name="daytess_text_1_2_of_movement">"%1$s %2$s of movement"</string>
+    <string name="daytess_this_year_s_nrecord" formatted="false">"This year\'s\nrecord"</string>
+    <string name="daytess_step" formatted="false">"step"</string>
+    <string name="daytess_steps_0757" formatted="false">"steps"</string>
+    <string name="daytess_text_1_in_a_single_day">"%1$s in a single day"</string>
+    <string name="daytess_longest_streak_0759" formatted="false">"Longest streak"</string>
+    <string name="daytess_text_1_in_a_row">"%1$s in a row"</string>
+    <string name="daytess_at_least_1_steps_a_day">"at least %1$s steps a day"</string>
+    <string name="daytess_activity_by_month" formatted="false">"Activity by month"</string>
+    <string name="daytess_month_nby_month" formatted="false">"Month\nby month"</string>
+    <string name="daytess_most_movement_in" formatted="false">"Most movement in"</string>
+    <string name="daytess_text_1_steps_a_day">"%1$s steps a day"</string>
+    <string name="daytess_a_year_of_sleep" formatted="false">"A year of sleep"</string>
+    <string name="daytess_time_nfor_sleep" formatted="false">"Time\nfor sleep"</string>
+    <string name="daytess_average_sleep_per_day" formatted="false">"average sleep per day"</string>
+    <string name="daytess_hour" formatted="false">"hour"</string>
+    <string name="daytess_hours_0770" formatted="false">"hours"</string>
+    <string name="daytess_text_1_2_of_sleep_this_year">"%1$s %2$s of sleep this year"</string>
+    <string name="daytess_more_time_for_sleep_in_1">"More time for sleep in %1$s"</string>
+    <string name="daytess_time_nfor_sport" formatted="false">"Time\nfor sport"</string>
+    <string name="daytess_workout_0774" formatted="false">"workout"</string>
+    <string name="daytess_workouts_0775" formatted="false">"workouts"</string>
+    <string name="daytess_workouts_0776" formatted="false">"workouts"</string>
+    <string name="daytess_text_1_this_year">"%1$s this year"</string>
+    <string name="daytess_most_time_spent_on_1">"Most time spent on %1$s"</string>
+    <string name="daytess_where_the_nyear_took_you" formatted="false">"Where the\nyear took you"</string>
+    <string name="daytess_trip_0780" formatted="false">"trip"</string>
+    <string name="daytess_trips_0781" formatted="false">"trips"</string>
+    <string name="daytess_trips_0782" formatted="false">"trips"</string>
+    <string name="daytess_text_1_2_travelling">"%1$s %2$s travelling"</string>
+    <string name="daytess_my_year_in_motion" formatted="false">"MY YEAR IN MOTION"</string>
+    <string name="daytess_text_0f_km" formatted="false">"%,.0f km"</string>
+    <string name="daytess_text_1_of_movement">"%1$s of movement"</string>
+    <string name="daytess_text_1_in_a_row_nat_least_2_steps">"%1$s in a row\nat least %2$s steps"</string>
+    <string name="daytess_streak_of_at_least_1_steps">"streak of at least %1$s steps"</string>
+    <string name="daytess_text_1_with_at_least_2_steps">"%1$s with at least %2$s steps"</string>
+    <string name="daytess_have_a_wonderful_new_year" formatted="false">"Have a wonderful new year!"</string>
+    <string name="daytess_image_saved" formatted="false">"Image saved"</string>
+    <string name="daytess_could_not_save_image" formatted="false">"Could not save image"</string>
+    <string name="daytess_could_not_load_year_recap" formatted="false">"Could not load year recap"</string>
+    <string name="daytess_you_can_try_again" formatted="false">"You can try again"</string>
+    <string name="daytess_preparing_your_year_recap" formatted="false">"Preparing your year recap"</string>
+    <string name="daytess_saved_to_gallery" formatted="false">"Saved to gallery"</string>
+    <string name="daytess_could_not_prepare_image" formatted="false">"Could not prepare image"</string>
+    <string name="daytess_save_image" formatted="false">"Save image"</string>
+    <string name="daytess_share_image" formatted="false">"Share image"</string>
+    <string name="daytess_text_1_of_2_3">"%1$s of %2$s: %3$s"</string>
+    <string name="daytess_close_year_recap" formatted="false">"Close year recap"</string>
+    <string name="daytess_preparing_backup" formatted="false">"Preparing backup"</string>
+    <string name="daytess_saving_file" formatted="false">"Saving file"</string>
+    <string name="daytess_backup_saved" formatted="false">"Backup saved"</string>
+    <string name="daytess_could_not_save_backup_try_another_folder" formatted="false">"Could not save backup. Try another folder"</string>
+    <string name="daytess_opening_file" formatted="false">"Opening file"</string>
+    <string name="daytess_could_not_open_backup_check_the_file_and_available_storage" formatted="false">"Could not open backup. Check the file and available storage"</string>
+    <string name="daytess_preparing_to_restore" formatted="false">"Preparing to restore"</string>
+    <string name="daytess_data_restored" formatted="false">"Data restored"</string>
+    <string name="daytess_could_not_restore_backup" formatted="false">"Could not restore backup"</string>
+    <string name="daytess_restoring_previous_data" formatted="false">"Restoring previous data"</string>
+    <string name="daytess_restore_complete" formatted="false">"Restore complete"</string>
+    <string name="daytess_could_not_recover_previous_data_free_up_space_and_try_again" formatted="false">"Could not recover previous data. Free up space and try again"</string>
+    <string name="daytess_keep_your_data_safe" formatted="false">"Keep your data safe"</string>
+    <string name="daytess_history_trips_goals_and_app_settings" formatted="false">"History, trips, goals and app settings"</string>
+    <string name="daytess_save_previous_backup" formatted="false">"Save previous backup"</string>
+    <string name="daytess_you_may_need_to_grant_phone_permissions_again" formatted="false">"You may need to grant phone permissions again."</string>
+    <string name="daytess_open_app" formatted="false">"Open app"</string>
+    <string name="daytess_save_to_file" formatted="false">"Save to file"</string>
+    <string name="daytess_choose_a_backup_folder" formatted="false">"Choose a backup folder"</string>
+    <string name="daytess_restore_from_file" formatted="false">"Restore from file"</string>
+    <string name="daytess_choose_a_saved_backup" formatted="false">"Choose a saved backup"</string>
+    <string name="daytess_the_backup_contains_personal_data_and_band_connection_keys" formatted="false">"The backup contains personal data and band connection keys."</string>
+    <string name="daytess_restore_data" formatted="false">"Restore data?"</string>
+    <string name="daytess_your_current_data_will_be_replaced_we_will_back_it_up_first_your" formatted="false">"Your current data will be replaced. We will back it up first. Your band will disconnect and the app will restart."</string>
+    <string name="daytess_restore" formatted="false">"Restore"</string>
+    <string name="daytess_choose_notification_apps" formatted="false">"Choose notification apps"</string>
+    <string name="daytess_more_settings" formatted="false">"More settings"</string>
+    <string name="daytess_grant_on_phone" formatted="false">"Grant on phone"</string>
+    <string name="daytess_s" formatted="false">" s"</string>
+    <string name="daytess_interval_ms" formatted="false">"Interval, ms"</string>
+    <string name="daytess_up" formatted="false">"Up"</string>
+    <string name="daytess_down" formatted="false">"Down"</string>
+    <string name="daytess_calendar_access" formatted="false">"Calendar access"</string>
+    <string name="daytess_contacts_access" formatted="false">"Contacts access"</string>
+    <string name="daytess_location_access" formatted="false">"Location access"</string>
+    <string name="daytess_permission_needed" formatted="false">"Permission needed"</string>
+    <string name="daytess_vibration" formatted="false">"Vibration"</string>
+    <string name="daytess_notifications_on_your_band" formatted="false">"Notifications on your band"</string>
+    <string name="daytess_dismiss_with_phone" formatted="false">"Dismiss with phone"</string>
+    <string name="daytess_navigation_arrows" formatted="false">"Navigation arrows"</string>
+    <string name="daytess_update_route" formatted="false">"Update route"</string>
+    <string name="daytess_refresh_interval" formatted="false">"Refresh interval"</string>
+    <string name="daytess_sleep_tracking" formatted="false">"Sleep tracking"</string>
+    <string name="daytess_sleep_breathing_quality" formatted="false">"Sleep breathing quality"</string>
+    <string name="daytess_sleep_breathing_rate" formatted="false">"Sleep breathing rate"</string>
+    <string name="daytess_heart_rate_tracking_frequency" formatted="false">"Heart rate tracking frequency"</string>
+    <string name="daytess_stress_tracking" formatted="false">"Stress tracking"</string>
+    <string name="daytess_remind_me_to_rest" formatted="false">"Remind me to rest"</string>
+    <string name="daytess_request_sent_to_band" formatted="false">"Request sent to band"</string>
+    <string name="daytess_could_not_send_request" formatted="false">"Could not send request"</string>
+    <string name="daytess_refresh" formatted="false">"Refresh"</string>
+    <string name="daytess_add_pattern" formatted="false">"Add pattern"</string>
+    <string name="daytess_could_not_load_vibration_patterns" formatted="false">"Could not load vibration patterns"</string>
+    <string name="daytess_notification_patterns" formatted="false">"Notification patterns"</string>
+    <string name="daytess_refresh_the_list_from_your_band" formatted="false">"Refresh the list from your band"</string>
+    <string name="daytess_custom_patterns" formatted="false">"Custom patterns"</string>
+    <string name="daytess_delete_pattern" formatted="false">"Delete pattern"</string>
+    <string name="daytess_delete_1">"Delete “%1$s”?"</string>
+    <string name="daytess_delete" formatted="false">"Delete"</string>
+    <string name="daytess_new_pattern" formatted="false">"New pattern"</string>
+    <string name="daytess_name" formatted="false">"Name"</string>
+    <string name="daytess_pulse" formatted="false">"Pulse"</string>
+    <string name="daytess_delete_pattern_segment" formatted="false">"Delete pattern segment"</string>
+    <string name="daytess_duration_ms" formatted="false">"Duration, ms"</string>
+    <string name="daytess_intensity_set_by_band" formatted="false">"Intensity set by band"</string>
+    <string name="daytess_intensity_1">"Intensity: %1$s%%"</string>
+    <string name="daytess_pattern_segment" formatted="false">"+ Pattern segment"</string>
+    <string name="daytess_too_many_files" formatted="false">"Too many files"</string>
+    <string name="daytess_unknown_preference_type" formatted="false">"Unknown preference type"</string>
+    <string name="daytess_preferences_file_is_too_large" formatted="false">"Preferences file is too large"</string>
+    <string name="daytess_duplicate_preference" formatted="false">"Duplicate preference"</string>
+    <string name="daytess_could_not_save_settings" formatted="false">"Could not save settings"</string>
+    <string name="daytess_file_is_too_large" formatted="false">"File is too large"</string>
+    <string name="daytess_collecting_history" formatted="false">"Collecting history"</string>
+    <string name="daytess_saving_settings" formatted="false">"Saving settings"</string>
+    <string name="daytess_collecting_files" formatted="false">"Collecting files"</string>
+    <string name="daytess_too_many_files_for_one_backup" formatted="false">"Too many files for one backup"</string>
+    <string name="daytess_checking_file" formatted="false">"Checking file"</string>
+    <string name="daytess_invalid_backup_structure" formatted="false">"Invalid backup structure"</string>
+    <string name="daytess_this_is_not_a_daytess_backup" formatted="false">"This is not a Daytess backup"</string>
+    <string name="daytess_this_backup_version_is_not_supported" formatted="false">"This backup version is not supported"</string>
+    <string name="daytess_this_backup_was_created_by_another_app" formatted="false">"This backup was created by another app"</string>
+    <string name="daytess_this_backup_needs_a_newer_app_version" formatted="false">"This backup needs a newer app version"</string>
+    <string name="daytess_backup_is_incomplete" formatted="false">"Backup is incomplete"</string>
+    <string name="daytess_invalid_path_in_backup" formatted="false">"Invalid path in backup"</string>
+    <string name="daytess_invalid_file_size" formatted="false">"Invalid file size"</string>
+    <string name="daytess_not_enough_storage_to_restore" formatted="false">"Not enough storage to restore"</string>
+    <string name="daytess_backup_is_damaged" formatted="false">"Backup is damaged"</string>
+    <string name="daytess_app_settings_are_missing_from_the_backup" formatted="false">"App settings are missing from the backup"</string>
+    <string name="daytess_history_is_missing_from_the_backup" formatted="false">"History is missing from the backup"</string>
+    <string name="daytess_invalid_history_version" formatted="false">"Invalid history version"</string>
+    <string name="daytess_history_is_damaged" formatted="false">"History is damaged"</string>
+    <string name="daytess_invalid_history_format" formatted="false">"Invalid history format"</string>
+    <string name="daytess_backup_is_ready_to_restore" formatted="false">"Backup is ready to restore"</string>
+    <string name="daytess_restoring_history" formatted="false">"Restoring history"</string>
+    <string name="daytess_restoring_files" formatted="false">"Restoring files"</string>
+    <string name="daytess_invalid_path" formatted="false">"Invalid path"</string>
+    <string name="daytess_could_not_replace_file" formatted="false">"Could not replace file"</string>
+    <string name="daytess_restoring_settings" formatted="false">"Restoring settings"</string>
+    <string name="daytess_could_not_disconnect_your_band_disconnect_it_before_restoring" formatted="false">"Could not disconnect your band. Disconnect it before restoring"</string>
+    <string name="daytess_finish_the_previous_restore_first" formatted="false">"Finish the previous restore first"</string>
+    <string name="daytess_saving_current_data" formatted="false">"Saving current data"</string>
+    <string name="daytess_could_not_save_current_data" formatted="false">"Could not save current data"</string>
+    <string name="daytess_could_not_finish_restoring" formatted="false">"Could not finish restoring"</string>
+    <string name="daytess_restore_interrupted_your_previous_backup_is_safe_retry_on_the_nex" formatted="false">"Restore interrupted. Your previous backup is safe; retry on the next launch"</string>
+    <string name="daytess_could_not_restore_file_previous_data_has_been_recovered" formatted="false">"Could not restore file. Previous data has been recovered"</string>
+    <string name="daytess_running" formatted="false">"Running"</string>
+    <string name="daytess_connect_your_band_to_save" formatted="false">"Connect your band to save"</string>
+    <string name="daytess_no_free_alarm_slots" formatted="false">"No free alarm slots"</string>
+    <string name="daytess_find_an_app" formatted="false">"Find an app"</string>
+    <string name="daytess_clear" formatted="false">"Clear"</string>
+    <string name="daytess_selected" formatted="false">"Selected"</string>
+    <string name="daytess_system" formatted="false">"System"</string>
+    <string name="daytess_notification_access" formatted="false">"Notification access"</string>
+    <string name="daytess_grant_on_phone_0916" formatted="false">"Grant on phone →"</string>
+    <string name="daytess_other_apps" formatted="false">"Other apps"</string>
+    <string name="daytess_no_app_selection" formatted="false">"No app selection"</string>
+    <string name="daytess_your_selection_applies_to_all_bands" formatted="false">"Your selection applies to all bands"</string>
+    <string name="daytess_no_selected_apps" formatted="false">"No selected apps"</string>
+    <string name="daytess_nothing_found" formatted="false">"Nothing found"</string>
+    <string name="daytess_file_added" formatted="false">"File added"</string>
+    <string name="daytess_connect_your_band_and_choose_the_file_again" formatted="false">"Connect your band and choose the file again"</string>
+    <string name="daytess_this_file_is_not_compatible_with_your_band" formatted="false">"This file is not compatible with your band"</string>
+    <string name="daytess_allow_access_to_nearby_devices_to_connect" formatted="false">"Allow access to nearby devices to connect"</string>
+    <string name="daytess_connect_your_band_and_wait_for_sync_to_finish" formatted="false">"Connect your band and wait for sync to finish"</string>
+    <string name="daytess_this_feature_is_not_available_on_your_band" formatted="false">"This feature is not available on your band"</string>
+</resources>

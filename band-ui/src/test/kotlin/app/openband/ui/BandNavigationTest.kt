@@ -61,13 +61,13 @@ class BandNavigationTest {
         compose.onNodeWithContentDescription("Изменить цели").performScrollTo().performClick()
         compose.onNodeWithText("Сохранить").assertIsEnabled()
         compose.onNodeWithContentDescription("Закрыть").performClick()
-        compose.onNodeWithText("Кислород в крови").performScrollTo()
+        revealMetric("Кислород в крови")
         snapshot("health")
-        compose.onNodeWithText("Кислород в крови").performScrollTo().performClick()
+        compose.onNodeWithText("Кислород в крови").performClick()
         compose.onAllNodesWithText("98 %").onLast().assertExists()
         compose.onNodeWithContentDescription("Измерений: 1; диапазон: 98–98").performTouchInput { click(center) }
         compose.onNodeWithText("08:00 · 98").assertExists()
-        compose.onNodeWithText("Открыть историю").performScrollTo().performClick()
+        compose.onNodeWithText("Открыть статистику").performScrollTo().performClick()
         snapshot("history")
         compose.onNodeWithContentDescription("Тренировки").performClick()
         compose.onNodeWithText("Бег").performClick()
@@ -88,7 +88,7 @@ class BandNavigationTest {
         compose.setContent {
             BandApp(state, { state = state.copy(through = it) }, {}, {}, {}, {}, {}, {}, { _, _ -> })
         }
-        compose.onNodeWithContentDescription("История").performClick()
+        compose.onNodeWithContentDescription("Статистика").performClick()
         compose.onNodeWithText("Неделя").performClick()
         snapshot("week")
         compose.onNodeWithContentDescription("${yesterday.format(dateText)} · ${formatMetric(1234, Metric.STEPS)}")
@@ -109,7 +109,7 @@ class BandNavigationTest {
         }
         compose.onNodeWithContentDescription("Предыдущий день").assertDoesNotExist()
         compose.onNodeWithContentDescription("Следующий день").assertDoesNotExist()
-        compose.onNodeWithContentDescription("История").performClick()
+        compose.onNodeWithContentDescription("Статистика").performClick()
         compose.onNodeWithContentDescription("Следующий день").assertIsNotEnabled()
         compose.onNodeWithContentDescription("Предыдущий день").performClick()
         compose.onNodeWithText("1 234").assertExists()
@@ -119,7 +119,7 @@ class BandNavigationTest {
         compose.onNodeWithText("1 234").assertDoesNotExist()
         compose.onNodeWithText("День без записей").assertExists()
         org.junit.Assert.assertEquals(today, state.through)
-        compose.onNodeWithContentDescription("История").performClick()
+        compose.onNodeWithContentDescription("Статистика").performClick()
         compose.onNodeWithText("1 234").assertExists()
         org.junit.Assert.assertEquals(yesterday, state.through)
         compose.onNodeWithText("Сегодня").performClick()
@@ -150,7 +150,7 @@ class BandNavigationTest {
                 BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
             }
         }
-        compose.onNodeWithText("Кислород в крови").performScrollTo().assertIsDisplayed()
+        revealMetric("Кислород в крови")
         snapshot("health-dark-large-font")
         compose.onNodeWithText("Кислород в крови").performClick()
         compose.onNodeWithText("Нет данных за этот день").assertExists()
@@ -170,6 +170,34 @@ class BandNavigationTest {
         compose.onNodeWithContentDescription("Браслет").performClick()
         compose.onNodeWithText("Напоминать о разминке").performScrollTo().assertIsNotEnabled()
         snapshot("device-dark")
+    }
+
+    @Test fun bandMenuSelectsTheDeviceAndShowsItsSupportStatus() {
+        val devices = listOf(BandDevice("band8", "Xiaomi Smart Band 8 A123"), BandDevice("band11", "Xiaomi Smart Band 11 B456"))
+        var state by mutableStateOf(BandScreenState(
+            BandStatus(Connection.OFFLINE, source = "band8", deviceName = "Xiaomi Smart Band 8", devices = devices),
+            goals = DailyGoals(8000, 350, 12), loading = false))
+        compose.setContent {
+            BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, selectDevice = { source ->
+                state = state.copy(status = state.status.copy(source = source, deviceName = "Xiaomi Smart Band 11", experimental = true))
+            })
+        }
+        compose.onNodeWithContentDescription("Браслет").performClick()
+        compose.onNodeWithText("Xiaomi Smart Band 8").assertExists()
+        compose.onNodeWithText("···").performClick()
+        compose.onNodeWithText("Xiaomi Smart Band 11 B456").performClick()
+        org.junit.Assert.assertEquals("band11", state.status.source)
+        compose.onNodeWithText("Xiaomi Smart Band 11").assertExists()
+        compose.onNodeWithText("Экспериментальная поддержка").assertExists()
+    }
+
+    private fun revealMetric(title: String) {
+        compose.onNodeWithText(title).performScrollTo()
+        // ScrollTo sees the scroll container, but cannot account for the floating navigation bar.
+        // Bring the card above that overlay before testing a real pointer click.
+        compose.onNode(hasScrollAction() and hasAnyDescendant(hasText(title)))
+            .performTouchInput { swipeUp(startY = height * .8f, endY = height * .55f) }
+        compose.onNodeWithText(title).assertIsDisplayed()
     }
 
     private fun snapshot(name: String) {

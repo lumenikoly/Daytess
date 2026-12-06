@@ -24,20 +24,20 @@ internal fun RecoveryCard(recovery: PulseRecovery) {
     val change = recovery.difference
     if (recovery.finish == null && recovery.after == null) {
         Surface(shape = DaytessSpace.softControl, color = colors.surface, modifier = Modifier.fillMaxWidth()) {
-            Text("После финиша нет близких замеров", Modifier.padding(16.dp),
+            Text(l(R.string.daytess_no_heart_rate_readings_just_after_the_workout), Modifier.padding(16.dp),
                 style = MaterialTheme.typography.bodySmall, color = colors.text)
         }
         return
     }
     HistoryCard(colors) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("После финиша", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            if (change != null) Text((if (change > 0) "−" else if (change < 0) "+" else "") + abs(change) + " уд/мин",
+            Text(l(R.string.daytess_after_the_finish), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            if (change != null) Text((if (change > 0) "−" else if (change < 0) "+" else "") + abs(change) + l(R.string.daytess_bpm_0465),
                 style = MaterialTheme.typography.titleMedium, color = colors.text)
         }
         Canvas(Modifier.fillMaxWidth().height(64.dp).semantics {
-            contentDescription = if (change == null) "Для сравнения не хватает замеров у финиша или через минуту"
-                else "Пульс у финиша ${recovery.finish!!.bpm}, через минуту ${recovery.after!!.bpm} ударов в минуту"
+            contentDescription = if (change == null) l(R.string.daytess_not_enough_readings_at_the_finish_or_a_minute_later)
+                else l(R.string.daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm, recovery.finish!!.bpm, recovery.after!!.bpm)
         }) {
             val a = recovery.finish?.bpm
             val b = recovery.after?.bpm
@@ -55,10 +55,10 @@ internal fun RecoveryCard(recovery: PulseRecovery) {
             else drawCircle(colors.medium, 5.dp.toPx(), end, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5f.dp.toPx()))
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HistoryFact("У финиша", recovery.finish?.let { "${it.bpm} уд/мин" } ?: "—", Modifier.weight(1f))
-            HistoryFact("Через ≈1 мин", recovery.after?.let { "${it.bpm} уд/мин" } ?: "—", Modifier.weight(1f))
+            HistoryFact(l(R.string.daytess_at_the_finish), recovery.finish?.let { l(R.string.daytess_text_1_bpm, it.bpm) } ?: "—", Modifier.weight(1f))
+            HistoryFact(l(R.string.daytess_after_1_min), recovery.after?.let { l(R.string.daytess_text_1_bpm, it.bpm) } ?: "—", Modifier.weight(1f))
         }
-        if (change == null) Text("Не хватает близких к финишу замеров", style = MaterialTheme.typography.bodySmall,
+        if (change == null) Text(l(R.string.daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -69,10 +69,10 @@ internal fun SportBalance(workouts: List<Workout>) {
     if (volumes.size < 2) return
     val total = volumes.sumOf { it.seconds }.coerceAtLeast(1)
     val palettes = listOf(Category.ACTIVITY, Category.SLEEP, Category.OXYGEN, Category.STRESS).map { categoryColors(it) }
-    val items = if (volumes.size <= 4) volumes else volumes.take(3) + SportVolume("Другие", volumes.drop(3).sumOf { it.sessions },
+    val items = if (volumes.size <= 4) volumes else volumes.take(3) + SportVolume(l(R.string.daytess_other), volumes.drop(3).sumOf { it.sessions },
         volumes.drop(3).sumOf { it.seconds }, null, 0)
     HistoryCard(categoryColors(Category.ACTIVITY)) {
-        Text("Из чего сложились занятия", style = MaterialTheme.typography.titleMedium)
+        Text(l(R.string.daytess_time_by_sport), style = MaterialTheme.typography.titleMedium)
         Canvas(Modifier.fillMaxWidth().height(20.dp).semantics {
             contentDescription = items.joinToString("; ") { it.sport + ": " + trainingDuration(it.seconds) }
         }) {

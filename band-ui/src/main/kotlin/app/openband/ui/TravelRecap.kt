@@ -38,8 +38,8 @@ internal fun TravelRecapScreen(trip: Journey, error: String?, firstPageHeight: D
     val mean = recorded.takeIf { it.isNotEmpty() }?.map { it.steps!! }?.average()?.roundToLong()
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ActionIcon(R.drawable.band_chevron_left, "Вернуться", back)
-            Text("Итоги путешествия", style = MaterialTheme.typography.titleLarge)
+            ActionIcon(R.drawable.band_chevron_left, l(R.string.daytess_go_back), back)
+            Text(l(R.string.daytess_travel_recap), style = MaterialTheme.typography.titleLarge)
         }
         Box(Modifier.fillMaxWidth().height((firstPageHeight - 60.dp).coerceAtLeast(420.dp))
             .travelSharedBounds("travel-hero").clip(DaytessSpace.summary).background(insightGradient())) {
@@ -78,71 +78,72 @@ internal fun TravelRecapScreen(trip: Journey, error: String?, firstPageHeight: D
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(analysis.steps?.let { number((it * motion.value.travelPhase(.12f, .8f)).roundToLong()) } ?: "—",
                         style = MaterialTheme.typography.displaySmall.copy(fontSize = 44.sp, letterSpacing = (-1.8).sp), color = colors.text)
-                    Text("шагов за путешествие", style = MaterialTheme.typography.bodySmall, color = colors.text)
+                    Text(l(R.string.daytess_steps_on_this_trip_0534), style = MaterialTheme.typography.bodySmall, color = colors.text)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(Modifier.fillMaxWidth().travelReveal({ motion.value }, .22f, .62f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        RecapFact("расстояние", analysis.km?.let { String.format(russian, "%.1f км", it) } ?: "—", Modifier.weight(1f), colors.text)
-                        RecapFact("в путешествии", "$count " + when {
-                            count % 100 in 11L..14L -> "дней"
-                            count % 10 == 1L -> "день"
-                            count % 10 in 2L..4L -> "дня"
-                            else -> "дней"
+                        RecapFact(l(R.string.daytess_distance_0535), analysis.km?.let { String.format(appLocale, l(R.string.daytess_text_1f_km), it) } ?: "—", Modifier.weight(1f), colors.text)
+                        RecapFact(l(R.string.daytess_travelling_0536), "${count} " + when {
+                            appLocale.language != "ru" -> if (count == 1L) l(R.string.daytess_day_0538) else l(R.string.daytess_days)
+                            count % 100 in 11L..14L -> l(R.string.daytess_days)
+                            count % 10 == 1L -> l(R.string.daytess_day_0538)
+                            count % 10 in 2L..4L -> l(R.string.daytess_days_0539)
+                            else -> l(R.string.daytess_days)
                         }, Modifier.weight(1f), colors.text)
                     }
                     HorizontalDivider(color = colors.accent.copy(alpha = .12f))
                     Row(Modifier.fillMaxWidth().travelReveal({ motion.value }, .3f, .7f), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        RecapFact("сон в среднем", analysis.sleep?.let { "${it / 60}ч ${it % 60}м" } ?: "—", Modifier.weight(1f), colors.text)
+                        RecapFact(l(R.string.daytess_average_sleep), analysis.sleep?.let { l(R.string.daytess_text_1_h_2_m, it / 60, it % 60) } ?: "—", Modifier.weight(1f), colors.text)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(analysis.active?.steps?.let(::number) ?: "—", style = MaterialTheme.typography.headlineSmall, color = colors.text)
-                            Text("рекорд дня", style = MaterialTheme.typography.labelSmall, color = colors.text)
+                            Text(l(R.string.daytess_daily_record), style = MaterialTheme.typography.labelSmall, color = colors.text)
                             analysis.active?.date?.let { Text(it.format(dateText), style = MaterialTheme.typography.labelSmall, color = colors.text) }
                         }
                     }
                 }
                 val relative = analysis.relative
                 Text(if (relative != null && abs(relative) >= .05)
-                    "На ${abs(relative * 100).roundToLong()}% ${if (relative > 0) "больше" else "меньше"} шагов, чем дома"
+                    l(R.string.daytess_text_1_2_steps_than_at_home, abs(relative * 100).roundToLong(), if (relative > 0) l(R.string.daytess_more_0543) else l(R.string.daytess_fewer))
                     else "Daytess", modifier = Modifier.travelReveal({ motion.value }, .48f, .9f),
                     style = MaterialTheme.typography.labelMedium, color = colors.text)
             }
         }
         if (recorded.size >= 2) Column(Modifier.travelReveal({ motion.value }, .28f, .72f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Шаги по дням", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                if (mean != null) Text("${number(mean)} / день", style = MaterialTheme.typography.labelSmall, color = activity.accent)
+                Text(l(R.string.daytess_steps_by_day), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                if (mean != null) Text(l(R.string.daytess_text_1_day, number(mean)), style = MaterialTheme.typography.labelSmall, color = activity.accent)
             }
             RecapDays(trip, motion.value)
         }
         val peak = analysis.active
-        if (peak != null) RecapMoment(if (count == 1L) "Первый день" else "Больше всего шагов", number(peak.steps!!), peak.date.format(dateText),
+        if (peak != null) RecapMoment(if (count == 1L) l(R.string.daytess_first_day) else l(R.string.daytess_most_steps), number(peak.steps!!), peak.date.format(dateText),
             Category.ACTIVITY, R.drawable.band_activity_running, motion.value, .4f) { openDay(peak.date, Metric.STEPS) }
         if (analysis.relative != null && abs(analysis.relative) >= .05) {
             val percentage = abs(analysis.relative * 100).roundToLong()
-            RecapMoment(if (analysis.relative > 0) "Больше движения, чем дома" else "Меньше движения, чем дома",
-                "$percentage%", "шагов за день", Category.ACTIVITY, R.drawable.band_activity_running, motion.value, .44f) { openDay(trip.endDate, Metric.STEPS) }
+            RecapMoment(if (analysis.relative > 0) l(R.string.daytess_more_movement_than_at_home) else l(R.string.daytess_less_movement_than_at_home),
+                "${percentage}%", l(R.string.daytess_steps_per_day), Category.ACTIVITY, R.drawable.band_activity_running, motion.value, .44f) { openDay(trip.endDate, Metric.STEPS) }
         }
         if (analysis.sleep != null) {
             val change = analysis.sleepChange
-            val caption = if (change == null || abs(change) < 15) "в среднем за ночь"
-                else "на ${duration(abs(change))} ${if (change > 0) "больше" else "меньше"}, чем дома"
-            RecapMoment("Сон в путешествии", duration(analysis.sleep), caption,
+            val caption = if (change == null || abs(change) < 15) l(R.string.daytess_average_per_night)
+                else l(R.string.daytess_text_1_2_than_at_home, duration(abs(change)), if (change > 0) l(R.string.daytess_more_0543) else l(R.string.daytess_fewer))
+            RecapMoment(l(R.string.daytess_sleep_on_this_trip), duration(analysis.sleep), caption,
                 Category.SLEEP, R.drawable.band_nights_stay, motion.value, .48f) { openDay(trip.endDate, Metric.SLEEP) }
         }
-        if (longest != null && nights.size >= 2) RecapMoment("Самая длинная ночь", duration(longest.sleep!!), longest.date.format(dateText),
+        if (longest != null && nights.size >= 2) RecapMoment(l(R.string.daytess_longest_night), duration(longest.sleep!!), longest.date.format(dateText),
             Category.SLEEP, R.drawable.band_nights_stay, motion.value, .52f) { openDay(longest.date, Metric.SLEEP) }
         val series = longestActiveSeries(trip)
-        if (series >= 2) RecapMoment("Подвижные дни подряд", series.toString(), "самая длинная серия",
+        if (series >= 2) RecapMoment(l(R.string.daytess_consecutive_active_days), series.toString(), l(R.string.daytess_longest_streak),
             Category.ACTIVITY, R.drawable.band_bar_chart, motion.value, .56f) { openDay(trip.endDate, Metric.STEPS) }
-        if (analysis.pulseChange != null && abs(analysis.pulseChange) >= 1) RecapMoment("Ночной пульс",
-            "${if (analysis.pulseChange > 0) "+" else "−"}${abs(analysis.pulseChange).roundToLong()} уд/мин",
-            if (analysis.pulseChange > 0) "выше, чем дома" else "ниже, чем дома", Category.PULSE, R.drawable.band_heart, motion.value, .6f) { openDay(trip.endDate, Metric.PULSE) }
+        if (analysis.pulseChange != null && abs(analysis.pulseChange) >= 1) RecapMoment(l(R.string.daytess_night_heart_rate),
+            l(R.string.daytess_text_1_2_bpm_0559, if (analysis.pulseChange > 0) "+" else "−", abs(analysis.pulseChange).roundToLong()),
+            if (analysis.pulseChange > 0) l(R.string.daytess_higher_than_at_home) else l(R.string.daytess_lower_than_at_home), Category.PULSE, R.drawable.band_heart, motion.value, .6f) { openDay(trip.endDate, Metric.PULSE) }
         analysis.coverage?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         if (trip.ended != null && trip.endDate == LocalDate.now()) TextButton(onClick = resume, shape = CircleShape,
-            modifier = Modifier.fillMaxWidth()) { Text("Продолжить поездку") }
+            modifier = Modifier.fillMaxWidth()) { Text(l(R.string.daytess_resume_trip)) }
         FilledTonalButton(onClick = back, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(50.dp)) {
-            Text(if (trip.ended == null) "К путешествию" else "На главную")
+            Text(if (trip.ended == null) l(R.string.daytess_back_to_trip) else l(R.string.daytess_home))
         }
         Spacer(Modifier.height(12.dp))
     }
@@ -181,7 +182,7 @@ private fun RecapMoment(title: String, value: String, caption: String, category:
                 Text(value, style = MaterialTheme.typography.headlineMedium, color = colors.text)
                 Text(caption, style = MaterialTheme.typography.bodySmall, color = colors.text)
             }
-            Icon(painterResource(R.drawable.band_arrow_forward), "Подробнее", Modifier.size(17.dp), colors.accent)
+            Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_details), Modifier.size(17.dp), colors.accent)
         }
     }
 }

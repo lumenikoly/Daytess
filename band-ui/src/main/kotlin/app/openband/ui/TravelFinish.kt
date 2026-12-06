@@ -52,11 +52,11 @@ internal fun TravelFinishSheet(trip: Journey, error: String?, dismiss: () -> Uni
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Завершить\nпутешествие?", style = MaterialTheme.typography.headlineMedium.copy(
+                    Text(l(R.string.daytess_end_this_ntrip), style = MaterialTheme.typography.headlineMedium.copy(
                         fontWeight = FontWeight.Bold, letterSpacing = (-.8).sp))
                     Text(trip.name, style = MaterialTheme.typography.bodyLarge, color = colors.accent)
                 }
-                ActionIcon(R.drawable.band_close, "Продолжить путешествие", dismiss, enabled = !committing)
+                ActionIcon(R.drawable.band_close, l(R.string.daytess_keep_travelling), dismiss, enabled = !committing)
             }
             Box(Modifier.fillMaxWidth().height(154.dp).clip(DaytessSpace.metric).background(insightGradient())) {
                 Canvas(Modifier.matchParentSize()) {
@@ -87,11 +87,11 @@ internal fun TravelFinishSheet(trip: Journey, error: String?, dismiss: () -> Uni
                     drawPath(flag, colors.accent, style = Stroke(1.7.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
                 }
                 Row(Modifier.align(Alignment.BottomStart).padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(analysis.steps?.let { "${number(it)} шагов" } ?: "—", style = MaterialTheme.typography.labelLarge, color = colors.text)
-                    analysis.km?.let { Text(String.format(russian, "%.1f км", it), style = MaterialTheme.typography.labelLarge, color = colors.text) }
+                    Text(analysis.steps?.let { l(R.string.daytess_text_1_steps, number(it)) } ?: "—", style = MaterialTheme.typography.labelLarge, color = colors.text)
+                    analysis.km?.let { Text(String.format(appLocale, l(R.string.daytess_text_1f_km), it), style = MaterialTheme.typography.labelLarge, color = colors.text) }
                 }
             }
-            if (failed) Text(error ?: "Не удалось сохранить итоги. Попробуем ещё раз?", style = MaterialTheme.typography.bodySmall,
+            if (failed) Text(error ?: l(R.string.daytess_could_not_save_the_recap_please_try_again), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error)
             Button(onClick = {
                 if (!committing) {
@@ -101,7 +101,7 @@ internal fun TravelFinishSheet(trip: Journey, error: String?, dismiss: () -> Uni
             }, enabled = !committing, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(54.dp)
                 .onGloballyPositioned { buttonCenter = it.boundsInWindow().center },
                 colors = ButtonDefaults.buttonColors(disabledContainerColor = colors.accent, disabledContentColor = MaterialTheme.colorScheme.onPrimary)) {
-                Text("Завершить", style = MaterialTheme.typography.titleMedium)
+                Text(l(R.string.daytess_finish), style = MaterialTheme.typography.titleMedium)
                 Spacer(Modifier.width(10.dp))
                 Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(19.dp))
             }
@@ -174,7 +174,7 @@ internal fun TravelFinishTransition(trip: Journey, origin: Offset, covered: () -
                 scaleX = 1f - .08f * p.travelPhase(.5f, .8f); scaleY = scaleX
             }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(trip.name, style = MaterialTheme.typography.headlineSmall, color = colors.text)
-                Text("Итоги путешествия", style = MaterialTheme.typography.bodySmall, color = colors.accent)
+                Text(l(R.string.daytess_travel_recap), style = MaterialTheme.typography.bodySmall, color = colors.accent)
             }
         }
     }

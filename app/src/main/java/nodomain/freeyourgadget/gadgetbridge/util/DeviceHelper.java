@@ -135,7 +135,7 @@ public class DeviceHelper {
     private DeviceType[] getOrderedDeviceTypes() {
         if (orderedDeviceTypes == null) {
             if (BuildConfig.OPENBAND) {
-                orderedDeviceTypes = new DeviceType[]{DeviceType.MIBAND10};
+                orderedDeviceTypes = OpenBandDeviceTypes.SUPPORTED.toArray(new DeviceType[0]);
                 return orderedDeviceTypes;
             }
             ArrayList<DeviceType> orderedDevices = new ArrayList<>(Arrays.asList(DeviceType.values()));
@@ -236,7 +236,7 @@ public class DeviceHelper {
      */
     public GBDevice toGBDevice(Device dbDevice) {
         DeviceType deviceType = DeviceType.fromName(dbDevice.getTypeName());
-        if (BuildConfig.OPENBAND && deviceType != DeviceType.MIBAND10) return null;
+        if (BuildConfig.OPENBAND && !OpenBandDeviceTypes.supports(deviceType)) return null;
         return deviceType.getDeviceCoordinator().createDevice(dbDevice, deviceType);
     }
 }

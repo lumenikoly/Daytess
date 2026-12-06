@@ -76,7 +76,7 @@ internal fun TravelLaunch(store: TravelStore, source: String, load: suspend (Loc
                 started()
             } catch (cancelled: CancellationException) { throw cancelled }
             catch (_: Exception) {
-                error = if (source.isBlank()) "Сначала подключи браслет" else "Не удалось начать поездку. Попробуем ещё раз?"
+                error = if (source.isBlank()) l(R.string.daytess_connect_your_band_first) else l(R.string.daytess_could_not_start_the_trip_try_again)
                 departure.animateTo(0f, tween(350)); busy = false
             }
         }
@@ -86,14 +86,14 @@ internal fun TravelLaunch(store: TravelStore, source: String, load: suspend (Loc
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = 24.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.End) {
-                ActionIcon(R.drawable.band_close, "Вернуться к браслету", dismiss, enabled = !busy)
+                ActionIcon(R.drawable.band_close, l(R.string.daytess_back_to_band), dismiss, enabled = !busy)
             }
             Column(Modifier.graphicsLayer {
                 val p = entrance.value.travelPhase(.06f, .4f)
                 alpha = p * (1f - departure.value.travelPhase(.1f, .8f))
                 translationY = (1f - p) * 28.dp.toPx() - departure.value * 24.dp.toPx()
             }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(if (previous == null) "Начнём\nпутешествие?" else "Продолжим\nпутешествие?", style = MaterialTheme.typography.headlineLarge.copy(
+                Text(if (previous == null) l(R.string.daytess_ready_for_na_trip) else l(R.string.daytess_continue_nthe_trip), style = MaterialTheme.typography.headlineLarge.copy(
                     fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-1.3).sp, fontWeight = FontWeight.Bold))
             }
             Box(Modifier.fillMaxWidth().height(illustrationHeight).graphicsLayer {
@@ -103,15 +103,15 @@ internal fun TravelLaunch(store: TravelStore, source: String, load: suspend (Loc
             Column(Modifier.fillMaxWidth().travelReveal({ entrance.value }, .38f, .76f).graphicsLayer {
                 alpha = 1f - departure.value.travelPhase(0f, .5f)
             }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("НАЗВАНИЕ ПОЕЗДКИ", style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp), color = colors.accent)
+                Text(l(R.string.daytess_trip_name), style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.4.sp), color = colors.accent)
                 BasicTextField(name, { name = it.take(40) }, enabled = !busy, singleLine = true,
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Название путешествия" },
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = l(R.string.daytess_trip_name_0521) },
                     textStyle = MaterialTheme.typography.titleLarge.copy(color = scheme.onSurface), cursorBrush = SolidColor(colors.accent),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                     decorationBox = { input ->
                         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Box(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                                if (name.isEmpty()) Text("Моё путешествие", style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant.copy(alpha = .65f))
+                                if (name.isEmpty()) Text(l(R.string.daytess_my_trip), style = MaterialTheme.typography.titleLarge, color = scheme.onSurfaceVariant.copy(alpha = .65f))
                                 input()
                             }
                             HorizontalDivider(color = colors.medium.copy(alpha = .6f))
@@ -126,9 +126,9 @@ internal fun TravelLaunch(store: TravelStore, source: String, load: suspend (Loc
                 if (busy) {
                     CircularProgressIndicator(Modifier.size(18.dp), color = scheme.onPrimary, strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("Отправляемся")
+                    Text(l(R.string.daytess_setting_off))
                 } else {
-                    Text("Поехали", style = MaterialTheme.typography.titleMedium)
+                    Text(l(R.string.daytess_let_s_go), style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.width(12.dp))
                     Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(20.dp))
                 }
@@ -219,8 +219,8 @@ internal fun TravelDayPortrait(trip: Journey) {
             val words = reveal.travelPhase(.1f, .52f)
             alpha = words; translationY = (1f - words) * 20.dp.toPx()
         }, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Путешествие!", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp, letterSpacing = (-1.4).sp))
-            Text("${trip.name} · день ${ChronoUnit.DAYS.between(trip.startDate, trip.endDate) + 1}",
+            Text(l(R.string.daytess_travelling_0524), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp, letterSpacing = (-1.4).sp))
+            Text(l(R.string.daytess_text_1_day_2, trip.name, ChronoUnit.DAYS.between(trip.startDate, trip.endDate) + 1),
                 modifier = Modifier.fillMaxWidth(.8f), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp, lineHeight = 26.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -235,17 +235,17 @@ internal fun TravelMainSummary(trip: Journey, open: () -> Unit) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TravelGlyph(Modifier.size(22.dp), colors.accent)
-                Text("Путешествие", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = colors.text)
-                Icon(painterResource(R.drawable.band_arrow_forward), "Вся поездка", Modifier.size(19.dp), colors.accent)
+                Text(l(R.string.daytess_trip), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, color = colors.text)
+                Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_the_whole_trip), Modifier.size(19.dp), colors.accent)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text(analysis.steps?.let(::number) ?: "—", style = MaterialTheme.typography.headlineSmall, color = colors.text)
-                    Text("шагов за поездку", style = MaterialTheme.typography.bodySmall, color = colors.text)
+                    Text(l(R.string.daytess_steps_on_this_trip), style = MaterialTheme.typography.bodySmall, color = colors.text)
                 }
                 Column(Modifier.weight(1f)) {
-                    Text(analysis.km?.let { String.format(russian, "%.1f км", it) } ?: "—", style = MaterialTheme.typography.headlineSmall, color = colors.text)
-                    Text("весь путь", style = MaterialTheme.typography.bodySmall, color = colors.text)
+                    Text(analysis.km?.let { String.format(appLocale, l(R.string.daytess_text_1f_km), it) } ?: "—", style = MaterialTheme.typography.headlineSmall, color = colors.text)
+                    Text(l(R.string.daytess_total_distance), style = MaterialTheme.typography.bodySmall, color = colors.text)
                 }
             }
         }
@@ -259,7 +259,7 @@ internal fun TravelMainInsights(trip: Journey, now: Instant, open: () -> Unit) {
         val colors = categoryColors(Category.SLEEP)
         Surface(onClick = open, shape = DaytessSpace.metric, color = colors.surface.copy(alpha = .7f)) {
             Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("В поездке", style = MaterialTheme.typography.labelMedium, color = colors.accent)
+                Text(l(R.string.daytess_on_a_trip), style = MaterialTheme.typography.labelMedium, color = colors.accent)
                 Text(analysis.observation, style = MaterialTheme.typography.titleLarge, color = colors.text)
             }
         }
@@ -274,10 +274,10 @@ internal fun DeviceTravelEntry(active: Journey?, hasArchive: Boolean, open: () -
         Row(Modifier.fillMaxWidth().padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             TravelGlyph(Modifier.size(25.dp), colors.accent)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(if (active == null) "В путешествие" else "Путешествие", style = MaterialTheme.typography.titleMedium, color = colors.text)
+                Text(if (active == null) l(R.string.daytess_start_a_trip) else l(R.string.daytess_trip), style = MaterialTheme.typography.titleMedium, color = colors.text)
                 if (active != null) Text(active.name, style = MaterialTheme.typography.bodySmall, color = colors.text)
             }
-            if (hasArchive) ActionIcon(R.drawable.band_bar_chart, "Прошлые путешествия", archive)
+            if (hasArchive) ActionIcon(R.drawable.band_bar_chart, l(R.string.daytess_past_trips), archive)
             else Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(20.dp), colors.accent)
         }
     }

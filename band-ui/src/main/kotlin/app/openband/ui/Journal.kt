@@ -13,7 +13,7 @@ import java.time.LocalDate
 import kotlin.math.roundToLong
 
 internal fun kilometers(km: Double): String =
-    NumberFormat.getNumberInstance(russian).apply { maximumFractionDigits = 2 }.format(km) + " км"
+    NumberFormat.getNumberInstance(appLocale).apply { maximumFractionDigits = 2 }.format(km) + l(R.string.daytess_km)
 
 internal fun metricValue(day: BandDay, metric: Metric): Long? = when (metric) {
     Metric.STEPS -> day.steps
@@ -27,12 +27,12 @@ internal fun metricValue(day: BandDay, metric: Metric): Long? = when (metric) {
 
 internal fun formatMetric(value: Long, metric: Metric): String = when (metric) {
     Metric.STEPS -> number(value)
-    Metric.ENERGY -> "$value ккал"
-    Metric.STANDING -> "$value ч"
+    Metric.ENERGY -> l(R.string.daytess_text_1_kcal, value)
+    Metric.STANDING -> l(R.string.daytess_text_1_h, value)
     Metric.SLEEP -> duration(value)
-    Metric.PULSE -> "$value уд/мин в среднем"
-    Metric.OXYGEN -> "$value % в среднем"
-    Metric.STRESS -> "$value балл. в среднем"
+    Metric.PULSE -> l(R.string.daytess_text_1_bpm_on_average, value)
+    Metric.OXYGEN -> l(R.string.daytess_text_1_on_average, value)
+    Metric.STRESS -> l(R.string.daytess_text_1_points_on_average, value)
 }
 
 @Composable
@@ -43,10 +43,10 @@ internal fun SleepBreakdown(night: Night) {
     SleepStages(night)
     if (night.stages.isNotEmpty()) {
         val awakenings = night.stages.zipWithNext().count { (previous, next) -> !previous.awake && next.awake }
-        Text("Переходов от сна к бодрствованию по данным браслета: $awakenings")
+        Text(l(R.string.daytess_awakenings_1, awakenings))
     }
-    val stages = listOf("Лёгкий" to night.lightMinutes, "Глубокий" to night.deepMinutes,
-        "Быстрый (REM)" to night.remMinutes, "Бодрствование" to night.awakeMinutes)
+    val stages = listOf(l(R.string.daytess_light) to night.lightMinutes, l(R.string.daytess_deep) to night.deepMinutes,
+        l(R.string.daytess_rem) to night.remMinutes, l(R.string.daytess_awake_0359) to night.awakeMinutes)
     if (stages.any { it.second > 0 }) {
         stages.forEach { (name, minutes) ->
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
