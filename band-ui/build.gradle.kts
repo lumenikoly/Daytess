@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "app.openband.ui"
+    namespace = "app.daytess.ui"
     compileSdk { version = release(37) { minorApiLevel = 0 } }
     defaultConfig { minSdk = 24 }
     testOptions.unitTests.isIncludeAndroidResources = true

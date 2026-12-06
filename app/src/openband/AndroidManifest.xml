@@ -54,26 +54,26 @@
 
     <application android:icon="@mipmap/daytess_launcher" android:roundIcon="@mipmap/daytess_launcher_round"
         tools:replace="android:icon,android:roundIcon">
-        <provider android:name="app.openband.android.DaytessResourcesProvider"
+        <provider android:name="app.daytess.android.DaytessResourcesProvider"
             android:authorities="${applicationId}.daytess-resources" android:exported="false" />
-        <activity android:name="app.openband.android.OpenBandActivity" android:exported="true" android:launchMode="singleTop" android:theme="@style/DaytessSplashTheme">
+        <activity android:name="app.daytess.android.DaytessActivity" android:exported="true" android:launchMode="singleTop" android:theme="@style/DaytessSplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
         <activity android:name=".activities.ControlCenterv2" tools:node="remove" />
-        <activity android:name="app.openband.android.BackupActivity" android:exported="false" />
-        <activity android:name="app.openband.android.BandVibrationsActivity" android:exported="false" />
-        <activity android:name="app.openband.android.NotificationAppsActivity" android:exported="false" />
-        <activity android:name="app.openband.android.BandSettingsActivity" android:exported="false" />
-        <activity android:name="app.openband.android.BandKeyActivity" android:exported="false" />
+        <activity android:name="app.daytess.android.BackupActivity" android:exported="false" />
+        <activity android:name="app.daytess.android.BandVibrationsActivity" android:exported="false" />
+        <activity android:name="app.daytess.android.NotificationAppsActivity" android:exported="false" />
+        <activity android:name="app.daytess.android.BandSettingsActivity" android:exported="false" />
+        <activity android:name="app.daytess.android.BandKeyActivity" android:exported="false" />
         <activity android:name=".activities.AuthKeyActivity" tools:node="remove" />
         <activity-alias android:name=".activities.AuthKeyActivity" android:exported="false"
-            android:targetActivity="app.openband.android.BandKeyActivity" />
+            android:targetActivity="app.daytess.android.BandKeyActivity" />
         <!-- Upstream notifications and parent-activity links target this component explicitly. -->
         <activity-alias android:name=".activities.ControlCenterv2" android:exported="false"
-            android:targetActivity="app.openband.android.OpenBandActivity" />
+            android:targetActivity="app.daytess.android.DaytessActivity" />
 
         <activity android:name=".activities.fit.FitViewerActivity" tools:node="remove" />
         <activity android:name=".activities.automations.AutomationsSettingsActivity" tools:node="remove" />

@@ -95,7 +95,7 @@ APK: `app/build/outputs/apk/openband/debug/app-openband-debug.apk`.
 adb install -r app/build/outputs/apk/openband/debug/app-openband-debug.apk
 ```
 
-Идентификатор приложения — `app.openband.android`: Daytess можно установить рядом с Gadgetbridge.
+Идентификатор приложения — `app.daytess.android`: Daytess можно установить рядом с Gadgetbridge. Версии с прежним ID app.openband.android устанавливаются отдельно. Для переноса данных создайте резервную копию в старой версии и восстановите её в Daytess.
 
 </details>
 

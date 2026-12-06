@@ -11,9 +11,9 @@ if ($LASTEXITCODE -ne 0) { throw "APK Analyzer failed for $apkPath" }
 
 $ns = [Xml.XmlNamespaceManager]::new($manifest.NameTable)
 $ns.AddNamespace('android', 'http://schemas.android.com/apk/res/android')
-if ($manifest.manifest.package -ne 'app.openband.android') { throw 'Unexpected application ID' }
+if ($manifest.manifest.package -ne 'app.daytess.android') { throw 'Unexpected application ID' }
 $launchers = $manifest.SelectNodes("/manifest/application/*[intent-filter[action[@android:name='android.intent.action.MAIN'] and category[@android:name='android.intent.category.LAUNCHER']]]", $ns)
-if ($launchers.Count -ne 1 -or $launchers[0].name -ne 'app.openband.android.OpenBandActivity') {
+if ($launchers.Count -ne 1 -or $launchers[0].name -ne 'app.daytess.android.DaytessActivity') {
     throw 'Expected one Daytess launcher'
 }
 foreach ($permission in 'android.permission.INTERNET', 'nodomain.freeyourgadget.internethelper.INTERNET') {
@@ -22,8 +22,8 @@ foreach ($permission in 'android.permission.INTERNET', 'nodomain.freeyourgadget.
     }
 }
 foreach ($entry in @{
-    'nodomain.freeyourgadget.gadgetbridge.activities.ControlCenterv2' = 'app.openband.android.OpenBandActivity'
-    'nodomain.freeyourgadget.gadgetbridge.activities.AuthKeyActivity' = 'app.openband.android.BandKeyActivity'
+    'nodomain.freeyourgadget.gadgetbridge.activities.ControlCenterv2' = 'app.daytess.android.DaytessActivity'
+    'nodomain.freeyourgadget.gadgetbridge.activities.AuthKeyActivity' = 'app.daytess.android.BandKeyActivity'
 }.GetEnumerator()) {
     $alias = $manifest.SelectSingleNode("/manifest/application/activity-alias[@android:name='$($entry.Key)']", $ns)
     if ($null -eq $alias -or $alias.targetActivity -ne $entry.Value) { throw "Broken route: $($entry.Key)" }

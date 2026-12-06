@@ -138,7 +138,7 @@ android {
 
         create("openband") {
             dimension = "device_type"
-            applicationId = "app.openband.android"
+            applicationId = "app.daytess.android"
             buildConfigField("boolean", "OPENBAND", "true")
         }
 

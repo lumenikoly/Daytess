@@ -5,5 +5,5 @@
     <string name="about_activity_title">О приложении Daytess</string>
     <string name="about_description">Приложение для Xiaomi Smart Band 8–11 на базе Gadgetbridge.</string>
     <string name="gadgetbridge_running">Daytess работает</string>
-    <string name="pebble_content_provider" translatable="false">app.openband.android.pebble</string>
+    <string name="pebble_content_provider" translatable="false">app.daytess.android.pebble</string>
 </resources>

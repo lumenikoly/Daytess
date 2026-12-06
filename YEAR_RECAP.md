@@ -53,7 +53,7 @@ Official implementation references: [Compose capture](https://developer.android.
 Only DEBUG + DAYTESS_DEMO, with no selected physical band, accepts:
 
 ```powershell
-adb -s 192.168.1.120:44761 shell am start -S -f 0x10008000 -n app.openband.android/app.openband.android.OpenBandActivity --ei daytess_year_preview 2025
+adb -s 192.168.1.120:44761 shell am start -S -f 0x10008000 -n app.daytess.android/app.daytess.android.DaytessActivity --ei daytess_year_preview 2025
 ```
 
 This makes the Home card inspectable outside January for the synthetic source.

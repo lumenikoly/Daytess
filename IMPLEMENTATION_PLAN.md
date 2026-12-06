@@ -6,7 +6,7 @@
 
 ## Где находится реализация
 
-Код Daytess находится в основной ветке `main`. [Контракт и модели](band-api/src/main/kotlin/app/openband/api/Band.kt), [экраны](band-ui/src/main/kotlin/app/openband/ui/) и [Android-адаптер](app/src/openband/java/app/openband/android/) можно изменять независимо. Для новой ревизии Gadgetbridge сначала сравнить изменения в четырёх общих классах: `DeviceHelper`, `DiscoveryActivityV2`, `DevicePairingActivity` и `GB`.
+Код Daytess находится в основной ветке `main`. [Контракт и модели](band-api/src/main/kotlin/app/daytess/api/Band.kt), [экраны](band-ui/src/main/kotlin/app/daytess/ui/) и [Android-адаптер](app/src/openband/java/app/daytess/android/) можно изменять независимо. Для новой ревизии Gadgetbridge сначала сравнить изменения в четырёх общих классах: `DeviceHelper`, `DiscoveryActivityV2`, `DevicePairingActivity` и `GB`.
 
 ## Сборка и проверки без телефона
 
@@ -37,7 +37,7 @@
 ### 1. Собрать APK рядом с установленным Gadgetbridge
 
 - [x] База зафиксирована, создана ветка `openband`, `:app:assembleMainlineDebug` успешно выполнена.
-- [x] Добавлен flavor `openband` с идентификатором `app.openband.android`, отдельной иконкой, стартовой Activity и модулями продукта.
+- [x] Добавлен flavor `openband` с идентификатором `app.daytess.android`, отдельной иконкой, стартовой Activity и модулями продукта.
 - [x] Собраны debug- и release-APK. По упакованному манифесту проверены идентификатор приложения, единственный launcher и переход из уведомления.
 - [ ] Установить APK рядом с Gadgetbridge и проверить запуск на телефоне.
 
