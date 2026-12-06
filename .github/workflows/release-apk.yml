@@ -53,21 +53,34 @@ jobs:
       - name: Build release APK
         run: bash ./gradlew --no-daemon --console=plain :app:assembleOpenbandRelease
 
+      - name: Name release APK
+        id: apk
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          version=$(printf '%s' "$RELEASE_TAG" | tr -c 'A-Za-z0-9._-' '-')
+          name="Daytess-$version.apk"
+          path="$RUNNER_TEMP/$name"
+          cp app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk "$path"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "path=$path" >> "$GITHUB_OUTPUT"
+
       - name: Upload release APK
         uses: actions/upload-artifact@v7
         with:
-          name: Daytess-release-unsigned.apk
-          path: app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk
+          name: ${{ steps.apk.outputs.name }}
+          path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
           archive: false
 
       - name: Publish APK to GitHub Release
         env:
+          APK_PATH: ${{ steps.apk.outputs.path }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
-          apk=app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk
+          apk="$APK_PATH"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$apk" --clobber
           else

@@ -144,7 +144,7 @@ More details are available in the [screen design](docs/design/wellness-screens.m
 
 The workflow must be present on the repository's default branch. Tags and releases are prepared automatically after a successful build.
 
-On GitHub, open Actions → Build release APK → Run workflow, choose a branch and enter a version in the release_tag field, such as v1.0.1. If the tag already exists, its code is built. For a new version, the selected branch is built, then the tag and GitHub Release are created with automatically generated release notes. The APK is attached to the release and saved as the Daytess-release-unsigned.apk artifact. Running the workflow again updates the APK in the existing release.
+On GitHub, open Actions → Build release APK → Run workflow, choose a branch and enter a version in the release_tag field, such as v1.0.1. If the tag already exists, its code is built. For a new version, the selected branch is built, then the tag and GitHub Release are created with automatically generated release notes. The APK is attached to the release and saved as the Daytess-v1.0.1.apk artifact. Running the workflow again updates the APK in the existing release.
 
 The release APK is unsigned. Sign it with your own permanent key before installation and distribution, and use the same key for app updates. The version inside the APK is set in app/build.gradle.kts at the selected tag.
 
