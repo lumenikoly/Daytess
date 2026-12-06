@@ -10,7 +10,7 @@ on:
         type: string
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -47,3 +47,13 @@ jobs:
           path: app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk
           if-no-files-found: error
           compression-level: 0
+
+      - name: Attach APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          gh release upload "$RELEASE_TAG" \
+            app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk \
+            --clobber
