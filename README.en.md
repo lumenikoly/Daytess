@@ -163,7 +163,7 @@ Daytess is a modified version of Gadgetbridge. As of December 5, 2026, its addit
 
 Daytess is distributed under the GNU Affero General Public License, version 3 or, at your option, any later version. The program is provided without any warranty, including the implied warranties of merchantability and fitness for a particular purpose. Full terms for use, modification and distribution are provided in [LICENSE](LICENSE).
 
-Copyright in the original components belongs to their respective authors. Gadgetbridge author credits, copyright notices in source files and third-party component license terms are preserved. [Gadgetbridge contributors](CONTRIBUTORS.rst) · [Gadgetbridge README and third-party code licenses](README.gadgetbridge.md#code-licenses) · [Artwork licenses](LICENSE.artwork) · [Library licenses](app/src/main/assets/licenses/)
+Copyright in the original components belongs to their respective authors. Gadgetbridge author credits, copyright notices in source files and third-party component license terms are preserved. [Gadgetbridge contributors](CONTRIBUTORS.rst) · [Third-party components and licenses](THIRD_PARTY_NOTICES.md#code-licenses) · [Artwork licenses](LICENSE.artwork) · [Library licenses](app/src/main/assets/licenses/)
 
 When distributing an APK, access is provided to the complete corresponding source code for that version, including Daytess modifications and build scripts, under the AGPL. A link to the corresponding tag or source archive is provided alongside the APK.
 

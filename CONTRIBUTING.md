@@ -1,17 +1,17 @@
-# Gadgetbridge Contribution and Maintenance Policy
+# Contributing to Daytess
 
-The Gadgetbridge core developers welcome contributions that expand support to new devices. However, contributors who add device support are expected to remain active as maintainers. This means helping to ensure that future changes do not introduce regressions and that new core features are also implemented for their devices when relevant.
+Daytess is an Android companion app for Xiaomi Smart Band 8–11. Bug reports, code changes, translations and documentation improvements are welcome in the [Daytess repository](https://github.com/lumenikoly/Daytess).
 
-Contributors are also responsible for ensuring their changes are tested, both in case of new device additions and for changes to existing devices.
+## Reporting an issue
 
-Users should note that Gadgetbridge is a volunteer-driven project and offers no guarantees. The core team strives to maintain a set of devices that they directly support and keep them working reliably, but functionality for other devices depends on their respective maintainers.
+Include your Daytess version, Android version, band model and firmware, the steps to reproduce the issue, and the expected and actual behavior. Relevant logs can help diagnose a problem. Remove authentication keys and personal measurements before sharing logs.
 
-We do not accept pull requests that add integrations with external online services unless they are submitted either by the Gadgetbridge core team or by the service provider itself. External services are fast-moving targets and require commitment.
+## Making a change
 
-## Clean-Room and Legal Compliance
-Gadgetbridge is a free and open-source project that respects the rights of all creators and companies, and exists to ensure interoperability. We do not tolerate any form of copyright or intellectual property infringement. All contributions - especially reverse-engineering work for device support - must be done using clean-room techniques and based solely on public information or personal observations. Contributions derived from leaked, proprietary, decompiled, or confidential sources will be rejected without further explanations.
+Describe the problem and the resulting behavior in your pull request. Keep changes focused, follow the surrounding code style, and run checks relevant to the change. For band communication changes, include the model and firmware used for verification.
 
-## AI-assisted Contributions
-The whole policy applies also to contributions partly written with the help of AI tools. We only accept humans as authors of contributions, though, so you are responsible for the code you submit to Gadgetbridge.
+Build commands, module descriptions and demo mode instructions are available in [README.en.md](README.en.md#development) and [README.md](README.md#разработка). Record user-visible changes under Unreleased in [CHANGELOG.md](CHANGELOG.md).
 
-In general, you can use AI to help with contributions, but we expect the disclosure of its usage. You must understand all the changes that were made. All PRs are held to the same standards for code quality, architecture, etc regardless of whether AI is used.
+## Licensing and attribution
+
+Contributions to Daytess are distributed under GNU AGPL v3 or later. Retain existing copyright and license notices when changing Gadgetbridge-derived or other third-party code. Add the required attribution and license notices for any new third-party components. See [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
