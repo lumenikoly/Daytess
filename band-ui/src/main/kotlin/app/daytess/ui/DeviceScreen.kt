@@ -6,6 +6,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
@@ -34,7 +36,7 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
                           find: (Boolean) -> Unit, pair: () -> Unit, notifications: () -> Unit,
                           setSetting: (BandSetting, Boolean) -> Unit, retry: () -> Unit,
                           saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configure: (BandConfig) -> Unit = {},
-                          selectDevice: (String) -> Unit = {}, travel: @Composable () -> Unit = {}) {
+                          selectDevice: (String) -> Unit = {}, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {}, travel: @Composable () -> Unit = {}) {
     val status = state.status
     val colors = categoryColors(Category.DEVICE)
     val busy = status.connection == Connection.CONNECTING ||
@@ -143,6 +145,33 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
         if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_calls_title), l(R.string.daytess_calls_summary), R.drawable.band_watch, colors) { configure(BandConfig.CALLS) }
         if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_health_and_tracking), l(R.string.daytess_tracking_frequency_and_reminders), R.drawable.band_heart, colors) { openConfig(BandConfig.HEALTH) }
         if (status.connection != Connection.UNPAIRED) HistoryAction(l(R.string.daytess_all_band_settings), l(R.string.daytess_all_available_features), R.drawable.band_bar_chart, colors) { openConfig(BandConfig.ALL) }
+        Surface(shape = DaytessSpace.metric, color = MaterialTheme.colorScheme.surface) {
+            Column {
+                Row(Modifier.fillMaxWidth().toggleable(state.status.autoSync, role = Role.Switch, onValueChange = setAutoSync)
+                    .padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(l(R.string.daytess_auto_sync), style = MaterialTheme.typography.titleSmall)
+                        Text(l(R.string.daytess_auto_sync_connected), style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    SoftToggle(state.status.autoSync, null, true)
+                }
+                Row(Modifier.fillMaxWidth().selectableGroup().padding(start = 18.dp, end = 18.dp, bottom = 18.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(1 to R.string.daytess_sync_one_hour, 3 to R.string.daytess_sync_three_hours, 5 to R.string.daytess_sync_five_hours).forEach { (hours, title) ->
+                        val selected = state.status.syncPeriodHours == hours
+                        Surface(shape = DaytessSpace.softControl,
+                            color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier.weight(1f).selectable(selected, role = Role.RadioButton, onClick = { if (!selected) setSyncPeriod(hours) })) {
+                            Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+                                Text(l(title), style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+        }
         HistoryAction(l(R.string.daytess_backup), l(R.string.daytess_save_to_a_file_or_restore), R.drawable.band_sync, colors) { configure(BandConfig.BACKUP) }
         if (status.connection == Connection.OFFLINE) TextButton(onClick = pair, shape = CircleShape) { Text(l(R.string.daytess_reconnect)) }
     }

@@ -1,0 +1,9 @@
+<resources>
+<string name="daytess_notification_title_battery">%1$s · %2$d%%</string>
+<string name="daytess_notification_connected">Подключён</string>
+<string name="daytess_notification_connecting">Подключаемся…</string>
+<string name="daytess_notification_disconnected">Браслет отключён</string>
+<string name="daytess_notification_syncing">Синхронизация…</string>
+<string name="daytess_notification_status_updated">%1$s · обновлено %2$s</string>
+<string name="daytess_notification_sync">Синхронизировать</string>
+</resources>

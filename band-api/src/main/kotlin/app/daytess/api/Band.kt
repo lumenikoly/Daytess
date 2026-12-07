@@ -37,6 +37,8 @@ data class BandStatus(
     val deviceName: String = "Xiaomi Smart Band",
     val devices: List<BandDevice> = emptyList(),
     val experimental: Boolean = false,
+    val autoSync: Boolean = true,
+    val syncPeriodHours: Int = 3,
 )
 
 data class Pulse(val epochSeconds: Long, val bpm: Int)
@@ -105,6 +107,8 @@ data class BandDay(
 
 interface BandRepository {
     fun selectDevice(source: String) {}
+    fun setAutoSync(enabled: Boolean) {}
+    fun setSyncPeriod(hours: Int) {}
     fun saveAlarm(alarm: BandAlarm, delete: Boolean = false) {}
     fun setSetting(setting: BandSetting, enabled: Boolean)
     fun goals(): DailyGoals

@@ -77,6 +77,16 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
         }
     }
 
+    fun setSyncPeriod(hours: Int) {
+        repository.setSyncPeriod(hours)
+        refresh()
+    }
+
+    fun setAutoSync(enabled: Boolean) {
+        repository.setAutoSync(enabled)
+        refresh()
+    }
+
     fun setSetting(setting: BandSetting, enabled: Boolean) {
         repository.setSetting(setting, enabled)
         refresh()

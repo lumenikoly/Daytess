@@ -94,7 +94,7 @@ class DaytessActivity : ComponentActivity() {
         showOpenBand(model.state, model::read, ::connectBand, model::sync, model::find,
             pair = { startActivity(Intent(this, DiscoveryRequirementsActivity::class.java)) },
             loadHistory = model::history, setSetting = model::setSetting, saveGoals = model::saveGoals, notifications = ::manageNotifications,
-            saveAlarm = model::saveAlarm, configureBand = ::configureBand, selectDevice = model::selectDevice,
+            saveAlarm = model::saveAlarm, configureBand = ::configureBand, selectDevice = model::selectDevice, setAutoSync = model::setAutoSync, setSyncPeriod = model::setSyncPeriod,
             yearPreview = if (nodomain.freeyourgadget.gadgetbridge.BuildConfig.DEBUG && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO &&
                 (application as GBApplication).daytessBand() == null) intent.getIntExtra("daytess_year_preview", -1)
                     .takeIf { it in 1970 until java.time.LocalDate.now().year } else null,
@@ -102,6 +102,7 @@ class DaytessActivity : ComponentActivity() {
             changeLanguage = { code ->
                 GBApplication.getPrefs().preferences.edit().putString("language", code).apply()
                 GBApplication.setLanguage(code)
+                nodomain.freeyourgadget.gadgetbridge.util.GB.refreshDaytessNotification(this)
                 model.refresh(reload = true)
                 recreate()
             })

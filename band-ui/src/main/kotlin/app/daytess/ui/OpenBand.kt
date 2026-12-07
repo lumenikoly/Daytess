@@ -109,11 +109,11 @@ fun ComponentActivity.showOpenBand(
     loadHistory: suspend (LocalDate) -> List<BandDay>,
     saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null,
-    language: String = "default", changeLanguage: (String) -> Unit = {},
+    language: String = "default", changeLanguage: (String) -> Unit = {}, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {},
 ) = setContent {
     val data by state.collectAsState()
     CompositionLocalProvider(LocalLanguageControl provides LanguageControl(language, changeLanguage)) {
-        BandApp(data, read, connect, sync, find, pair, notifications, saveGoals, setSetting, loadHistory, saveAlarm, configureBand, selectDevice, yearPreview)
+        BandApp(data, read, connect, sync, find, pair, notifications, saveGoals, setSetting, loadHistory, saveAlarm, configureBand, selectDevice, yearPreview, setAutoSync, setSyncPeriod)
     }
 }
 
@@ -124,7 +124,7 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                      saveGoals: (DailyGoals) -> Unit, setSetting: (BandSetting, Boolean) -> Unit,
                      rawLoadHistory: suspend (LocalDate) -> List<BandDay> = { emptyList() },
                      saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
-                     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null) {
+                     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {}) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val travel = remember(appContext) { TravelStore(appContext) }
     val source = rawData.status.source
@@ -275,7 +275,7 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                         }
                         Page.BAND -> {
                             DeviceScreen(data, connect, sync, find, pair, notifications, setSetting,
-                                retry = { read(data.through) }, saveAlarm = saveAlarm, configure = configureBand, selectDevice = selectDevice,
+                                retry = { read(data.through) }, saveAlarm = saveAlarm, configure = configureBand, selectDevice = selectDevice, setAutoSync = setAutoSync, setSyncPeriod = setSyncPeriod,
                                 travel = { DeviceTravelEntry(activeJourney, trips.any { it.ended != null }, open = {
                                     startingTravel = true
                                 }, archive = { travelArchive = true }) })

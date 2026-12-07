@@ -73,7 +73,8 @@ public class GB {
     public static final String ACTION_ACTIVITY_SYNC = "nodomain.freeyourgadget.gadgetbridge.action.ACTIVITY_SYNC_FINISH";
 
     public static final String NOTIFICATION_CHANNEL_ID = "gadgetbridge";
-    public static final String NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS = "gadgetbridge connection status";
+    public static final String NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS = BuildConfig.OPENBAND
+            ? "daytess_connection_status_v2" : "gadgetbridge connection status";
     public static final String NOTIFICATION_CHANNEL_ID_SCAN_SERVICE = "gadgetbridge_scan_service";
     public static final String NOTIFICATION_CHANNEL_HIGH_PRIORITY_ID = "gadgetbridge_high_priority";
     public static final String NOTIFICATION_CHANNEL_ID_TRANSFER = "gadgetbridge transfer";
@@ -131,11 +132,30 @@ public class GB {
                     NotificationManager.IMPORTANCE_LOW);
             notificationManager.createNotificationChannel(channelGeneral);
 
+            // Badge behaviour is immutable after channel creation. Migrate Daytess's legacy
+            // channel once, preserving its importance (including a user-blocked channel).
+            NotificationChannel previousConnection = BuildConfig.OPENBAND
+                    ? notificationManager.getNotificationChannel("gadgetbridge connection status") : null;
             NotificationChannel channelConnectionStatus = new NotificationChannel(
                     NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS,
                     context.getString(R.string.notification_channel_connection_status_name),
-                    NotificationManager.IMPORTANCE_LOW);
+                    previousConnection != null ? previousConnection.getImportance() : NotificationManager.IMPORTANCE_LOW);
+            if (BuildConfig.OPENBAND) {
+                channelConnectionStatus.setShowBadge(false);
+                channelConnectionStatus.enableVibration(false);
+                channelConnectionStatus.enableLights(false);
+                if (previousConnection != null) channelConnectionStatus.setLockscreenVisibility(previousConnection.getLockscreenVisibility());
+            }
             notificationManager.createNotificationChannel(channelConnectionStatus);
+            if (previousConnection != null) {
+                try {
+                    notificationManager.deleteNotificationChannel(previousConnection.getId());
+                } catch (SecurityException inUse) {
+                    // Android may still associate a foreground service with the legacy channel.
+                    // New posts use the badge-free channel; clean up the old one on a later start.
+                    LOG.debug("Legacy connection channel is still in use", inUse);
+                }
+            }
 
             NotificationChannel channelScanService = new NotificationChannel(
                     NOTIFICATION_CHANNEL_ID_SCAN_SERVICE,
@@ -211,6 +231,7 @@ public class GB {
     }
 
     public static Notification createNotification(List<GBDevice> devices, Context context) {
+        if (BuildConfig.OPENBAND) return createDaytessNotification(devices, context);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS);
         if (devices.isEmpty()){
             builder.setContentTitle(context.getString(R.string.info_no_devices_connected))
@@ -333,6 +354,80 @@ public class GB {
         return builder.build();
     }
 
+    private static Notification createDaytessNotification(final List<GBDevice> devices, final Context context) {
+        final NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS)
+                .setSmallIcon(R.drawable.daytess_notification)
+                .setContentIntent(getContentIntent(context))
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setSilent(true)
+                .setShowWhen(false)
+                .setBadgeIconType(NotificationCompat.BADGE_ICON_NONE)
+                .setNumber(0)
+                .setCategory(NotificationCompat.CATEGORY_SERVICE)
+                .setPriority(GBApplication.minimizeNotification() ? NotificationCompat.PRIORITY_MIN : NotificationCompat.PRIORITY_LOW)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC);
+
+        // Keep the notification on the same band as the dashboard, even if it is offline.
+        final String selected = GBApplication.getPrefs().getString("daytess_active_band", null);
+        GBDevice band = null;
+        if (selected != null) {
+            for (GBDevice candidate : GBApplication.app().getDeviceManager().getDevices()) {
+                if (selected.equals(candidate.getAddress()) && OpenBandDeviceTypes.supports(candidate.getType())) {
+                    band = candidate;
+                    break;
+                }
+            }
+        }
+        if (band == null) {
+            for (GBDevice candidate : devices) {
+                if (OpenBandDeviceTypes.supports(candidate.getType())) {
+                    band = candidate;
+                    break;
+                }
+            }
+        }
+        if (band == null) {
+            return builder.setContentTitle(context.getString(R.string.app_name))
+                    .setContentText(context.getString(R.string.daytess_notification_disconnected)).build();
+        }
+
+        final int battery = band.getBatteryLevel(0);
+        final String title = battery >= 0 && battery <= 100
+                ? context.getString(R.string.daytess_notification_title_battery, band.getAliasOrName(), battery)
+                : band.getAliasOrName();
+        final String status;
+        if (band.isInitialized() && band.isBusy()) {
+            status = context.getString(R.string.busy_task_fetch_activity_data).equals(band.getBusyTask())
+                    ? context.getString(R.string.daytess_notification_syncing) : band.getBusyTask();
+        } else if (band.isInitialized()) status = context.getString(R.string.daytess_notification_connected);
+        else if (band.isConnecting() || band.isConnected()) status = context.getString(R.string.daytess_notification_connecting);
+        else status = context.getString(R.string.daytess_notification_disconnected);
+
+        final long completed = GBApplication.getDeviceSpecificSharedPrefs(band.getAddress()).getLong("openband_last_transfer", 0L);
+        final String text;
+        if (completed > 0) {
+            final String lastSync = android.text.format.DateUtils.isToday(completed)
+                    ? android.text.format.DateFormat.getTimeFormat(context).format(new java.util.Date(completed))
+                    : android.text.format.DateUtils.formatDateTime(context, completed,
+                        android.text.format.DateUtils.FORMAT_SHOW_DATE | android.text.format.DateUtils.FORMAT_ABBREV_MONTH | android.text.format.DateUtils.FORMAT_SHOW_TIME);
+            text = context.getString(R.string.daytess_notification_status_updated, status, lastSync);
+        } else text = status;
+        builder.setContentTitle(title).setContentText(text).setStyle(new NotificationCompat.BigTextStyle().bigText(text));
+
+        if (band.isInitialized() && !band.isBusy() && band.getDeviceCoordinator().supportsDataFetching(band)) {
+            final Intent fetch = new Intent(context, DeviceCommunicationService.class)
+                    .setPackage(BuildConfig.APPLICATION_ID)
+                    .setAction(DeviceService.ACTION_FETCH_RECORDED_DATA)
+                    .putExtra(GBDevice.EXTRA_DEVICE, band)
+                    .putExtra(EXTRA_RECORDED_DATA_TYPES, RecordedDataTypes.TYPE_SYNC);
+            final PendingIntent sync = PendingIntent.getService(context, 1401, fetch,
+                    PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            builder.addAction(R.drawable.ic_refresh, context.getString(R.string.daytess_notification_sync), sync);
+        }
+        return builder.build();
+    }
+
     public static String buildDeviceBatteryString(final Context context, final GBDevice device) {
         final DevicePrefs devicePrefs = GBApplication.getDevicePrefs(device);
         final List<Integer> batteryLevels = new ArrayList<>();
@@ -357,6 +452,7 @@ public class GB {
     }
 
     public static Notification createNotification(CharSequence text, Context context) {
+        if (BuildConfig.OPENBAND) return createDaytessNotification(GBApplication.app().getDeviceManager().getSelectedDevices(), context);
         NotificationCompat.Builder builder = new NotificationCompat.Builder(context, NOTIFICATION_CHANNEL_ID_CONNECTION_STATUS);
         builder.setTicker(text)
                 .setContentText(text)
@@ -390,6 +486,19 @@ public class GB {
             builder.setPriority(Notification.PRIORITY_MIN);
         }
         return builder.build();
+    }
+
+    /** Update a running service notice without creating one when Bluetooth is stopped. */
+    public static void refreshDaytessNotification(final Context context) {
+        if (!BuildConfig.OPENBAND) return;
+        final NotificationManager manager = context.getSystemService(NotificationManager.class);
+        if (manager == null) return;
+        for (android.service.notification.StatusBarNotification active : manager.getActiveNotifications()) {
+            if (active.getId() == NOTIFICATION_ID && active.getTag() == null) {
+                updateNotification(GBApplication.app().getDeviceManager().getSelectedDevices(), context);
+                return;
+            }
+        }
     }
 
     public static void updateNotification(List<GBDevice> devices, Context context) {
@@ -744,6 +853,7 @@ public class GB {
         if (BuildConfig.OPENBAND && device != null) {
             GBApplication.getDeviceSpecificSharedPrefs(device.getAddress()).edit()
                     .putLong("openband_last_transfer", System.currentTimeMillis()).apply();
+            refreshDaytessNotification(GBApplication.getContext());
         }
         final Intent intent = new Intent(GBApplication.ACTION_NEW_DATA);
         intent.putExtra(GBDevice.EXTRA_DEVICE, device);

@@ -90,6 +90,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
     override fun selectDevice(source: String) {
         if (app.daytessBands().none { it.address == source }) return
         app.defaultSharedPreferences.edit().putString(ACTIVE_BAND, source).apply()
+        nodomain.freeyourgadget.gadgetbridge.util.GB.refreshDaytessNotification(app)
     }
 
     private val settingKeys = mapOf(
@@ -98,6 +99,10 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
         BandSetting.MOVE_REMINDERS to Pref.PREF_INACTIVITY_ENABLE,
         BandSetting.STRESS_REMINDERS to Pref.PREF_HEARTRATE_STRESS_RELAXATION_REMINDER,
     )
+
+    override fun setSyncPeriod(hours: Int) = DaytessAutoSync.setPeriod(app, hours)
+
+    override fun setAutoSync(enabled: Boolean) = DaytessAutoSync.setEnabled(app, enabled)
 
     override fun setSetting(setting: BandSetting, enabled: Boolean) {
         if (demo) { demoPrefs.edit().putBoolean(setting.name, enabled).apply(); return }
@@ -111,9 +116,9 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
 
     override fun status(): BandStatus {
         val device = band() ?: return if (demo) BandStatus(Connection.READY, battery = 78,
-            lastTransferMillis = demoPrefs.getLong("transfer", demoInitialTransfer), notificationAccess = true,
+            lastTransferMillis = demoPrefs.getLong("transfer", demoInitialTransfer), notificationAccess = true, autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours(),
             source = DEMO_SOURCE, settings = BandSetting.entries.associateWith { demoPrefs.getBoolean(it.name, it != BandSetting.MOVE_REMINDERS) },
-            alarms = demoAlarms(), alarmSlots = 10, smartAlarm = true, deviceName = "Smart Band 10") else BandStatus()
+            alarms = demoAlarms(), alarmSlots = 10, smartAlarm = true, deviceName = "Smart Band 10") else BandStatus(autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours())
         val connection = when {
             device.isInitialized -> Connection.READY
             device.isConnecting || device.isConnected -> Connection.CONNECTING
@@ -131,7 +136,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
             alarmSlots = device.deviceCoordinator.getAlarmSlotCount(device), smartAlarm = device.deviceCoordinator.supportsSmartWakeup(device, 0),
             deviceName = app.getString(device.deviceCoordinator.deviceNameResource),
             devices = app.daytessBands().map { BandDevice(it.address, it.aliasOrName) },
-            experimental = device.deviceCoordinator.isExperimental)
+            experimental = device.deviceCoordinator.isExperimental, autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours())
     }
 
     override fun goals() = ActivityUser().let { DailyGoals(it.stepsGoal, it.caloriesBurntGoal, it.standingTimeGoalHours) }
