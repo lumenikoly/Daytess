@@ -1,4 +1,4 @@
-> **Disclaimer.** Daytess is provided "as is", without warranties of any kind. To the extent permitted by applicable law, the authors are not liable for damages arising from use of the app.
+> **Disclaimer.** Daytess is provided "as is", without warranties of any kind.
 
 <div align="center">
 
