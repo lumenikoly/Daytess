@@ -138,7 +138,7 @@ Changes to Compose function bodies are applied to the running app. After changin
 
 </details>
 
-More details are available in the [screen design](docs/design/wellness-screens.md), [travel mode](TRAVEL_MODE.md), [analytics](ANALYTICS_CHECKLIST.md) and [implementation plan](IMPLEMENTATION_PLAN.md) documents.
+More details are available in the [screen design](docs/design/wellness-screens.md), [travel mode](docs/TRAVEL_MODE.md), [analytics](docs/ANALYTICS_CHECKLIST.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md) documents.
 
 ## Release APK through GitHub Actions
 

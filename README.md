@@ -138,7 +138,7 @@ adb install -r app/build/outputs/apk/openband/debug/app-openband-debug.apk
 
 </details>
 
-Подробнее: [устройство экранов](docs/design/wellness-screens.md) · [режим путешествия](TRAVEL_MODE.md) · [аналитика](ANALYTICS_CHECKLIST.md) · [план реализации](IMPLEMENTATION_PLAN.md).
+Подробнее: [устройство экранов](docs/design/wellness-screens.md) · [режим путешествия](docs/TRAVEL_MODE.md) · [аналитика](docs/ANALYTICS_CHECKLIST.md) · [план реализации](docs/IMPLEMENTATION_PLAN.md).
 
 ## Release APK через GitHub Actions
 

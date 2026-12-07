@@ -2,15 +2,15 @@
 
 Цель — один Android‑APK с русскоязычным интерфейсом для повседневного использования Mi Band 10. История хранится на телефоне. Подключение, фоновая синхронизация и просмотр данных работают без интернета и Mi Fitness. Протокол браслета и база данных обновляются вместе с Gadgetbridge.
 
-**Исходная точка.** Этот экземпляр Mi Band 10 уже подключался к Gadgetbridge. Первой проверкой проекта будет подключение из собственной сборки. Исходная база — [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) на коммите `e550703708`. Обычному Mi Band 10 соответствует тип `MIBAND10` и транспорт Bluetooth Classic/SPP. [Координатор модели](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/xiaomi/watches/MiBand10Coordinator.java) · [Выбор транспорта](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/xiaomi/XiaomiSupport.java)
+**Исходная точка.** Этот экземпляр Mi Band 10 уже подключался к Gadgetbridge. Первой проверкой проекта будет подключение из собственной сборки. Исходная база — [Gadgetbridge](https://codeberg.org/Freeyourgadget/Gadgetbridge) на коммите `e550703708`. Обычному Mi Band 10 соответствует тип `MIBAND10` и транспорт Bluetooth Classic/SPP. [Координатор модели](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/xiaomi/watches/MiBand10Coordinator.java) · [Выбор транспорта](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/service/devices/xiaomi/XiaomiSupport.java)
 
 ## Где находится реализация
 
-Код Daytess находится в основной ветке `main`. [Контракт и модели](band-api/src/main/kotlin/app/daytess/api/Band.kt), [экраны](band-ui/src/main/kotlin/app/daytess/ui/) и [Android-адаптер](app/src/openband/java/app/daytess/android/) можно изменять независимо. Для новой ревизии Gadgetbridge сначала сравнить изменения в четырёх общих классах: `DeviceHelper`, `DiscoveryActivityV2`, `DevicePairingActivity` и `GB`.
+Код Daytess находится в основной ветке `main`. [Контракт и модели](../band-api/src/main/kotlin/app/daytess/api/Band.kt), [экраны](../band-ui/src/main/kotlin/app/daytess/ui/) и [Android-адаптер](../app/src/openband/java/app/daytess/android/) можно изменять независимо. Для новой ревизии Gadgetbridge сначала сравнить изменения в четырёх общих классах: `DeviceHelper`, `DiscoveryActivityV2`, `DevicePairingActivity` и `GB`.
 
 ## Сборка и проверки без телефона
 
-Настройте JDK и Android SDK по [инструкции в README](README.md#сборка). Запустите команды PowerShell из корня репозитория.
+Настройте JDK и Android SDK по [инструкции в README](../README.md#сборка). Запустите команды PowerShell из корня репозитория.
 
 ```powershell
 .\gradlew.bat :band-api:test :band-ui:testDebugUnitTest :app:assembleOpenbandDebug
@@ -22,7 +22,7 @@
 
 ## Архитектура
 
-Вариант сборки `openband` находится в существующем измерении `device_type`. Точка сборки APK — `:app`. [Конфигурация вариантов сборки](app/build.gradle.kts)
+Вариант сборки `openband` находится в существующем измерении `device_type`. Точка сборки APK — `:app`. [Конфигурация вариантов сборки](../app/build.gradle.kts)
 
 | Расположение | Ответственность |
 |---|---|
@@ -30,7 +30,7 @@
 | `:band-ui` | Compose, Material 3, навигация, тема, ViewModel и предварительный просмотр на тестовых данных. Единственная зависимость от модулей проекта — `:band-api`. |
 | `app/src/openband/` | Стартовая Activity, манифест варианта и адаптеры, которые реализуют `:band-api` поверх Gadgetbridge. Здесь создаются зависимости и подключается UI. |
 
-Команда с экрана проходит через адаптер в `GBDeviceService`. Состояние браслета адаптер получает из текущего состояния устройства и событий `DeviceManager`. Для истории он читает локальные данные через провайдеры Gadgetbridge. Последнюю успешную синхронизацию обновлять по фактическому завершению операции. Так нажатие кнопки или ошибка связи не создадут ложного впечатления, что данные свежие. [Команды устройства](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/impl/GBDeviceService.java) · [События устройств](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/DeviceManager.java) · [Провайдеры Xiaomi](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/xiaomi/XiaomiCoordinator.java)
+Команда с экрана проходит через адаптер в `GBDeviceService`. Состояние браслета адаптер получает из текущего состояния устройства и событий `DeviceManager`. Для истории он читает локальные данные через провайдеры Gadgetbridge. Последнюю успешную синхронизацию обновлять по фактическому завершению операции. Так нажатие кнопки или ошибка связи не создадут ложного впечатления, что данные свежие. [Команды устройства](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/impl/GBDeviceService.java) · [События устройств](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/DeviceManager.java) · [Провайдеры Xiaomi](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/devices/xiaomi/XiaomiCoordinator.java)
 
 ## Этапы реализации
 
@@ -55,7 +55,7 @@
 ### 3. Сократить первое подключение до одного маршрута
 
 - [x] Поиск и сопряжение используют штатные Android-механизмы Gadgetbridge. Экран ввода ключа и список кандидатов адаптированы для Mi Band 10. Модель интерфейса запрашивает первую синхронизацию, когда устройство готово к обмену.
-- [x] Поиск ограничен `MIBAND10`. Выбор произвольного типа выключен. При загрузке устройств из БД другие типы отфильтровываются. [Разрешение типа устройства](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/DeviceHelper.java)
+- [x] Поиск ограничен `MIBAND10`. Выбор произвольного типа выключен. При загрузке устройств из БД другие типы отфильтровываются. [Разрешение типа устройства](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/DeviceHelper.java)
 - [ ] Предусмотреть повтор после отказа в разрешении, выключенного Bluetooth и неверного ключа. Для уже настроенного браслета запускать обычный главный экран.
 
 **Готово, когда** пользователь может подключить браслет, исправить ошибку ключа и повторно открыть приложение без перехода на экраны Gadgetbridge.
@@ -79,9 +79,9 @@
 
 ### 5. Удалить лишние функции из поставляемой версии
 
-- [x] В основной навигации доступны «Сегодня», «История», «Спорт» и «Браслет». Штатное имя компонента `ControlCenterv2` в этом варианте служит псевдонимом нового экрана. [Формирование уведомлений](app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/GB.java)
+- [x] В основной навигации доступны «Сегодня», «История», «Спорт» и «Браслет». Штатное имя компонента `ControlCenterv2` в этом варианте служит псевдонимом нового экрана. [Формирование уведомлений](../app/src/main/java/nodomain/freeyourgadget/gadgetbridge/util/GB.java)
 - [ ] На телефоне проверить возврат из системных настроек и открытие приложения нажатием на фоновое уведомление.
-- [x] Из манифеста исключены обработчики файлов, интеграции Health Connect, старые виджеты, плитки, экраны и службы других устройств. Из поставки исключены ресурсы Fossil HR и каталоги упражнений Garmin и Zepp OS. Для release включено сокращение ресурсов. [Проверка итогового APK](tools/check-openband-apk.ps1)
+- [x] Из манифеста исключены обработчики файлов, интеграции Health Connect, старые виджеты, плитки, экраны и службы других устройств. Из поставки исключены ресурсы Fossil HR и каталоги упражнений Garmin и Zepp OS. Для release включено сокращение ресурсов. [Проверка итогового APK](../tools/check-openband-apk.ps1)
 - [x] Для APK предусмотрена проверка единственного launcher, маршрутов из Gadgetbridge и отсутствия разрешений на интернет. Подпись debug проверяется через `apksigner`.
 - [ ] После проверки функций на браслете пересмотреть оставшиеся общие компоненты. В release зарегистрированы 85 Activity, включая внутренние экраны Gadgetbridge. В исходниках сохранены общий реестр и драйверы upstream.
 
