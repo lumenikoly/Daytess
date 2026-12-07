@@ -39,6 +39,20 @@ jobs:
           fi
           echo "Building $(git rev-parse HEAD)"
 
+      - name: Check release signing configuration
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          for variable in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!variable}" ]; then
+              echo "::error::Release signing is not configured: $variable is missing. See docs/RELEASE_SIGNING.md."
+              exit 1
+            fi
+          done
+
       - name: Set up Java 21
         uses: actions/setup-java@v6
         with:
@@ -53,15 +67,35 @@ jobs:
       - name: Build release APK
         run: bash ./gradlew --no-daemon --console=plain :app:assembleOpenbandRelease
 
-      - name: Name release APK
+      - name: Sign and verify release APK
         id: apk
         env:
           RELEASE_TAG: ${{ inputs.release_tag }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
+          umask 077
+          signing_dir=$(mktemp -d "$RUNNER_TEMP/daytess-signing.XXXXXX")
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$signing_dir/release.p12"
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          unsigned="app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk"
+          aligned="$signing_dir/aligned.apk"
           version=$(printf '%s' "$RELEASE_TAG" | tr -c 'A-Za-z0-9._-' '-')
           name="Daytess-$version.apk"
           path="$RUNNER_TEMP/$name"
-          cp app/build/outputs/apk/openband/release/app-openband-release-unsigned.apk "$path"
+          "$tools/zipalign" -f -P 16 4 "$unsigned" "$aligned"
+          "$tools/apksigner" sign \
+            --ks "$signing_dir/release.p12" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "$path" "$aligned"
+          "$tools/apksigner" verify --verbose --print-certs "$path"
+          "$tools/zipalign" -c -P 16 4 "$path"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "path=$path" >> "$GITHUB_OUTPUT"
 
