@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import app.daytess.api.*
+import java.time.ZoneId
 
 @Composable
 internal fun HistoryCard(colors: MetricColors, spacing: Dp = 14.dp, loading: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
@@ -81,7 +82,7 @@ internal fun HistoryObservationCard(observation: HistoryObservation, colors: Met
 }
 
 @Composable
-internal fun HistoryAction(title: String, subtitle: String, icon: Int, colors: MetricColors, open: () -> Unit) {
+internal fun HistoryAction(title: String, subtitle: String?, icon: Int, colors: MetricColors, open: () -> Unit) {
     Surface(onClick = open, color = MaterialTheme.colorScheme.surface, shape = DaytessSpace.metric) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -90,7 +91,7 @@ internal fun HistoryAction(title: String, subtitle: String, icon: Int, colors: M
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(17.dp), tint = colors.accent)
         }
@@ -98,13 +99,13 @@ internal fun HistoryAction(title: String, subtitle: String, icon: Int, colors: M
 }
 
 @Composable
-internal fun HistoryNight(night: Night, open: () -> Unit) {
+internal fun HistoryNight(night: Night, zone: ZoneId, open: () -> Unit) {
     val colors = categoryColors(Category.SLEEP)
     Surface(onClick = open, shape = DaytessSpace.metric, color = MaterialTheme.colorScheme.surface) {
         Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(time(night.startMillis / 1000) + " — " + time(night.endMillis / 1000), style = MaterialTheme.typography.titleSmall)
+                    Text(time(night.startMillis / 1000, zone) + " — " + time(night.endMillis / 1000, zone), style = MaterialTheme.typography.titleSmall)
                     Text(duration(night.sleepMinutes) + l(R.string.daytess_of_sleep_0213), style = MaterialTheme.typography.bodySmall, color = colors.text)
                 }
                 Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_sleep_details), Modifier.size(18.dp), tint = colors.accent)

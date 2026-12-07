@@ -61,6 +61,13 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
     private var information by mutableStateOf<Preference?>(null)
     private var routed = false
     private var observedAdapter: RecyclerView.Adapter<*>? = null
+    override fun onResume() {
+        super.onResume()
+        revision++
+    }
+    override fun notifyPreferenceChanged(preferenceKey: String) {
+        if (!DemoBandSettings.isFixture(getDevice())) super.notifyPreferenceChanged(preferenceKey)
+    }
     private val observer = object : RecyclerView.AdapterDataObserver() {
         override fun onChanged() { revision++ }
         override fun onItemRangeChanged(start: Int, count: Int) { revision++ }
@@ -81,6 +88,10 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
     }
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        if (DemoBandSettings.isFixture(getDevice())) {
+            // This handler sends directly, bypassing notifyPreferenceChanged.
+            findPreference<Preference>("phone_silent_mode")?.setOnPreferenceChangeListener { _, _ -> true }
+        }
         view.post {
             if (this.view == null) return@post
             observedAdapter = listView.adapter
@@ -92,7 +103,7 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                     "HEALTH" -> listOf("pref_screen_health", "pref_screen_heartrate_monitoring", "heartrate_monitoring_key")
                     "NOTIFICATIONS" -> listOf("pref_screen_calls_and_notifications", "pref_screen_notifications")
                     "DISPLAY" -> listOf("pref_screen_display")
-                    "QUIET" -> listOf("pref_screen_do_not_disturb", "pref_screen_sound")
+                    "QUIET" -> listOf("pref_screen_do_not_disturb", "prefs_sleep_mode_schedule", "pref_screen_sound")
                     else -> emptyList()
                 }
                 keys.firstNotNullOfOrNull { findPreference<Preference>(it) as? PreferenceScreen }?.let {
@@ -141,7 +152,19 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (screen.key in listOf("pref_screen_notifications", "pref_screen_calls_and_notifications") || screen.key == null) {
                         item {
-                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), NotificationAppsActivity::class.java)) },
+                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), BandQuietHoursActivity::class.java)
+                                .putExtra("demo", DemoBandSettings.isFixture(getDevice()))) },
+                                shape = RoundedCornerShape(22.dp), color = scheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
+                                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                                    Icon(painterResource(UiR.drawable.band_nights_stay), null, Modifier.size(22.dp))
+                                    Text(l(UiR.string.daytess_quiet_title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                                    Icon(painterResource(UiR.drawable.band_chevron_left), null, Modifier.size(15.dp).graphicsLayer { rotationZ = 180f })
+                                }
+                            }
+                        }
+                        item {
+                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), NotificationAppsActivity::class.java)
+                                .putExtra("demo", DemoBandSettings.isFixture(getDevice()))) },
                                 shape = RoundedCornerShape(22.dp), color = scheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
                                 Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -196,7 +219,11 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
     @Composable private fun SettingRow(pref: Preference, version: Int) {
         val colors = MaterialTheme.colorScheme
         val hint = pref.key?.endsWith("_permission_hint") == true
+        val hardwareOnly = DemoBandSettings.isFixture(getDevice()) && pref.key in setOf(
+            "pref_xiaomi_vibration_patterns", "canned_messages_dismisscall_send", "canned_messages_generic_send", "reprocess_activity_files")
         val summary = when {
+            pref.key == "phone_silent_mode" && pref is ListPreference -> phoneSoundLabel(pref.value)
+            hardwareOnly -> l(UiR.string.daytess_connect_your_band_to_save)
             hint -> l(UiR.string.daytess_grant_on_phone)
             pref.key == "navigation_update_rate" && pref is EditTextPreference -> pref.text?.toLongOrNull()?.let {
                 java.math.BigDecimal.valueOf(it).movePointLeft(3).stripTrailingZeros().toPlainString().replace('.', ',') + l(UiR.string.daytess_s)
@@ -211,7 +238,7 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                 .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, getDevice()))
             else pref.performClick()
             revision++
-        }, enabled = pref.isEnabled && pref.isSelectable,
+        }, enabled = pref.isEnabled && pref.isSelectable && !hardwareOnly,
             shape = RoundedCornerShape(22.dp), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -265,7 +292,11 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
             if (pref.callChangeListener(value)) { save(); editor = null; revision++ }
         }
         AlertDialog(onDismissRequest = { editor = null }, shape = RoundedCornerShape(28.dp),
-            title = { Text(if (pref.key == "navigation_update_rate") l(UiR.string.daytess_interval_ms) else pref.dialogTitle(), style = MaterialTheme.typography.titleLarge) },
+            title = { Text(when (pref.key) {
+                "navigation_update_rate" -> l(UiR.string.daytess_interval_ms)
+                "phone_silent_mode" -> settingsTitle(pref)
+                else -> pref.dialogTitle()
+            }, style = MaterialTheme.typography.titleLarge) },
             text = {
                 when (pref) {
                     is DragSortListPreference -> LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -299,7 +330,7 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                                 color = if (pref.value == value) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                 modifier = Modifier.fillMaxWidth()) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(pref.entries[index].toString(), Modifier.weight(1f))
+                                    Text(if (pref.key == "phone_silent_mode") phoneSoundLabel(value) else pref.entries[index].toString(), Modifier.weight(1f))
                                     if (pref.value == value) Text("✓", color = MaterialTheme.colorScheme.primary)
                                 }
                             }
@@ -369,6 +400,7 @@ private fun settingsTitle(pref: Preference): String = when {
         else -> l(UiR.string.daytess_permission_needed)
     }
     else -> when (pref.key) {
+        "phone_silent_mode" -> l(UiR.string.daytess_phone_sound_toggle)
         "pref_screen_health", "pref_screen_heartrate_monitoring", "heartrate_monitoring_key" -> l(UiR.string.daytess_health_and_tracking)
         "pref_screen_notifications", "pref_screen_calls_and_notifications" -> l(UiR.string.daytess_notifications)
         "pref_screen_display" -> l(UiR.string.daytess_display_and_gestures)
@@ -388,6 +420,12 @@ private fun settingsTitle(pref: Preference): String = when {
         else -> pref.title?.toString()?.takeIf(String::isNotBlank) ?: l(UiR.string.daytess_band_settings)
     }
 }
+
+private fun phoneSoundLabel(value: String?) = l(when (value) {
+    "normal_vibrate" -> UiR.string.daytess_phone_sound_vibrate
+    "vibrate_silent" -> UiR.string.daytess_phone_vibrate_silent
+    else -> UiR.string.daytess_phone_sound_silent
+})
 
 private val advancedSettingsKeys = setOf("pref_screen_developer", "pref_screen_authentication", "pref_screen_connection",
     "pref_screen_advanced_settings", "pref_screen_experimental", "pref_screen_activity_info")

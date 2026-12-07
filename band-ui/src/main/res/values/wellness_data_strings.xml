@@ -1,0 +1,10 @@
+<resources>
+<string name="daytess_wellness_more_history">More history needed</string>
+<string name="daytess_wellness_history_hint">Keep wearing your band. Tips will appear once there is enough history to compare.</string>
+<string name="daytess_wellness_comparison_history">%1$s: more history needed for comparison</string>
+<string name="daytess_wellness_sleep_gap">Not enough sleep records for analysis yet</string>
+<string name="daytess_wellness_movement_gap">Not enough movement data for analysis yet</string>
+<string name="daytess_wellness_pulse_gap">Not enough night heart rate readings yet</string>
+<string name="daytess_wellness_stress_gap">Not enough stress readings for analysis yet</string>
+<string name="daytess_wellness_bedtime_gap">Not enough records to assess sleep timing yet</string>
+</resources>

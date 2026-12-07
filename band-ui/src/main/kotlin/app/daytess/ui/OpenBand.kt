@@ -74,7 +74,11 @@ internal val dateText: DateTimeFormatter get() = if (appLocale.language == "ru")
             .mapIndexed { i, month -> i + 1L to month }.toMap())
     .toFormatter(appLocale) else DateTimeFormatter.ofPattern("d MMMM", appLocale)
 private val clockText = DateTimeFormatter.ofPattern("HH:mm")
-internal fun time(seconds: Long) = Instant.ofEpochSecond(seconds).atZone(ZoneId.systemDefault()).format(clockText)
+internal fun time(seconds: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+    val local = Instant.ofEpochSecond(seconds).atZone(zone)
+    val clock = local.format(clockText)
+    return if (zone.rules.getValidOffsets(local.toLocalDateTime()).size > 1) "$clock (${local.offset})" else clock
+}
 internal fun number(value: Long) = NumberFormat.getIntegerInstance(appLocale).format(value)
 internal fun duration(minutes: Long) = when {
     minutes < 60 -> l(R.string.daytess_text_1_min, minutes)
@@ -110,10 +114,11 @@ fun ComponentActivity.showOpenBand(
     saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null,
     language: String = "default", changeLanguage: (String) -> Unit = {}, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {},
+    loadWorkoutPulse: suspend (Workout) -> List<Pulse> = { emptyList() },
 ) = setContent {
     val data by state.collectAsState()
     CompositionLocalProvider(LocalLanguageControl provides LanguageControl(language, changeLanguage)) {
-        BandApp(data, read, connect, sync, find, pair, notifications, saveGoals, setSetting, loadHistory, saveAlarm, configureBand, selectDevice, yearPreview, setAutoSync, setSyncPeriod)
+        BandApp(data, read, connect, sync, find, pair, notifications, saveGoals, setSetting, loadHistory, saveAlarm, configureBand, selectDevice, yearPreview, setAutoSync, setSyncPeriod, loadWorkoutPulse)
     }
 }
 
@@ -124,7 +129,8 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                      saveGoals: (DailyGoals) -> Unit, setSetting: (BandSetting, Boolean) -> Unit,
                      rawLoadHistory: suspend (LocalDate) -> List<BandDay> = { emptyList() },
                      saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
-                     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {}) {
+                     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {},
+                     loadWorkoutPulse: suspend (Workout) -> List<Pulse> = { emptyList() }) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
     val travel = remember(appContext) { TravelStore(appContext) }
     val source = rawData.status.source
@@ -151,7 +157,7 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     var historyPeriod by rememberSaveable { mutableStateOf(HistoryPeriod.DAY) }
     var historyDate by rememberSaveable { mutableLongStateOf(data.through.toEpochDay()) }
     var trainingDate by rememberSaveable { mutableLongStateOf(data.through.toEpochDay()) }
-    var workoutRecord by rememberSaveable { mutableStateOf<Bundle?>(null) }
+    var workoutRecord by rememberSaveable(source) { mutableStateOf<Bundle?>(null) }
     val pageStates = rememberSaveableStateHolder()
     val historyWindows = remember(source, travelRevision) { HistoryWindowCache() }
     var editingGoals by rememberSaveable { mutableStateOf(false) }
@@ -214,21 +220,14 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
         navigate(Page.HISTORY)
     }
     fun openWorkout(workout: Workout) {
-        workoutRecord = Bundle().apply {
-            putLong("start", workout.startMillis); putLong("end", workout.endMillis); putString("sport", workout.sport)
-            workout.meters?.let { putDouble("meters", it) }; workout.kcal?.let { putInt("kcal", it) }
-            workout.averagePulse?.let { putInt("pulse", it) }
-        }
+        workoutRecord = saveWorkout(workout, source)
     }
 
     BandTheme {
         val (travelLoading, travelError) = TravelRecorder(travel, data, loadHistory, travelDetail, travelRetry)
-        val workout = workoutRecord?.let { saved -> Workout(saved.getLong("start"), saved.getLong("end"), saved.getString("sport").orEmpty(),
-            if (saved.containsKey("meters")) saved.getDouble("meters") else null,
-            if (saved.containsKey("kcal")) saved.getInt("kcal") else null,
-            if (saved.containsKey("pulse")) saved.getInt("pulse") else null) }
+        val workout = workoutRecord?.let { restoreWorkout(it, source) }
         if (workout != null) {
-            WorkoutDetails(workout, data.days, loadHistory) { workoutRecord = null }
+            WorkoutDetails(workout, data.days, loadHistory, loadWorkoutPulse, data.status.lastTransferMillis) { workoutRecord = null }
             return@BandTheme
         }
         BackHandler(page != Page.TODAY) { navigate(Page.TODAY) }

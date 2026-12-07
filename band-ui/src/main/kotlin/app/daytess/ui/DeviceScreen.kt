@@ -45,9 +45,9 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
     val demo = status.source == DEMO_SOURCE
     var menu by remember { mutableStateOf(false) }
     var languageSheet by rememberSaveable { mutableStateOf(false) }
-    var demoConfig by rememberSaveable(status.source) { mutableStateOf<BandConfig?>(null) }
+    var alarmsOpen by rememberSaveable(status.source) { mutableStateOf(false) }
     var library by rememberSaveable(status.source) { mutableStateOf<BandConfig?>(null) }
-    fun openConfig(section: BandConfig) { if (demo) demoConfig = section else configure(section) }
+    fun openConfig(section: BandConfig) = configure(section)
     DisposableEffect(Unit) { onDispose { find(false) } }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         WellnessHeading(l(R.string.daytess_band)) {
@@ -97,7 +97,8 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
             }
         }
         travel()
-        BandAlarms(status, editable, saveAlarm)
+        if (status.alarmSlots > 0) HistoryAction(l(R.string.daytess_alarms), l(R.string.daytess_alarm_settings_summary),
+            R.drawable.band_nights_stay, colors) { alarmsOpen = true }
         if (status.connection != Connection.UNPAIRED) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 listOf(BandConfig.WATCHFACES to l(R.string.daytess_watch_faces), BandConfig.APPS to l(R.string.daytess_apps)).forEach { (kind, title) ->
@@ -111,7 +112,6 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
                 }
             }
         }
-        if (!demo && status.alarmSlots > 0) HistoryAction(l(R.string.daytess_all_alarm_settings), l(R.string.daytess_more_band_features), R.drawable.band_nights_stay, colors) { configure(BandConfig.ALARMS) }
         if (status.connection != Connection.UNPAIRED) {
             Text(l(R.string.daytess_band_settings), style = MaterialTheme.typography.titleLarge)
             HistoryAction(l(R.string.daytess_display_and_gestures), l(R.string.daytess_brightness_wake_up_and_appearance), R.drawable.band_watch, colors) { openConfig(BandConfig.DISPLAY) }
@@ -175,6 +175,7 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
         HistoryAction(l(R.string.daytess_backup), l(R.string.daytess_save_to_a_file_or_restore), R.drawable.band_sync, colors) { configure(BandConfig.BACKUP) }
         if (status.connection == Connection.OFFLINE) TextButton(onClick = pair, shape = CircleShape) { Text(l(R.string.daytess_reconnect)) }
     }
+    if (alarmsOpen) BandAlarmsScreen(status, editable, state.syncMessage, dismiss = { alarmsOpen = false }, save = saveAlarm)
     if (languageSheet) HomeSheet(l(R.string.daytess_language), { languageSheet = false }) {
         val language = LocalLanguageControl.current
         listOf("default" to l(R.string.daytess_language_system), "ru" to "Русский", "en" to "English").forEach { (code, title) ->
@@ -190,7 +191,6 @@ internal fun DeviceScreen(state: BandScreenState, connect: () -> Unit, sync: () 
             }
         }
     }
-    demoConfig?.let { DemoBandConfiguration(it, applications = { configure(BandConfig.NOTIFICATION_APPS) }) { demoConfig = null } }
     library?.let { kind -> BandLibrary(kind, demo, editable, configure, dismiss = { library = null }) }
 }
 

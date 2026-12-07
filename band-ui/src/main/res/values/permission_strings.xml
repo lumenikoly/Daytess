@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daytess_permission_app_notifications">Daytess notifications</string>
+    <string name="daytess_permission_call_control">Call controls</string>
+    <string name="daytess_permission_background">Background access</string>
+    <string name="daytess_permission_location_summary">Share the phone’s GPS with the band during workouts.</string>
+    <string name="daytess_permission_dnd_summary">Manage the phone’s silent mode from the band.</string>
+    <string name="daytess_band_permissions">Permissions</string>
+    <string name="daytess_request_permission">Allow access</string>
+    <string name="daytess_permission_granted">Access granted</string>
+    <string name="daytess_permission_settings_hint">If the request does not appear, allow access in the phone settings.</string>
+    <string name="daytess_permission_settings">Settings</string>
+    <string name="daytess_permission_background_hint">In Permissions → Location, choose “Allow all the time” to share GPS with the band while the app is in the background.</string>
+    <string name="daytess_permission_unavailable">This access is unavailable on this phone. Other features will continue to work.</string>
+</resources>

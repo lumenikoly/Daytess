@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daytess_quiet_title">Не беспокоить</string>
+    <string name="daytess_quiet_intro">Пауза уведомлений и звонков на браслете</string>
+    <string name="daytess_quiet_now">Не беспокоить сейчас</string>
+    <string name="daytess_quiet_schedule">По расписанию</string>
+    <string name="daytess_quiet_from">С</string>
+    <string name="daytess_quiet_until">До</string>
+    <string name="daytess_quiet_all_day">Весь день</string>
+    <string name="daytess_quiet_follow_phone">Как «Не беспокоить» на телефоне</string>
+    <string name="daytess_phone_sound_toggle">Переключение звука с браслета</string>
+    <string name="daytess_phone_sound_vibrate">Звук ↔ Вибрация</string>
+    <string name="daytess_phone_sound_silent">Звук ↔ Без звука</string>
+    <string name="daytess_phone_vibrate_silent">Вибрация ↔ Без звука</string>
+</resources>

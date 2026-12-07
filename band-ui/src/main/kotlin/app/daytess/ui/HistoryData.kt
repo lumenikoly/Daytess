@@ -189,27 +189,87 @@ internal fun historyObservation(days: List<BandDay>, end: LocalDate, period: His
     }
 }
 
-internal data class HistoryPoint(val x: Float, val value: Long?, val label: String, val date: LocalDate? = null)
+internal data class HistoryPoint(
+    val x: Float,
+    val value: Long?,
+    val label: String,
+    val date: LocalDate? = null,
+    val epochSeconds: Long? = null,
+    val widthFraction: Float? = null,
+    val endEpochSeconds: Long? = null,
+)
+
+internal fun historyPointIndex(points: List<HistoryPoint>, fraction: Float): Int? {
+    val containing = points.indexOfFirst { point ->
+        point.widthFraction?.let { width ->
+            fraction >= point.x - width / 2 && fraction < point.x + width / 2
+        } ?: false
+    }
+    return if (containing >= 0) containing else points.indices.minByOrNull { abs(points[it].x - fraction) }
+}
+
+internal fun HistoryPoint.connectsTo(previous: HistoryPoint, period: HistoryPeriod): Boolean {
+    if (period != HistoryPeriod.DAY) return x - previous.x <= 1.01f / period.days
+    val currentStamp = epochSeconds ?: return false
+    val previousStamp = previous.epochSeconds ?: return false
+    return currentStamp - previousStamp in 0L..600L
+}
+
+internal fun historyDayTicks(date: LocalDate, zone: ZoneId): List<Pair<Float, String>> {
+    val start = date.atStartOfDay(zone).toEpochSecond()
+    val end = date.plusDays(1).atStartOfDay(zone).toEpochSecond()
+    return (0..4).map { tick ->
+        val stamp = if (tick == 4) end else date.atTime(tick * 6, 0).atZone(zone).toEpochSecond()
+        ((stamp - start).toFloat() / (end - start)) to "%02d".format(tick * 6)
+    }
+}
+
+internal fun historyStepPoints(day: BandDay, untilMillis: Long = Long.MAX_VALUE): List<HistoryPoint> {
+    val zone = ZoneId.of(day.zoneId)
+    val start = day.date.atStartOfDay(zone).toEpochSecond()
+    val end = day.date.plusDays(1).atStartOfDay(zone).toEpochSecond()
+    val rules = zone.rules
+    val boundaries = sortedSetOf(start, end)
+    for (hour in 0..23) {
+        val local = day.date.atTime(hour, 0)
+        for (offset in rules.getValidOffsets(local)) {
+            val stamp = local.toEpochSecond(offset)
+            if (stamp in start until end) boundaries += stamp
+        }
+    }
+    // A non-hour clock change also starts a partial-hour bucket.
+    var transition = rules.nextTransition(Instant.ofEpochSecond(start))
+    while (transition != null && transition.instant.epochSecond < end) {
+        boundaries += transition.instant.epochSecond
+        transition = rules.nextTransition(transition.instant)
+    }
+
+    val intervals = day.intervals.filter {
+        it.steps >= 0 && it.epochSeconds in start until end && it.epochSeconds * 1000 < untilMillis
+    }
+        .sortedBy { it.epochSeconds }
+    val span = (end - start).toFloat()
+    var index = 0
+    return boundaries.zipWithNext { from, until ->
+        var steps: Long? = null
+        while (index < intervals.size && intervals[index].epochSeconds < until) {
+            steps = (steps ?: 0L) + intervals[index].steps
+            index++
+        }
+        val length = (until - from).toFloat()
+        HistoryPoint((from - start + length / 2) / span, steps, "${time(from, zone)} — ${time(until, zone)}",
+            epochSeconds = from, widthFraction = length / span, endEpochSeconds = until)
+    }
+}
 
 internal fun historyDayPoints(day: BandDay, metric: Metric): List<HistoryPoint> {
+    if (metric == Metric.STEPS) return historyStepPoints(day)
     val zone = ZoneId.of(day.zoneId)
-    val start = day.date.atStartOfDay(zone)
-    val end = day.date.plusDays(1).atStartOfDay(zone)
-    val span = (end.toEpochSecond() - start.toEpochSecond()).toFloat()
-    if (metric == Metric.STEPS) {
-        val byHour = hourlySteps(day.intervals, zone).associateBy { it.epochSeconds }
-        val points = mutableListOf<HistoryPoint>()
-        var hour = start
-        while (hour < end) {
-            val stamp = hour.toEpochSecond()
-            points += HistoryPoint((stamp - start.toEpochSecond() + 1800) / span,
-                byHour[stamp]?.steps?.toLong(), "%02d:00 — %02d:00".format(hour.hour, hour.plusHours(1).hour))
-            hour = hour.plusHours(1)
-        }
-        return points
-    }
-    return historySamples(day, metric).filter { it.epochSeconds in start.toEpochSecond() until end.toEpochSecond() }.map {
-        HistoryPoint((it.epochSeconds - start.toEpochSecond()) / span, it.value.toLong(),
-            Instant.ofEpochSecond(it.epochSeconds).atZone(zone).toLocalTime().toString().take(5))
+    val start = day.date.atStartOfDay(zone).toEpochSecond()
+    val end = day.date.plusDays(1).atStartOfDay(zone).toEpochSecond()
+    val span = (end - start).toFloat()
+    return historySamples(day, metric).map {
+        HistoryPoint((it.epochSeconds - start) / span, it.value.toLong(),
+            time(it.epochSeconds, zone), epochSeconds = it.epochSeconds)
     }
 }

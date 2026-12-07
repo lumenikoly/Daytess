@@ -60,6 +60,8 @@ class BandViewModel(private val repository: BandRepository) : ViewModel() {
         return days
     }
 
+    suspend fun workoutPulse(workout: Workout): List<Pulse> = repository.workoutPulse(workout)
+
     fun read(date: LocalDate) {
         reading?.cancel()
         mutable.update { it.copy(through = date, loading = true, error = null,

@@ -15,7 +15,7 @@ fun pairingKey(input: String): String? =
     input.trim().removePrefix("0x").takeIf(hexKey::matches)
 
 enum class BandSetting { SLEEP_MONITORING, STRESS_MONITORING, MOVE_REMINDERS, STRESS_REMINDERS }
-enum class BandConfig { CALLS, BACKUP, NOTIFICATION_APPS, DISPLAY, HEALTH, QUIET, NOTIFICATIONS, ALARMS, ALL, WATCHFACES, APPS, INSTALL_WATCHFACE, INSTALL_APP }
+enum class BandConfig { CALLS, BACKUP, NOTIFICATION_APPS, DISPLAY, HEALTH, QUIET, NOTIFICATIONS, ALL, WATCHFACES, APPS, INSTALL_WATCHFACE, INSTALL_APP }
 data class BandAlarm(val slot: Int, val hour: Int, val minute: Int, val days: Int = 0,
                      val enabled: Boolean = true, val smart: Boolean = false)
 
@@ -44,10 +44,14 @@ data class BandStatus(
 data class Pulse(val epochSeconds: Long, val bpm: Int)
 data class StepInterval(val epochSeconds: Long, val steps: Int)
 
-/** Epoch-based keys keep both occurrences of a repeated local hour during a DST change. */
+/** Epoch-based keys keep repeated hours distinct, including partial hours after an offset change. */
 fun hourlySteps(samples: Iterable<StepInterval>, zone: ZoneId): List<StepInterval> =
     samples.filter { it.steps >= 0 }.groupBy {
-        Instant.ofEpochSecond(it.epochSeconds).atZone(zone).truncatedTo(ChronoUnit.HOURS).toEpochSecond()
+        val instant = Instant.ofEpochSecond(it.epochSeconds)
+        val local = instant.atZone(zone)
+        val clockHour = local.toLocalDateTime().truncatedTo(ChronoUnit.HOURS).toEpochSecond(local.offset)
+        val offsetChange = zone.rules.previousTransition(instant.plusNanos(1))?.instant?.epochSecond
+        maxOf(clockHour, offsetChange ?: clockHour)
     }.toSortedMap().map { (hour, values) -> StepInterval(hour, values.sumOf { it.steps }) }
 enum class SleepPhase { DEEP, LIGHT, REM, AWAKE }
 data class StageInterval(val startMillis: Long, val endMillis: Long, val awake: Boolean, val phase: SleepPhase? = null)
@@ -63,6 +67,9 @@ data class Measurement(val epochSeconds: Long, val value: Int)
 data class Workout(
     val startMillis: Long, val endMillis: Long, val sport: String,
     val meters: Double?, val kcal: Int?, val averagePulse: Int?,
+    val source: String? = null,
+    val summaryId: Long? = null,
+    val zoneId: String? = null,
 )
 
 data class DailyGoals(val steps: Int, val kcal: Int, val standing: Int) {
@@ -115,6 +122,8 @@ interface BandRepository {
     fun saveGoals(goals: DailyGoals)
     fun status(): BandStatus
     suspend fun history(through: LocalDate): List<BandDay>
+    /** Recorded workout track readings, when the source provides them. */
+    suspend fun workoutPulse(workout: Workout): List<Pulse> = emptyList()
     fun connect()
     fun sync()
     fun find(start: Boolean)

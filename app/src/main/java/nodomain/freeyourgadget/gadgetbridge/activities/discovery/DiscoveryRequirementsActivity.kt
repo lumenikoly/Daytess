@@ -111,17 +111,18 @@ class DiscoveryRequirementsActivity : AbstractGBActivity() {
                 icon = R.drawable.ic_shield,
                 title = R.string.first_start_permissions_title,
                 text = R.string.discovery_requirements_permissions_text,
-                primary = if (permissionsPermanentlyDenied) {
+                primary = R.string.first_start_permissions_request_button to {
+                    permissionsLauncher.launch(DiscoveryRequirements.permissions.toTypedArray())
+                },
+                // Closing a permission dialog can also return false without a rationale.
+                // Keep the system request available and offer settings as a separate action.
+                secondary = if (permissionsPermanentlyDenied) {
                     R.string.contact_picker_open_settings to {
                         openSettings(
                             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())
                         )
                     }
-                } else {
-                    R.string.first_start_permissions_request_button to {
-                        permissionsLauncher.launch(DiscoveryRequirements.permissions.toTypedArray())
-                    }
-                },
+                } else null,
             )
 
             Requirement.LOCATION_ENABLED -> show(

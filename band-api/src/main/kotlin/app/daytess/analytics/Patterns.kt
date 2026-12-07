@@ -31,34 +31,57 @@ private fun correlation(x: List<Double>, y: List<Double>): Double? {
     return x.indices.sumOf { (x[it] - mx) * (y[it] - my) } / denominator
 }
 
-private fun association(kind: String, pairs: List<Pair<Double, Double>>): Association? {
+private data class DatedPatternPair(val date: LocalDate, val x: Double, val y: Double)
+
+private fun spearman(x: List<Double>, y: List<Double>): Double? = correlation(ranks(x), ranks(y))
+
+private fun association(kind: String, pairs: List<DatedPatternPair>): Association? {
     if (pairs.size < 28) return null
-    val x = ranks(pairs.map { it.first })
-    val y = ranks(pairs.map { it.second })
+    val valuesX = pairs.map { it.x }
+    val valuesY = pairs.map { it.y }
+    val x = ranks(valuesX)
+    val y = ranks(valuesY)
     val rho = correlation(x, y) ?: return null
     val half = x.size / 2
-    val first = correlation(x.take(half), y.take(half)) ?: return null
-    val second = correlation(x.drop(half), y.drop(half)) ?: return null
+    val first = spearman(valuesX.take(half), valuesY.take(half)) ?: return null
+    val second = spearman(valuesX.drop(half), valuesY.drop(half)) ?: return null
     if (first * rho <= 0 || second * rho <= 0) return null
     val random = Random(kind.hashCode().toLong())
-    val blocks = x.indices.chunked(7)
+    // Keep calendar weeks intact, including their missing days. Only exchange weeks
+    // with the same observed weekdays: Monday must never be compared with Sunday
+    // merely because missing observations were removed from the series.
+    val weeks = pairs.indices.groupBy { index ->
+        val date = pairs[index].date
+        date.minusDays(date.dayOfWeek.value - 1L)
+    }.values.toList()
+    val strata = weeks.groupBy { week -> week.map { pairs[it].date.dayOfWeek.value } }.values
     var extreme = 0
     val bootstrap = mutableListOf<Double>()
     repeat(499) {
-        val permuted = blocks.shuffled(random).flatten()
+        val permuted = x.indices.toMutableList()
+        val indices = mutableListOf<Int>()
+        strata.forEach { blocks ->
+            blocks.zip(blocks.shuffled(random)).forEach { (target, source) ->
+                target.zip(source).forEach { (to, from) -> permuted[to] = from }
+            }
+            repeat(blocks.size) { indices += blocks[random.nextInt(blocks.size)] }
+        }
         val shuffled = correlation(x, permuted.map(y::get)) ?: 0.0
-        if (abs(shuffled) >= abs(rho)) extreme++
-        val indices = blocks.flatMap { blocks[random.nextInt(blocks.size)] }
-        correlation(indices.map(x::get), indices.map(y::get))?.let(bootstrap::add)
+        if (abs(shuffled) >= abs(rho) - 1e-12) extreme++
+        // A bootstrap sample changes multiplicities and ties, so recompute ranks.
+        spearman(indices.map(valuesX::get), indices.map(valuesY::get))?.let(bootstrap::add)
     }
     if (bootstrap.size < 400) return null
     bootstrap.sort()
     return Association(kind, pairs.size, rho, bootstrap.quantile(.025), bootstrap.quantile(.975), (extreme + 1) / 500.0)
 }
 
-fun patternPairs(kind: String, days: List<PatternDay>): List<Pair<Double, Double>> {
-    val dates = days.associateBy { it.date }
-    return days.sortedBy { it.date }.mapNotNull { d ->
+private fun datedPatternPairs(kind: String, days: List<PatternDay>): List<DatedPatternPair> {
+    // An exact duplicate is one observation; conflicting versions are unknown.
+    val dates = days.groupBy { it.date }.mapNotNull { (date, rows) ->
+        rows.distinct().singleOrNull()?.let { date to it }
+    }.toMap()
+    return dates.values.sortedBy { it.date }.mapNotNull { d ->
         val next = dates[d.date.plusDays(1)]
         val previous = dates[d.date.minusDays(1)]
         val (x, y) = when (kind) {
@@ -78,9 +101,12 @@ fun patternPairs(kind: String, days: List<PatternDay>): List<Pair<Double, Double
                 d.tags?.let { if (it.containsAll(required)) 1.0 else 0.0 } to next?.sleep
             }
         }
-        if (x != null && y != null) x to y else null
+        if (x != null && y != null && x.isFinite() && y.isFinite()) DatedPatternPair(d.date, x, y) else null
     }
 }
+
+fun patternPairs(kind: String, days: List<PatternDay>): List<Pair<Double, Double>> =
+    datedPatternPairs(kind, days).map { it.x to it.y }
 
 fun associations(days: List<PatternDay>): List<Association> {
     val frequent = days.flatMap { it.tags.orEmpty() }.groupingBy { it }.eachCount().filterValues { it >= 10 }
@@ -90,8 +116,8 @@ fun associations(days: List<PatternDay>): List<Association> {
         "wake_steps", "workout_pulse", "workout_sleep", "evening_onset", "stress_steps", "regular_energy") +
         (frequent + combinations).map { "tag:$it" }
     val tests = kinds.map { kind ->
-        val pairs = patternPairs(kind, days)
-        if (kind.startsWith("tag:") && (pairs.count { it.first == 0.0 } < 10 || pairs.count { it.first == 1.0 } < 10)) null
+        val pairs = datedPatternPairs(kind, days)
+        if (kind.startsWith("tag:") && (pairs.count { it.x == 0.0 } < 10 || pairs.count { it.x == 1.0 } < 10)) null
         else association(kind, pairs)
     }
     val ranked = tests.filterNotNull().sortedBy { it.p }

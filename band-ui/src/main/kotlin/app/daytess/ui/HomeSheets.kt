@@ -105,6 +105,7 @@ internal fun HomeMetricSheet(state: BandScreenState, metric: Metric, dismiss: ()
                 Text(if (state.loading) l(R.string.daytess_getting_data) else l(R.string.daytess_no_data_for_this_day),
                     style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
+                val zone = ZoneId.of(day.zoneId)
                 val unit = when (metric) {
                     Metric.STEPS -> l(R.string.daytess_steps_per_day)
                     Metric.ENERGY -> l(R.string.daytess_active_kcal)
@@ -126,13 +127,13 @@ internal fun HomeMetricSheet(state: BandScreenState, metric: Metric, dismiss: ()
                     Text(unit, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 samples.lastOrNull()?.let { last ->
-                    Text(l(R.string.daytess_latest_reading_0333) + time(last.epochSeconds),
+                    Text(l(R.string.daytess_latest_reading_0333) + time(last.epochSeconds, zone),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 HomeMetricInsight(state, metric)
                 when (metric) {
                     Metric.STEPS -> {
-                        if (!day?.intervals.isNullOrEmpty()) StepBars(day.intervals, barHeight = 88.dp)
+                        if (day.intervals.isNotEmpty()) StepBars(day, barHeight = 88.dp)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             HomeFact(l(R.string.daytess_distance), day.distanceKm?.let(::kilometers) ?: "—", Modifier.weight(1f))
                             HomeFact(l(R.string.daytess_calories_0334), day.kcal?.let { l(R.string.daytess_text_1_kcal, it) } ?: "—", Modifier.weight(1f)) { selectMetric(Metric.ENERGY) }
@@ -140,11 +141,11 @@ internal fun HomeMetricSheet(state: BandScreenState, metric: Metric, dismiss: ()
                         }
                         TextButton(onClick = editGoals, shape = CircleShape) { Text(l(R.string.daytess_edit_goals)) }
                     }
-                    Metric.SLEEP -> day.nights.forEach { HomeNightDetails(it) }
+                    Metric.SLEEP -> day.nights.forEach { HomeNightDetails(it, zone) }
                     Metric.PULSE, Metric.OXYGEN, Metric.STRESS -> {
                         if (samples.isNotEmpty()) {
                             SamplePlot(samples, metric.category(), dotsOnly = metric == Metric.OXYGEN, bars = metric == Metric.STRESS,
-                                interactive = true, height = 120.dp)
+                                interactive = true, height = 120.dp, zone = zone)
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 HomeFact(l(R.string.daytess_minimum), samples.minOf { it.value }.toString(), Modifier.weight(1f))
                                 HomeFact(l(R.string.daytess_maximum), samples.maxOf { it.value }.toString(), Modifier.weight(1f))
@@ -166,7 +167,6 @@ internal fun HomeMetricSheet(state: BandScreenState, metric: Metric, dismiss: ()
         }
         if (metric == Metric.PULSE) PulseContext(visibleDays, state.through, if (week) HistoryPeriod.WEEK else HistoryPeriod.DAY)
         if (metric == Metric.SLEEP) SleepRhythm(visibleDays.filter { travelScope.includes(it) }, state.through, HistoryPeriod.WEEK)
-        if (!week) RecordCoverage(state.days, state.through, metric, HistoryPeriod.DAY)
         Button(onClick = { openHistory(metric, week) }, shape = CircleShape, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
             colors = ButtonDefaults.buttonColors(containerColor = colors.surface, contentColor = colors.text)) {
             Text(l(R.string.daytess_open_statistics))
@@ -201,11 +201,11 @@ private fun HomeFact(label: String, value: String, modifier: Modifier = Modifier
 }
 
 @Composable
-internal fun HomeNightSheet(night: Night, dismiss: () -> Unit,
+internal fun HomeNightSheet(night: Night, zone: ZoneId, dismiss: () -> Unit,
                             pulse: app.daytess.analytics.Distribution? = null, history: (() -> Unit)? = null) {
     HomeSheet(l(R.string.daytess_sleep), dismiss) {
         Text(duration(night.sleepMinutes), style = MaterialTheme.typography.displaySmall)
-        HomeNightDetails(night)
+        HomeNightDetails(night, zone)
         if (night.stages.isNotEmpty()) {
             val awakenings = night.stages.zipWithNext().count { (before, after) -> !before.awake && after.awake }
             Text(l(R.string.daytess_awake_1, awakenings), style = MaterialTheme.typography.bodySmall,
@@ -223,8 +223,8 @@ internal fun HomeNightSheet(night: Night, dismiss: () -> Unit,
 }
 
 @Composable
-private fun HomeNightDetails(night: Night) {
-    Text(time(night.startMillis / 1000) + " — " + time(night.endMillis / 1000),
+private fun HomeNightDetails(night: Night, zone: ZoneId) {
+    Text(time(night.startMillis / 1000, zone) + " — " + time(night.endMillis / 1000, zone),
         style = MaterialTheme.typography.labelLarge)
     HomeSleepRibbon(night)
     val phaseColors = sleepPhaseColors()

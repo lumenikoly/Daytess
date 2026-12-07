@@ -70,7 +70,6 @@ internal fun ProfilePanel(state: BandScreenState, metric: Metric, initiallyExpan
                 val label = if (comparable == null) l(R.string.daytess_median) else date.format(dateText)
                 IntervalPlot(result.low, result.high, point, "${label} · ${value(point)}", color = colors.accent)
                 Text("●  ${label} · ${value(point)}", style = MaterialTheme.typography.labelLarge)
-                Text(l(R.string.daytess_changes_over_time), style = MaterialTheme.typography.titleSmall)
                 ReferenceRibbon(history, result, colors)
                 WeekBalance(result, metric)
                 Text(stringResource(R.string.analytics_daily_coverage, count, window),

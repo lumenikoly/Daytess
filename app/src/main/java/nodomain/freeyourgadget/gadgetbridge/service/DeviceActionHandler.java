@@ -69,6 +69,7 @@ public class DeviceActionHandler {
                 device.sendDeviceUpdateIntent(context, GBDevice.DeviceUpdateSubject.NOTHING);
                 break;
             case ACTION_NOTIFICATION: {
+                if (nodomain.freeyourgadget.gadgetbridge.util.DaytessNotificationQuietHours.isActive(context)) break;
                 final NotificationSpec notificationSpec = intentCopy.getParcelableExtra(EXTRA_NOTIFICATION_SPEC);
                 if (notificationSpec != null) {
                 if (notificationSpec.getType() == NotificationType.GENERIC_SMS && notificationSpec.getPhoneNumber() != null) {
@@ -149,6 +150,8 @@ public class DeviceActionHandler {
             case ACTION_CALLSTATE:
                 final CallSpec callSpec = intentCopy.getParcelableExtra(EXTRA_CALL_SPEC);
                 if (callSpec != null) {
+                    if ((callSpec.getCommand() == CallSpec.CALL_INCOMING || callSpec.getCommand() == CallSpec.CALL_OUTGOING)
+                            && nodomain.freeyourgadget.gadgetbridge.util.DaytessNotificationQuietHours.isActive(context)) break;
                     deviceSupport.onSetCallState(callSpec.transliterated(deviceSupport, transliterator));
                 } else {
                     deviceSupport.onSetCallState(callSpec);

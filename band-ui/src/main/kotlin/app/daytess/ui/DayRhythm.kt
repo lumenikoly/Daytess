@@ -22,16 +22,14 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-private enum class DayMoment { SLEEP, MOVEMENT, TRAINING }
-private data class DaySpan(val start: Long, val end: Long, val kind: DayMoment)
+internal enum class DayMoment { SLEEP, MOVEMENT, TRAINING }
+internal data class DaySpan(val start: Long, val end: Long, val kind: DayMoment)
 
 /** Step records indicate movement within an hour, never its exact duration. */
-private fun daySpans(day: BandDay, until: Long): List<DaySpan> {
-    val zone = ZoneId.of(day.zoneId)
-    val movement = hourlySteps(day.intervals.filter { it.epochSeconds * 1000 < until }, zone)
-        .filter { it.steps > 0 }.map { hour ->
-            val start = Instant.ofEpochSecond(hour.epochSeconds).atZone(zone)
-            DaySpan(hour.epochSeconds * 1000, start.plusHours(1).toInstant().toEpochMilli(), DayMoment.MOVEMENT)
+internal fun daySpans(day: BandDay, until: Long): List<DaySpan> {
+    val movement = historyStepPoints(day, until)
+        .filter { (it.value ?: 0L) > 0L }.map { hour ->
+            DaySpan(checkNotNull(hour.epochSeconds) * 1000, checkNotNull(hour.endEpochSeconds) * 1000, DayMoment.MOVEMENT)
         }
     val sleep = day.timelineNights.flatMap { night ->
         if (night.stages.isEmpty()) listOf(DaySpan(night.startMillis, night.endMillis, DayMoment.SLEEP))

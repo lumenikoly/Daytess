@@ -69,7 +69,7 @@
     <string name="daytess_every_5_minutes" formatted="false">"Every 5 minutes"</string>
     <string name="daytess_every_10_minutes" formatted="false">"Every 10 minutes"</string>
     <string name="daytess_every_30_minutes" formatted="false">"Every 30 minutes"</string>
-    <string name="daytess_track_oxygen_during_sleep" formatted="false">"Track oxygen during sleep"</string>
+    <string name="daytess_track_oxygen_during_sleep" formatted="false">"Measure SpO₂ during sleep"</string>
     <string name="daytess_detect_workouts" formatted="false">"Detect workouts"</string>
     <string name="daytess_advanced_breathing_monitoring" formatted="false">"Advanced breathing monitoring"</string>
     <string name="daytess_everyday_settings" formatted="false">"Everyday settings"</string>
@@ -186,7 +186,7 @@
     <string name="daytess_daily_total" formatted="false">"Daily total: "</string>
     <string name="daytess_higher" formatted="false">"higher"</string>
     <string name="daytess_lower" formatted="false">"lower"</string>
-    <string name="daytess_about_the_same_as_usual" formatted="false">"About the same as usual"</string>
+    <string name="daytess_about_the_same_as_usual" formatted="false">"No notable difference"</string>
     <string name="daytess_more" formatted="false">"More"</string>
     <string name="daytess_less" formatted="false">"Less"</string>
     <string name="daytess_text_1_than_usual">"%1$s than usual"</string>
@@ -246,31 +246,31 @@
     <string name="daytess_days_recorded" formatted="false">"Days recorded"</string>
     <string name="daytess_text_1_of_2">"%1$s of %2$s"</string>
     <string name="daytess_daily_goal_1_2">"Daily goal: %1$s %2$s"</string>
-    <string name="daytess_your_usual_range" formatted="false">"Your usual range"</string>
+    <string name="daytess_your_usual_range" formatted="false">"Personal range"</string>
     <string name="daytess_not_enough_data_to_compare_yet" formatted="false">"Not enough data to compare yet"</string>
     <string name="daytess_patterns" formatted="false">"Patterns"</string>
     <string name="daytess_connections_between_sleep_and_activity" formatted="false">"Connections between sleep and activity"</string>
-    <string name="daytess_oxygen" formatted="false">"Oxygen"</string>
+    <string name="daytess_oxygen" formatted="false">"SpO₂"</string>
     <string name="daytess_previous_period" formatted="false">"Previous period"</string>
     <string name="daytess_next_period" formatted="false">"Next period"</string>
     <string name="daytess_a_new_day_after_a_night_of_sleep" formatted="false">"A new day after a night of sleep"</string>
-    <string name="daytess_less_sleep_than_usual_take_the_morning_slowly" formatted="false">"Less sleep than usual. Take the morning slowly"</string>
-    <string name="daytess_a_little_more_time_for_sleep_last_night" formatted="false">"A little more time for sleep last night"</string>
-    <string name="daytess_about_as_much_sleep_as_usual" formatted="false">"About as much sleep as usual"</string>
-    <string name="daytess_more_tension_than_usual_time_for_a_break" formatted="false">"More tension than usual. Time for a break"</string>
-    <string name="daytess_more_tension_than_usual_a_short_break_may_help" formatted="false">"More tension than usual. A short break may help"</string>
-    <string name="daytess_step_goal_reached_time_to_rest" formatted="false">"Step goal reached. Time to rest"</string>
-    <string name="daytess_last_night_was_short_an_earlier_bedtime_could_help" formatted="false">"Last night was short. An earlier bedtime could help"</string>
+    <string name="daytess_less_sleep_than_usual_take_the_morning_slowly" formatted="false">"Less sleep than usual"</string>
+    <string name="daytess_a_little_more_time_for_sleep_last_night" formatted="false">"More sleep than usual"</string>
+    <string name="daytess_about_as_much_sleep_as_usual" formatted="false">"Sleep duration is close to usual"</string>
+    <string name="daytess_more_tension_than_usual_time_for_a_break" formatted="false">"Stress readings are higher than usual for this time"</string>
+    <string name="daytess_more_tension_than_usual_a_short_break_may_help" formatted="false">"Stress readings are higher than usual for this time"</string>
+    <string name="daytess_step_goal_reached_time_to_rest" formatted="false">"Step goal reached"</string>
+    <string name="daytess_last_night_was_short_an_earlier_bedtime_could_help" formatted="false">"Less sleep than usual last night"</string>
     <string name="daytess_the_day_is_behind_you_time_to_slow_down" formatted="false">"The day is behind you. Time to slow down"</string>
-    <string name="daytess_step_goal_reached_a_good_time_to_rest" formatted="false">"Step goal reached. A good time to rest"</string>
-    <string name="daytess_today_s_step_goal_is_already_reached" formatted="false">"Today\'s step goal is already reached"</string>
-    <string name="daytess_more_movement_today_time_to_slow_down" formatted="false">"More movement today. Time to slow down"</string>
-    <string name="daytess_more_movement_than_usual_by_this_time" formatted="false">"More movement than usual by this time"</string>
-    <string name="daytess_less_movement_today_how_about_a_short_walk" formatted="false">"Less movement today. How about a short walk?"</string>
-    <string name="daytess_a_little_less_movement_than_usual_time_for_a_walk" formatted="false">"A little less movement than usual. Time for a walk?"</string>
-    <string name="daytess_today_at_your_usual_pace" formatted="false">"Today, at your usual pace"</string>
-    <string name="daytess_moving_at_your_usual_pace" formatted="false">"Moving at your usual pace"</string>
-    <string name="daytess_calmer_than_usual_at_this_time" formatted="false">"Calmer than usual at this time"</string>
+    <string name="daytess_step_goal_reached_a_good_time_to_rest" formatted="false">"Step goal reached"</string>
+    <string name="daytess_today_s_step_goal_is_already_reached" formatted="false">"Step goal reached"</string>
+    <string name="daytess_more_movement_today_time_to_slow_down" formatted="false">"More steps than usual by this time"</string>
+    <string name="daytess_more_movement_than_usual_by_this_time" formatted="false">"More steps than usual by this time"</string>
+    <string name="daytess_less_movement_today_how_about_a_short_walk" formatted="false">"Fewer steps than usual by this time"</string>
+    <string name="daytess_a_little_less_movement_than_usual_time_for_a_walk" formatted="false">"Fewer steps than usual by this time"</string>
+    <string name="daytess_today_at_your_usual_pace" formatted="false">"Step count is close to usual for this time"</string>
+    <string name="daytess_moving_at_your_usual_pace" formatted="false">"Step count is close to usual for this time"</string>
+    <string name="daytess_calmer_than_usual_at_this_time" formatted="false">"Stress readings are lower than usual for this time"</string>
     <string name="daytess_previous_years" formatted="false">"Previous years"</string>
     <string name="daytess_previous_month" formatted="false">"Previous month"</string>
     <string name="daytess_next_years" formatted="false">"Next years"</string>
@@ -297,34 +297,34 @@
     <string name="daytess_stress" formatted="false">"Stress"</string>
     <string name="daytess_out_of_100_0297" formatted="false">"out of 100 · "</string>
     <string name="daytess_daily_average_0298" formatted="false">"Daily average"</string>
-    <string name="daytess_blood_oxygen" formatted="false">"Blood oxygen"</string>
+    <string name="daytess_blood_oxygen" formatted="false">"Blood oxygen saturation"</string>
     <string name="daytess_sleep_stages_and_awakenings_during_the_night" formatted="false">"Sleep stages and awakenings during the night"</string>
-    <string name="daytess_based_on_previous_nights" formatted="false">"Based on previous nights"</string>
+    <string name="daytess_based_on_previous_nights" formatted="false">"Previous nights"</string>
     <string name="daytess_steps_by_02d_00_on_previous_days" formatted="false">"Steps by %02d:00 on previous days"</string>
-    <string name="daytess_usually_at_02d_02d_02d_02d" formatted="false">"Usually at %02d:%02d–%02d:%02d"</string>
+    <string name="daytess_usually_at_02d_02d_02d_02d" formatted="false">"Previous days: %02d:%02d–%02d:%02d"</string>
     <string name="daytess_more_sleep_than_usual" formatted="false">"More sleep than usual"</string>
     <string name="daytess_less_sleep_than_usual_0305" formatted="false">"Less sleep than usual"</string>
-    <string name="daytess_sleep_as_usual" formatted="false">"Sleep as usual"</string>
+    <string name="daytess_sleep_as_usual" formatted="false">"Sleep duration is close to usual"</string>
     <string name="daytess_more_steps_than_usual" formatted="false">"More steps than usual"</string>
     <string name="daytess_fewer_steps_than_usual" formatted="false">"Fewer steps than usual"</string>
-    <string name="daytess_at_your_usual_pace" formatted="false">"At your usual pace"</string>
-    <string name="daytess_stress_above_usual" formatted="false">"Stress above usual"</string>
-    <string name="daytess_stress_below_usual" formatted="false">"Stress below usual"</string>
-    <string name="daytess_stress_as_usual" formatted="false">"Stress as usual"</string>
-    <string name="daytess_heart_rate_above_usual" formatted="false">"Heart rate above usual"</string>
-    <string name="daytess_heart_rate_below_usual" formatted="false">"Heart rate below usual"</string>
-    <string name="daytess_heart_rate_as_usual" formatted="false">"Heart rate as usual"</string>
-    <string name="daytess_oxygen_above_usual" formatted="false">"Oxygen above usual"</string>
-    <string name="daytess_oxygen_below_usual" formatted="false">"Oxygen below usual"</string>
-    <string name="daytess_oxygen_as_usual" formatted="false">"Oxygen as usual"</string>
+    <string name="daytess_at_your_usual_pace" formatted="false">"Step count is close to usual"</string>
+    <string name="daytess_stress_above_usual" formatted="false">"Stress readings are higher than usual"</string>
+    <string name="daytess_stress_below_usual" formatted="false">"Stress readings are lower than usual"</string>
+    <string name="daytess_stress_as_usual" formatted="false">"Stress readings are close to usual"</string>
+    <string name="daytess_heart_rate_above_usual" formatted="false">"Heart rate is higher than usual"</string>
+    <string name="daytess_heart_rate_below_usual" formatted="false">"Heart rate is lower than usual"</string>
+    <string name="daytess_heart_rate_as_usual" formatted="false">"Heart rate is close to usual"</string>
+    <string name="daytess_oxygen_above_usual" formatted="false">"SpO₂ is higher than usual"</string>
+    <string name="daytess_oxygen_below_usual" formatted="false">"SpO₂ is lower than usual"</string>
+    <string name="daytess_oxygen_as_usual" formatted="false">"SpO₂ is close to usual"</string>
     <string name="daytess_text_1_bpm">"%1$s bpm"</string>
     <string name="daytess_text_1_out_of_100">"%1$s out of 100"</string>
     <string name="daytess_text_1_2_bpm">"%1$s–%2$s bpm"</string>
     <string name="daytess_text_1_2_out_of_100">"%1$s–%2$s out of 100"</string>
     <string name="daytess_by_this_time" formatted="false">"By this time"</string>
     <string name="daytess_latest_reading" formatted="false">"Latest reading"</string>
-    <string name="daytess_typical_reading_this_hour" formatted="false">"Typical reading this hour"</string>
-    <string name="daytess_usual_range" formatted="false">"Usual range"</string>
+    <string name="daytess_typical_reading_this_hour" formatted="false">"Median for this period"</string>
+    <string name="daytess_usual_range" formatted="false">"Personal range"</string>
     <string name="daytess_close" formatted="false">"Close"</string>
     <string name="daytess_getting_data" formatted="false">"Getting data…"</string>
     <string name="daytess_steps_per_day" formatted="false">"steps per day"</string>
@@ -406,21 +406,21 @@
     <string name="daytess_could_not_load_history_0405" formatted="false">"Could not load history"</string>
     <string name="daytess_try_again_0406" formatted="false">"Try again"</string>
     <string name="daytess_no_patterns_yet" formatted="false">"No patterns yet"</string>
-    <string name="daytess_keep_wearing_your_band_to_build_up_data_for_comparison" formatted="false">"Keep wearing your band to build up data for comparison."</string>
+    <string name="daytess_keep_wearing_your_band_to_build_up_data_for_comparison" formatted="false">"Not enough data for comparison yet."</string>
     <string name="daytess_text_1_days_in_history">"%1$s days in history"</string>
     <string name="daytess_a_connection_does_not_mean_one_causes_the_other" formatted="false">"A connection does not mean one causes the other."</string>
     <string name="daytess_paired_observations_1_2_points_3">"Paired observations: %1$s, %2$s. Points: %3$s"</string>
     <string name="daytess_activity_is_gradually_increasing" formatted="false">"Activity is gradually increasing"</string>
     <string name="daytess_activity_is_gradually_decreasing" formatted="false">"Activity is gradually decreasing"</string>
-    <string name="daytess_more_time_for_sleep" formatted="false">"More time for sleep"</string>
-    <string name="daytess_less_time_for_sleep" formatted="false">"Less time for sleep"</string>
+    <string name="daytess_more_time_for_sleep" formatted="false">"Sleep duration increased"</string>
+    <string name="daytess_less_time_for_sleep" formatted="false">"Sleep duration decreased"</string>
     <string name="daytess_average_values_are_increasing" formatted="false">"Average values are increasing"</string>
     <string name="daytess_average_values_are_decreasing" formatted="false">"Average values are decreasing"</string>
-    <string name="daytess_your_usual_values" formatted="false">"Your usual values"</string>
-    <string name="daytess_below_your_usual_range" formatted="false">"Below your usual range"</string>
-    <string name="daytess_above_your_usual_range" formatted="false">"Above your usual range"</string>
-    <string name="daytess_within_your_usual_range" formatted="false">"Within your usual range"</string>
-    <string name="daytess_based_on_your_records_over_the_last_30_days" formatted="false">"Based on your records over the last 30 days"</string>
+    <string name="daytess_your_usual_values" formatted="false">"Personal readings"</string>
+    <string name="daytess_below_your_usual_range" formatted="false">"Below your personal range"</string>
+    <string name="daytess_above_your_usual_range" formatted="false">"Above your personal range"</string>
+    <string name="daytess_within_your_usual_range" formatted="false">"Within your personal range"</string>
+    <string name="daytess_based_on_your_records_over_the_last_30_days" formatted="false">"Last 30 days of readings"</string>
     <string name="daytess_daily_values_and_usual_range_days_recorded_1">"Daily values and usual range; days recorded: %1$s"</string>
     <string name="daytess_weekdays_and_weekends" formatted="false">"Weekdays and weekends"</string>
     <string name="daytess_weekdays_0425" formatted="false">"Weekdays"</string>
@@ -428,7 +428,7 @@
     <string name="daytess_at_rest_and_asleep" formatted="false">"At rest and asleep"</string>
     <string name="daytess_at_rest" formatted="false">"At rest"</string>
     <string name="daytess_asleep" formatted="false">"Asleep"</string>
-    <string name="daytess_bpm_typical_for_this_period" formatted="false">"bpm · typical for this period"</string>
+    <string name="daytess_bpm_typical_for_this_period" formatted="false">"bpm · median for this period"</string>
     <string name="daytess_text_1_d">"%1$s d"</string>
     <string name="daytess_median" formatted="false">"Median"</string>
     <string name="daytess_changes_over_time" formatted="false">"Changes over time"</string>
@@ -442,33 +442,30 @@
     <string name="daytess_text_1_nights">"%1$s nights"</string>
     <string name="daytess_usual_bedtime" formatted="false">"Usual bedtime"</string>
     <string name="daytess_usual_wake_up_time" formatted="false">"Usual wake-up time"</string>
-    <string name="daytess_readings_by_hour" formatted="false">"Readings by hour"</string>
-    <string name="daytess_with_gaps" formatted="false">"With gaps"</string>
-    <string name="daytess_readings_in_1_of_2_elapsed_hours_blank_areas_have_no_readings">"Readings in %1$s of %2$s elapsed hours; blank areas have no readings"</string>
     <string name="daytess_on" formatted="false">"On"</string>
     <string name="daytess_switch_to_light_theme" formatted="false">"Switch to light theme"</string>
     <string name="daytess_switch_to_dark_theme" formatted="false">"Switch to dark theme"</string>
-    <string name="daytess_heart_rate_during_the_session" formatted="false">"Heart rate during the session"</string>
+    <string name="daytess_heart_rate_during_the_session" formatted="false">"Workout heart rate"</string>
     <string name="daytess_heart_rate_zones" formatted="false">"Heart rate zones"</string>
     <string name="daytess_time_in_each_zone" formatted="false">"Time in each zone"</string>
     <string name="daytess_four_zone_boundaries_bpm" formatted="false">"Four zone boundaries, bpm"</string>
-    <string name="daytess_enter_your_thresholds_in_increasing_order_you_can_use_those_from" formatted="false">"Enter your thresholds in increasing order. You can use those from your training plan."</string>
+    <string name="daytess_enter_your_thresholds_in_increasing_order_you_can_use_those_from" formatted="false">"Enter thresholds in ascending order"</string>
     <string name="daytess_zone_1_boundary_bpm">"Zone %1$s boundary, bpm"</string>
     <string name="daytess_save_boundaries" formatted="false">"Save boundaries"</string>
     <string name="daytess_discard_changes" formatted="false">"Discard changes"</string>
     <string name="daytess_zone_1">"Zone %1$s"</string>
-    <string name="daytess_heart_rate_recorded_for_1_of_the_workout">"Heart rate recorded for %1$s%% of the workout"</string>
+    <string name="daytess_heart_rate_recorded_for_1_of_the_workout">"Heart rate data covers %1$s%% of the workout"</string>
     <string name="daytess_zone_based_load_0f" formatted="false">"Zone-based load · %.0f"</string>
-    <string name="daytess_more_frequent_heart_rate_readings_during_the_session_are_needed_t" formatted="false">"More frequent heart rate readings during the session are needed to calculate zones."</string>
+    <string name="daytess_more_frequent_heart_rate_readings_during_the_session_are_needed_t" formatted="false">"Too few heart rate readings to calculate zones"</string>
     <string name="daytess_edit_zone_boundaries" formatted="false">"Edit zone boundaries"</string>
-    <string name="daytess_no_heart_rate_readings_just_after_the_workout" formatted="false">"No heart rate readings just after the workout"</string>
+    <string name="daytess_no_heart_rate_readings_just_after_the_workout" formatted="false">"No heart rate data for recovery"</string>
     <string name="daytess_after_the_finish" formatted="false">"After the finish"</string>
     <string name="daytess_bpm_0465" formatted="false">" bpm"</string>
     <string name="daytess_not_enough_readings_at_the_finish_or_a_minute_later" formatted="false">"Not enough readings at the finish or a minute later"</string>
-    <string name="daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm">"Heart rate at the finish: %1$s; one minute later: %2$s bpm"</string>
-    <string name="daytess_at_the_finish" formatted="false">"At the finish"</string>
+    <string name="daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm">"Heart rate at the end: %1$s bpm. One minute later: %2$s bpm"</string>
+    <string name="daytess_at_the_finish" formatted="false">"At workout end"</string>
     <string name="daytess_after_1_min" formatted="false">"After ≈1 min"</string>
-    <string name="daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it" formatted="false">"Not enough readings at the end of the workout or just after it"</string>
+    <string name="daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it" formatted="false">"Both readings are needed to measure recovery"</string>
     <string name="daytess_other" formatted="false">"Other"</string>
     <string name="daytess_time_by_sport" formatted="false">"Time by sport"</string>
     <string name="daytess_text_1_s">"%1$s s"</string>
@@ -665,22 +662,22 @@
     <string name="daytess_resume" formatted="false">"Resume"</string>
     <string name="daytess_start_0665" formatted="false">"Start"</string>
     <string name="daytess_sleep_timing" formatted="false">"Sleep timing"</string>
-    <string name="daytess_try_an_earlier_bedtime" formatted="false">"Try an earlier bedtime"</string>
-    <string name="daytess_keep_a_regular_bedtime" formatted="false">"Keep a regular bedtime"</string>
-    <string name="daytess_try_short_walks" formatted="false">"Try short walks"</string>
-    <string name="daytess_make_time_to_rest" formatted="false">"Make time to rest"</string>
-    <string name="daytess_pay_attention_to_how_you_feel" formatted="false">"Pay attention to how you feel"</string>
-    <string name="daytess_take_a_break" formatted="false">"Take a break"</string>
+    <string name="daytess_try_an_earlier_bedtime" formatted="false">"Sleep duration decreased"</string>
+    <string name="daytess_keep_a_regular_bedtime" formatted="false">"Bedtime varies"</string>
+    <string name="daytess_try_short_walks" formatted="false">"Step count decreased"</string>
+    <string name="daytess_make_time_to_rest" formatted="false">"Nighttime heart rate is higher than usual"</string>
+    <string name="daytess_pay_attention_to_how_you_feel" formatted="false">"Nighttime heart rate is higher than usual"</string>
+    <string name="daytess_take_a_break" formatted="false">"Daytime stress readings are higher than usual"</string>
     <string name="daytess_sleep_is_staying_steady" formatted="false">"Sleep is staying steady"</string>
     <string name="daytess_activity_at_your_usual_level" formatted="false">"Activity at your usual level"</string>
-    <string name="daytess_try_finishing_your_evening_tasks_a_little_earlier_to_leave_more_t" formatted="false">"Try finishing your evening tasks a little earlier to leave more time for sleep."</string>
+    <string name="daytess_try_finishing_your_evening_tasks_a_little_earlier_to_leave_more_t" formatted="false">"An earlier bedtime can leave more time for sleep."</string>
     <string name="daytess_try_waking_up_at_about_the_same_time_including_on_weekends" formatted="false">"Try waking up at about the same time, including on weekends."</string>
-    <string name="daytess_start_with_a_short_walk_at_a_convenient_time_build_up_gradually_d" formatted="false">"Start with a short walk at a convenient time. Build up gradually, depending on how you feel."</string>
-    <string name="daytess_if_you_feel_tired_take_an_easier_day_and_leave_the_evening_free_t" formatted="false">"If you feel tired, take an easier day and leave the evening free to rest."</string>
+    <string name="daytess_start_with_a_short_walk_at_a_convenient_time_build_up_gradually_d" formatted="false">"A short walk is one way to add more activity."</string>
+    <string name="daytess_if_you_feel_tired_take_an_easier_day_and_leave_the_evening_free_t" formatted="false">"If you feel tired, consider reducing your activity."</string>
     <string name="daytess_check_that_your_band_fits_comfortably_if_the_change_persists_or_y" formatted="false">"Check that your band fits comfortably. If the change persists or you feel unwell, talk to a doctor."</string>
-    <string name="daytess_if_you_feel_tense_set_things_aside_for_a_few_minutes_and_breathe" formatted="false">"If you feel tense, set things aside for a few minutes and breathe gently, without forcing it."</string>
-    <string name="daytess_sleep_duration_has_barely_changed_try_to_keep_regular_bedtimes_an" formatted="false">"Sleep duration has barely changed. Try to keep regular bedtimes and wake-up times."</string>
-    <string name="daytess_activity_is_around_your_usual_level_keep_enjoying_your_walks" formatted="false">"Activity is around your usual level. Keep enjoying your walks."</string>
+    <string name="daytess_if_you_feel_tense_set_things_aside_for_a_few_minutes_and_breathe" formatted="false">"If you feel tense, take a short break and breathe gently."</string>
+    <string name="daytess_sleep_duration_has_barely_changed_try_to_keep_regular_bedtimes_an" formatted="false">"Sleep duration is close to usual."</string>
+    <string name="daytess_activity_is_around_your_usual_level_keep_enjoying_your_walks" formatted="false">"Step count is close to usual."</string>
     <string name="daytess_who_movement" formatted="false">"WHO · movement"</string>
     <string name="daytess_nhs_calm_breathing" formatted="false">"NHS · calm breathing"</string>
     <string name="daytess_aha_heart_rate" formatted="false">"AHA · heart rate"</string>
@@ -700,7 +697,7 @@
     <string name="daytess_no_new_tips" formatted="false">"No new tips"</string>
     <string name="daytess_recommendations_need_more_records_wear_your_band_during_the_day_a" formatted="false">"Recommendations need more records. Wear your band during the day and at night."</string>
     <string name="daytess_no_new_recommendations_this_week" formatted="false">"No new recommendations this week."</string>
-    <string name="daytess_based_on_band_records_pay_attention_to_how_you_feel" formatted="false">"Based on band records · pay attention to how you feel"</string>
+    <string name="daytess_based_on_band_records_pay_attention_to_how_you_feel" formatted="false">"Based on band readings"</string>
     <string name="daytess_open_1">"Open %1$s"</string>
     <string name="daytess_text_1_complete_records_for_2_of_7_days">"%1$s: complete records for %2$s of 7 days"</string>
     <string name="daytess_hide_observation" formatted="false">"Hide observation"</string>
@@ -711,18 +708,18 @@
     <string name="daytess_hide" formatted="false">"Hide"</string>
     <string name="daytess_why" formatted="false">"Why"</string>
     <string name="daytess_bedtime_shifted_by_an_hour_or_more_several_times_this_week" formatted="false">"Bedtime shifted by an hour or more several times this week."</string>
-    <string name="daytess_night_heart_rate_has_been_above_usual_for_several_nights" formatted="false">"Night heart rate has been above usual for several nights. "</string>
+    <string name="daytess_night_heart_rate_has_been_above_usual_for_several_nights" formatted="false">"Nighttime heart rate was higher than usual on several nights. "</string>
     <string name="daytess_less_sleep_and_more_steps" formatted="false">"Less sleep and more steps."</string>
     <string name="daytess_sleep_has_also_been_shorter" formatted="false">"Sleep has also been shorter."</string>
     <string name="daytess_step_counts_are_also_noticeably_higher" formatted="false">"Step counts are also noticeably higher."</string>
-    <string name="daytess_the_increase_appears_over_several_nights_your_band_cannot_identif" formatted="false">"The increase appears over several nights. Your band cannot identify the cause."</string>
-    <string name="daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate" formatted="false">"We compare daytime readings from 9 am to 9 pm. The band\'s estimate may differ from how you feel."</string>
-    <string name="daytess_the_dashed_line_shows_your_usual_values" formatted="false">"The dashed line shows your usual values."</string>
+    <string name="daytess_the_increase_appears_over_several_nights_your_band_cannot_identif" formatted="false">"Band readings cannot identify the cause of the change."</string>
+    <string name="daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate" formatted="false">"The comparison uses readings from 9 am to 9 pm. The band’s estimate may differ from how you feel."</string>
+    <string name="daytess_the_dashed_line_shows_your_usual_values" formatted="false">"The dashed line shows your baseline."</string>
     <string name="daytess_heart_rate_0720" formatted="false">"heart rate"</string>
     <string name="daytess_stress_0721" formatted="false">"stress"</string>
     <string name="daytess_text_1_open_source">"%1$s: open source"</string>
     <string name="daytess_text_1_days_recorded">"%1$s days recorded"</string>
-    <string name="daytess_sleep_timing_varies_noticeably" formatted="false">"Sleep timing varies noticeably"</string>
+    <string name="daytess_sleep_timing_varies_noticeably" formatted="false">"Bedtime varies"</string>
     <string name="daytess_text_1_2_min_of_sleep_on_average">"%1$s%2$s min of sleep on average"</string>
     <string name="daytess_text_1_less_movement">"%1$s%% less movement"</string>
     <string name="daytess_text_1_bpm_at_night">"+%1$s bpm at night"</string>
@@ -770,7 +767,7 @@
     <string name="daytess_hour" formatted="false">"hour"</string>
     <string name="daytess_hours_0770" formatted="false">"hours"</string>
     <string name="daytess_text_1_2_of_sleep_this_year">"%1$s %2$s of sleep this year"</string>
-    <string name="daytess_more_time_for_sleep_in_1">"More time for sleep in %1$s"</string>
+    <string name="daytess_more_time_for_sleep_in_1">"Longest sleep on average: %1$s"</string>
     <string name="daytess_time_nfor_sport" formatted="false">"Time\nfor sport"</string>
     <string name="daytess_workout_0774" formatted="false">"workout"</string>
     <string name="daytess_workouts_0775" formatted="false">"workouts"</string>

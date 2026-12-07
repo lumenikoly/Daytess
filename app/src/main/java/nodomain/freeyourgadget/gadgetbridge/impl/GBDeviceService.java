@@ -155,6 +155,9 @@ public class GBDeviceService implements DeviceService {
 
     @Override
     public void onNotification(@NonNull NotificationSpec notificationSpec) {
+        if (nodomain.freeyourgadget.gadgetbridge.util.DaytessNotificationQuietHours.isActive(GBApplication.getContext())) {
+            return;
+        }
         if (!NotificationAppRepository.INSTANCE.ensureLoaded()) {
             LOG.warn("Dropping notification, the notification app configs are not loaded");
             return;

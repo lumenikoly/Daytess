@@ -88,7 +88,6 @@ internal fun WellnessEntry(open: () -> Unit, modifier: Modifier = Modifier) {
                 Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(15.dp))
             }
             Text(l(R.string.daytess_recommendations), style = MaterialTheme.typography.titleSmall)
-            Text(l(R.string.daytess_sleep_movement_and_rest), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -151,18 +150,22 @@ internal fun WellnessScreen(state: BandScreenState, load: suspend (LocalDate) ->
                             (fadeIn(tween(350, 80)) + slideInVertically(tween(450)) { it / 30 }).togetherWith(fadeOut(tween(120)))
                         }) { week ->
                             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                    Text("${week.start.format(dateText)} — ${week.end.format(dateText)}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                                    Text(l(R.string.daytess_text_1_7_days, week.recordedDays), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                Text(l(R.string.daytess_days_recorded_0697), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                WellnessCoverage(week) { selected -> openMetric(selected, week.end) }
+                                Text("${week.start.format(dateText)} — ${week.end.format(dateText)}", style = MaterialTheme.typography.labelLarge)
+                                WellnessDataHints(week) { selected -> openMetric(selected, week.end) }
                                 VitalityCard(context.days, week.end)
                                 if (week.recommendations.isEmpty()) HistoryCard(categoryColors(Category.SLEEP)) {
-                                    Text(if (week.series.none { it.ready }) l(R.string.daytess_not_enough_records_yet) else l(R.string.daytess_no_new_tips), style = MaterialTheme.typography.titleLarge)
-                                    Text(if (week.series.none { it.ready }) l(R.string.daytess_recommendations_need_more_records_wear_your_band_during_the_day_a)
-                                        else l(R.string.daytess_no_new_recommendations_this_week),
-                                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    val needsData = week.series.none { it.ready }
+                                    val needsHistory = needsData && week.series.any { it.observed.size >= 4 && it.referenceDays < 7 }
+                                    Text(l(when {
+                                        needsHistory -> R.string.daytess_wellness_more_history
+                                        needsData -> R.string.daytess_not_enough_records_yet
+                                        else -> R.string.daytess_no_new_tips
+                                    }), style = MaterialTheme.typography.titleLarge)
+                                    Text(l(when {
+                                        needsHistory -> R.string.daytess_wellness_history_hint
+                                        needsData -> R.string.daytess_recommendations_need_more_records_wear_your_band_during_the_day_a
+                                        else -> R.string.daytess_no_new_recommendations_this_week
+                                    }), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 week.recommendations.forEach { recommendation -> key(week.start, week.travelId, recommendation.kind) {
                                     WellnessAdvice(recommendation, breathe = { breathing = true }) { metric -> openMetric(metric, week.end) }
@@ -180,23 +183,35 @@ internal fun WellnessScreen(state: BandScreenState, load: suspend (LocalDate) ->
     if (breathing) BreathingPractice { breathing = false }
 }
 
+/** Report only gaps that prevent analysis. A complete report needs no coverage decoration. */
 @Composable
-private fun WellnessCoverage(report: WellnessReport, openMetric: (Metric) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        report.series.filter { it.metric != WellnessMetric.BEDTIME }.forEach { series ->
-            val colors = categoryColors(series.metric.metric().category())
-            val label = when (series.metric) { WellnessMetric.NIGHT_PULSE -> l(R.string.daytess_heart_rate); else -> series.metric.label() }
-            val count = series.observed.size
-            Column(Modifier.weight(1f).clip(DaytessSpace.softControl).background(colors.surface)
-                .clickable(role = Role.Button, onClickLabel = l(R.string.daytess_open_1, series.metric.label())) { openMetric(series.metric.metric()) }
-                .padding(horizontal = 9.dp, vertical = 12.dp)
-                .semantics { contentDescription = l(R.string.daytess_text_1_complete_records_for_2_of_7_days, label, count) },
-                verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(painterResource(historyIcon(series.metric.metric())), null, Modifier.size(18.dp), tint = colors.text)
-                Text(label, style = MaterialTheme.typography.labelSmall, color = colors.text, maxLines = 1)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                    series.points.forEach { point -> Box(Modifier.weight(1f).height(4.dp).clip(CircleShape)
-                        .background(if (point.value != null) colors.accent else colors.medium.copy(alpha = .25f))) }
+private fun WellnessDataHints(report: WellnessReport, openMetric: (Metric) -> Unit) {
+    // The existing empty state explains a wholly unready report, without a second message block.
+    if (report.series.none { it.ready }) return
+    val sleepReady = report.series.any { it.metric == WellnessMetric.SLEEP && it.ready }
+    val missing = report.series.filter { !it.ready && (it.metric != WellnessMetric.BEDTIME || sleepReady) }
+    if (missing.isEmpty()) return
+    val scheme = MaterialTheme.colorScheme
+    Surface(shape = DaytessSpace.softControl, color = scheme.surfaceContainer) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+            missing.forEach { series ->
+                val message = if (series.observed.size >= 4 && series.referenceDays < 7)
+                    l(R.string.daytess_wellness_comparison_history, series.metric.label())
+                else l(when (series.metric) {
+                    WellnessMetric.SLEEP -> R.string.daytess_wellness_sleep_gap
+                    WellnessMetric.STEPS -> R.string.daytess_wellness_movement_gap
+                    WellnessMetric.NIGHT_PULSE -> R.string.daytess_wellness_pulse_gap
+                    WellnessMetric.STRESS -> R.string.daytess_wellness_stress_gap
+                    WellnessMetric.BEDTIME -> R.string.daytess_wellness_bedtime_gap
+                })
+                Row(Modifier.fillMaxWidth().clickable(role = Role.Button,
+                    onClickLabel = l(R.string.daytess_open_1, series.metric.label())) { openMetric(series.metric.metric()) }
+                    .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Icon(painterResource(historyIcon(series.metric.metric())), null, Modifier.size(18.dp),
+                        tint = categoryColors(series.metric.metric().category()).accent)
+                    Text(message, Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                    Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(15.dp), tint = scheme.onSurfaceVariant)
                 }
             }
         }
@@ -227,7 +242,8 @@ internal fun WellnessAdvice(advice: WellnessRecommendation, breathe: () -> Unit,
                         Modifier.size(17.dp).graphicsLayer { rotationZ = rotation }, tint = colors.text)
                 }
                 Text(advice.kind.heading(), style = MaterialTheme.typography.titleLarge.copy(fontSize = 23.sp, lineHeight = 28.sp, letterSpacing = (-.5).sp), color = colors.text)
-                Text(advice.kind.action(), style = MaterialTheme.typography.bodyMedium)
+                if (advice.kind !in listOf(WellnessKind.STEADY_SLEEP, WellnessKind.STEADY_MOVEMENT))
+                    Text(advice.kind.action(), style = MaterialTheme.typography.bodyMedium)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(wellnessEvidence(primary, advice.kind), style = MaterialTheme.typography.labelMedium, color = colors.text,
                         modifier = Modifier.weight(1f))
@@ -246,7 +262,7 @@ internal fun WellnessAdvice(advice: WellnessRecommendation, breathe: () -> Unit,
                             WellnessChart(series)
                         }
                     }
-                    Text(when (advice.kind) {
+                    val explanation = when (advice.kind) {
                         WellnessKind.IRREGULAR_SLEEP -> l(R.string.daytess_bedtime_shifted_by_an_hour_or_more_several_times_this_week)
                         WellnessKind.RECOVERY -> l(R.string.daytess_night_heart_rate_has_been_above_usual_for_several_nights) + when {
                             advice.series.any { it.metric == WellnessMetric.SLEEP } && advice.series.any { it.metric == WellnessMetric.STEPS } -> l(R.string.daytess_less_sleep_and_more_steps)
@@ -255,8 +271,9 @@ internal fun WellnessAdvice(advice: WellnessRecommendation, breathe: () -> Unit,
                         }
                         WellnessKind.NIGHT_PULSE -> l(R.string.daytess_the_increase_appears_over_several_nights_your_band_cannot_identif)
                         WellnessKind.STRESS -> l(R.string.daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate)
-                        else -> l(R.string.daytess_the_dashed_line_shows_your_usual_values)
-                    }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        else -> null
+                    }
+                    if (explanation != null) Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { openMetric(primary.metric.metric()) }, contentPadding = PaddingValues(horizontal = 0.dp)) {
                             Text(l(R.string.daytess_open_1, when (primary.metric) { WellnessMetric.SLEEP, WellnessMetric.BEDTIME -> l(R.string.daytess_sleep_0570); WellnessMetric.STEPS -> l(R.string.daytess_movement_0569); WellnessMetric.NIGHT_PULSE -> l(R.string.daytess_heart_rate_0720); WellnessMetric.STRESS -> l(R.string.daytess_stress_0721) }), color = colors.text)
@@ -297,7 +314,13 @@ private fun WellnessChart(series: WellnessSeries) {
     }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(l(R.string.daytess_average_1_0729, average?.let(::format) ?: "—"), style = MaterialTheme.typography.labelMedium, color = colors.text)
-        Text(l(R.string.daytess_usually_1, typical?.let(::format) ?: "—"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Canvas(Modifier.size(16.dp, 8.dp)) {
+                drawLine(colors.text.copy(alpha = .6f), Offset(0f, size.height / 2), Offset(size.width, size.height / 2),
+                    strokeWidth = 1.3.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
+            }
+            Text(l(R.string.daytess_usually_1, typical?.let(::format) ?: "—"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
     var drawn by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { drawn = true }

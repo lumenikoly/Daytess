@@ -69,7 +69,7 @@
     <string name="daytess_every_5_minutes" formatted="false">"Раз в 5 минут"</string>
     <string name="daytess_every_10_minutes" formatted="false">"Раз в 10 минут"</string>
     <string name="daytess_every_30_minutes" formatted="false">"Раз в 30 минут"</string>
-    <string name="daytess_track_oxygen_during_sleep" formatted="false">"Следить за кислородом во сне"</string>
+    <string name="daytess_track_oxygen_during_sleep" formatted="false">"Измерять SpO₂ во сне"</string>
     <string name="daytess_detect_workouts" formatted="false">"Распознавать тренировки"</string>
     <string name="daytess_advanced_breathing_monitoring" formatted="false">"Расширенное наблюдение за дыханием"</string>
     <string name="daytess_everyday_settings" formatted="false">"На каждый день"</string>
@@ -186,7 +186,7 @@
     <string name="daytess_daily_total" formatted="false">"За день — "</string>
     <string name="daytess_higher" formatted="false">"выше"</string>
     <string name="daytess_lower" formatted="false">"ниже"</string>
-    <string name="daytess_about_the_same_as_usual" formatted="false">"Примерно как обычно"</string>
+    <string name="daytess_about_the_same_as_usual" formatted="false">"Без заметных отличий"</string>
     <string name="daytess_more" formatted="false">"Больше"</string>
     <string name="daytess_less" formatted="false">"Меньше"</string>
     <string name="daytess_text_1_than_usual">"%1$s, чем обычно"</string>
@@ -246,31 +246,31 @@
     <string name="daytess_days_recorded" formatted="false">"Дней с записями"</string>
     <string name="daytess_text_1_of_2">"%1$s из %2$s"</string>
     <string name="daytess_daily_goal_1_2">"Цель на день — %1$s %2$s"</string>
-    <string name="daytess_your_usual_range" formatted="false">"Твой обычный диапазон"</string>
+    <string name="daytess_your_usual_range" formatted="false">"Личный диапазон"</string>
     <string name="daytess_not_enough_data_to_compare_yet" formatted="false">"Пока мало данных для сравнения"</string>
     <string name="daytess_patterns" formatted="false">"Что повторяется"</string>
     <string name="daytess_connections_between_sleep_and_activity" formatted="false">"Связи между сном и активностью"</string>
-    <string name="daytess_oxygen" formatted="false">"Кислород"</string>
+    <string name="daytess_oxygen" formatted="false">"SpO₂"</string>
     <string name="daytess_previous_period" formatted="false">"Предыдущий период"</string>
     <string name="daytess_next_period" formatted="false">"Следующий период"</string>
     <string name="daytess_a_new_day_after_a_night_of_sleep" formatted="false">"Сон позади. Можно начинать день"</string>
-    <string name="daytess_less_sleep_than_usual_take_the_morning_slowly" formatted="false">"Сна меньше обычного. Начните день без спешки"</string>
-    <string name="daytess_a_little_more_time_for_sleep_last_night" formatted="false">"Сегодня удалось поспать подольше"</string>
-    <string name="daytess_about_as_much_sleep_as_usual" formatted="false">"Сна столько же, сколько обычно"</string>
-    <string name="daytess_more_tension_than_usual_time_for_a_break" formatted="false">"Напряжение выше обычного. Пора сделать паузу"</string>
-    <string name="daytess_more_tension_than_usual_a_short_break_may_help" formatted="false">"Напряжение выше обычного. Можно немного передохнуть"</string>
-    <string name="daytess_step_goal_reached_time_to_rest" formatted="false">"На сегодня шагов достаточно. Время отдыхать"</string>
-    <string name="daytess_last_night_was_short_an_earlier_bedtime_could_help" formatted="false">"Прошлая ночь была короткой. Сегодня можно лечь пораньше"</string>
+    <string name="daytess_less_sleep_than_usual_take_the_morning_slowly" formatted="false">"Сна меньше обычного"</string>
+    <string name="daytess_a_little_more_time_for_sleep_last_night" formatted="false">"Сна больше обычного"</string>
+    <string name="daytess_about_as_much_sleep_as_usual" formatted="false">"Продолжительность сна близка к обычной"</string>
+    <string name="daytess_more_tension_than_usual_time_for_a_break" formatted="false">"Показатель стресса выше обычного для этого времени"</string>
+    <string name="daytess_more_tension_than_usual_a_short_break_may_help" formatted="false">"Показатель стресса выше обычного для этого времени"</string>
+    <string name="daytess_step_goal_reached_time_to_rest" formatted="false">"Цель по шагам достигнута"</string>
+    <string name="daytess_last_night_was_short_an_earlier_bedtime_could_help" formatted="false">"Прошлой ночью сна было меньше обычного"</string>
     <string name="daytess_the_day_is_behind_you_time_to_slow_down" formatted="false">"День позади. Можно сбавить темп"</string>
-    <string name="daytess_step_goal_reached_a_good_time_to_rest" formatted="false">"План по шагам выполнен. Хороший повод отдохнуть"</string>
-    <string name="daytess_today_s_step_goal_is_already_reached" formatted="false">"План по шагам уже выполнен"</string>
-    <string name="daytess_more_movement_today_time_to_slow_down" formatted="false">"Сегодня движения больше обычного. Можно сбавить темп"</string>
-    <string name="daytess_more_movement_than_usual_by_this_time" formatted="false">"Движения больше, чем обычно к этому часу"</string>
-    <string name="daytess_less_movement_today_how_about_a_short_walk" formatted="false">"Сегодня движения меньше обычного. Как насчёт короткой прогулки?"</string>
-    <string name="daytess_a_little_less_movement_than_usual_time_for_a_walk" formatted="false">"Движения чуть меньше обычного. Самое время пройтись"</string>
-    <string name="daytess_today_at_your_usual_pace" formatted="false">"Сегодня — в привычном темпе"</string>
-    <string name="daytess_moving_at_your_usual_pace" formatted="false">"Движение в привычном темпе"</string>
-    <string name="daytess_calmer_than_usual_at_this_time" formatted="false">"Сейчас спокойнее, чем обычно в это время"</string>
+    <string name="daytess_step_goal_reached_a_good_time_to_rest" formatted="false">"Цель по шагам достигнута"</string>
+    <string name="daytess_today_s_step_goal_is_already_reached" formatted="false">"Цель по шагам достигнута"</string>
+    <string name="daytess_more_movement_today_time_to_slow_down" formatted="false">"К этому часу шагов больше обычного"</string>
+    <string name="daytess_more_movement_than_usual_by_this_time" formatted="false">"К этому часу шагов больше обычного"</string>
+    <string name="daytess_less_movement_today_how_about_a_short_walk" formatted="false">"К этому часу шагов меньше обычного"</string>
+    <string name="daytess_a_little_less_movement_than_usual_time_for_a_walk" formatted="false">"К этому часу шагов меньше обычного"</string>
+    <string name="daytess_today_at_your_usual_pace" formatted="false">"К этому часу число шагов близко к обычному"</string>
+    <string name="daytess_moving_at_your_usual_pace" formatted="false">"К этому часу число шагов близко к обычному"</string>
+    <string name="daytess_calmer_than_usual_at_this_time" formatted="false">"Показатель стресса ниже обычного для этого времени"</string>
     <string name="daytess_previous_years" formatted="false">"Предыдущие годы"</string>
     <string name="daytess_previous_month" formatted="false">"Предыдущий месяц"</string>
     <string name="daytess_next_years" formatted="false">"Следующие годы"</string>
@@ -297,34 +297,34 @@
     <string name="daytess_stress" formatted="false">"Стресс"</string>
     <string name="daytess_out_of_100_0297" formatted="false">"из 100 · "</string>
     <string name="daytess_daily_average_0298" formatted="false">"Среднее за день"</string>
-    <string name="daytess_blood_oxygen" formatted="false">"Кислород в крови"</string>
+    <string name="daytess_blood_oxygen" formatted="false">"Насыщение крови кислородом"</string>
     <string name="daytess_sleep_stages_and_awakenings_during_the_night" formatted="false">"Фазы сна и пробуждения в течение ночи"</string>
-    <string name="daytess_based_on_previous_nights" formatted="false">"По предыдущим ночам"</string>
+    <string name="daytess_based_on_previous_nights" formatted="false">"За предыдущие ночи"</string>
     <string name="daytess_steps_by_02d_00_on_previous_days" formatted="false">"Шаги к %02d:00 в прошлые дни"</string>
-    <string name="daytess_usually_at_02d_02d_02d_02d" formatted="false">"Обычно в %02d:%02d–%02d:%02d"</string>
+    <string name="daytess_usually_at_02d_02d_02d_02d" formatted="false">"В прошлые дни: %02d:%02d–%02d:%02d"</string>
     <string name="daytess_more_sleep_than_usual" formatted="false">"Сна больше обычного"</string>
     <string name="daytess_less_sleep_than_usual_0305" formatted="false">"Сна меньше обычного"</string>
-    <string name="daytess_sleep_as_usual" formatted="false">"Сон как обычно"</string>
+    <string name="daytess_sleep_as_usual" formatted="false">"Продолжительность сна близка к обычной"</string>
     <string name="daytess_more_steps_than_usual" formatted="false">"Шагов больше обычного"</string>
     <string name="daytess_fewer_steps_than_usual" formatted="false">"Шагов меньше обычного"</string>
-    <string name="daytess_at_your_usual_pace" formatted="false">"В привычном темпе"</string>
-    <string name="daytess_stress_above_usual" formatted="false">"Стресс выше обычного"</string>
-    <string name="daytess_stress_below_usual" formatted="false">"Стресс ниже обычного"</string>
-    <string name="daytess_stress_as_usual" formatted="false">"Стресс как обычно"</string>
+    <string name="daytess_at_your_usual_pace" formatted="false">"Число шагов близко к обычному"</string>
+    <string name="daytess_stress_above_usual" formatted="false">"Показатель стресса выше обычного"</string>
+    <string name="daytess_stress_below_usual" formatted="false">"Показатель стресса ниже обычного"</string>
+    <string name="daytess_stress_as_usual" formatted="false">"Показатель стресса близок к обычному"</string>
     <string name="daytess_heart_rate_above_usual" formatted="false">"Пульс выше обычного"</string>
     <string name="daytess_heart_rate_below_usual" formatted="false">"Пульс ниже обычного"</string>
-    <string name="daytess_heart_rate_as_usual" formatted="false">"Пульс как обычно"</string>
-    <string name="daytess_oxygen_above_usual" formatted="false">"Кислород выше обычного"</string>
-    <string name="daytess_oxygen_below_usual" formatted="false">"Кислород ниже обычного"</string>
-    <string name="daytess_oxygen_as_usual" formatted="false">"Кислород как обычно"</string>
+    <string name="daytess_heart_rate_as_usual" formatted="false">"Пульс близок к обычному"</string>
+    <string name="daytess_oxygen_above_usual" formatted="false">"SpO₂ выше обычного"</string>
+    <string name="daytess_oxygen_below_usual" formatted="false">"SpO₂ ниже обычного"</string>
+    <string name="daytess_oxygen_as_usual" formatted="false">"SpO₂ близка к обычной"</string>
     <string name="daytess_text_1_bpm">"%1$s уд/мин"</string>
     <string name="daytess_text_1_out_of_100">"%1$s из 100"</string>
     <string name="daytess_text_1_2_bpm">"%1$s–%2$s уд/мин"</string>
     <string name="daytess_text_1_2_out_of_100">"%1$s–%2$s из 100"</string>
     <string name="daytess_by_this_time" formatted="false">"К этому часу"</string>
     <string name="daytess_latest_reading" formatted="false">"Последний замер"</string>
-    <string name="daytess_typical_reading_this_hour" formatted="false">"Типичный замер за час"</string>
-    <string name="daytess_usual_range" formatted="false">"Обычный диапазон"</string>
+    <string name="daytess_typical_reading_this_hour" formatted="false">"Медиана за период"</string>
+    <string name="daytess_usual_range" formatted="false">"Личный диапазон"</string>
     <string name="daytess_close" formatted="false">"Закрыть"</string>
     <string name="daytess_getting_data" formatted="false">"Получаем данные…"</string>
     <string name="daytess_steps_per_day" formatted="false">"шагов за день"</string>
@@ -406,21 +406,21 @@
     <string name="daytess_could_not_load_history_0405" formatted="false">"Не удалось собрать историю"</string>
     <string name="daytess_try_again_0406" formatted="false">"Попробовать ещё раз"</string>
     <string name="daytess_no_patterns_yet" formatted="false">"Пока нет закономерностей"</string>
-    <string name="daytess_keep_wearing_your_band_to_build_up_data_for_comparison" formatted="false">"Продолжай носить браслет, чтобы было больше данных для сравнения."</string>
+    <string name="daytess_keep_wearing_your_band_to_build_up_data_for_comparison" formatted="false">"Пока мало данных для сравнения."</string>
     <string name="daytess_text_1_days_in_history">"%1$s дней в истории"</string>
     <string name="daytess_a_connection_does_not_mean_one_causes_the_other" formatted="false">"Совпадение не означает, что одно влияет на другое."</string>
     <string name="daytess_paired_observations_1_2_points_3">"Совместные наблюдения: %1$s, %2$s. Точек: %3$s"</string>
     <string name="daytess_activity_is_gradually_increasing" formatted="false">"Активность постепенно растёт"</string>
     <string name="daytess_activity_is_gradually_decreasing" formatted="false">"Активность постепенно снижается"</string>
-    <string name="daytess_more_time_for_sleep" formatted="false">"На сон стало больше времени"</string>
-    <string name="daytess_less_time_for_sleep" formatted="false">"На сон стало меньше времени"</string>
+    <string name="daytess_more_time_for_sleep" formatted="false">"Сон стал дольше"</string>
+    <string name="daytess_less_time_for_sleep" formatted="false">"Сон стал короче"</string>
     <string name="daytess_average_values_are_increasing" formatted="false">"Средние значения растут"</string>
     <string name="daytess_average_values_are_decreasing" formatted="false">"Средние значения снижаются"</string>
-    <string name="daytess_your_usual_values" formatted="false">"Обычно у тебя"</string>
-    <string name="daytess_below_your_usual_range" formatted="false">"Значение ниже обычного диапазона"</string>
-    <string name="daytess_above_your_usual_range" formatted="false">"Значение выше обычного диапазона"</string>
-    <string name="daytess_within_your_usual_range" formatted="false">"Значение в обычном диапазоне"</string>
-    <string name="daytess_based_on_your_records_over_the_last_30_days" formatted="false">"По твоим записям за последние 30 дней"</string>
+    <string name="daytess_your_usual_values" formatted="false">"Личные значения"</string>
+    <string name="daytess_below_your_usual_range" formatted="false">"Ниже личного диапазона"</string>
+    <string name="daytess_above_your_usual_range" formatted="false">"Выше личного диапазона"</string>
+    <string name="daytess_within_your_usual_range" formatted="false">"В личном диапазоне"</string>
+    <string name="daytess_based_on_your_records_over_the_last_30_days" formatted="false">"По данным за последние 30 дней"</string>
     <string name="daytess_daily_values_and_usual_range_days_recorded_1">"Личные значения по дням и привычный диапазон; записано дней: %1$s"</string>
     <string name="daytess_weekdays_and_weekends" formatted="false">"Будни и выходные"</string>
     <string name="daytess_weekdays_0425" formatted="false">"Будни"</string>
@@ -428,7 +428,7 @@
     <string name="daytess_at_rest_and_asleep" formatted="false">"В покое и во сне"</string>
     <string name="daytess_at_rest" formatted="false">"В покое"</string>
     <string name="daytess_asleep" formatted="false">"Во сне"</string>
-    <string name="daytess_bpm_typical_for_this_period" formatted="false">"уд/мин · обычно за период"</string>
+    <string name="daytess_bpm_typical_for_this_period" formatted="false">"уд/мин · медиана за период"</string>
     <string name="daytess_text_1_d">"%1$s д."</string>
     <string name="daytess_median" formatted="false">"Медиана"</string>
     <string name="daytess_changes_over_time" formatted="false">"Как менялся показатель"</string>
@@ -442,33 +442,30 @@
     <string name="daytess_text_1_nights">"%1$s ночей"</string>
     <string name="daytess_usual_bedtime" formatted="false">"Обычно засыпаешь"</string>
     <string name="daytess_usual_wake_up_time" formatted="false">"Обычно просыпаешься"</string>
-    <string name="daytess_readings_by_hour" formatted="false">"Измерения по часам"</string>
-    <string name="daytess_with_gaps" formatted="false">"С перерывами"</string>
-    <string name="daytess_readings_in_1_of_2_elapsed_hours_blank_areas_have_no_readings">"Есть измерения в %1$s из %2$s прошедших часов; пустые участки — без измерений"</string>
     <string name="daytess_on" formatted="false">"Включено"</string>
     <string name="daytess_switch_to_light_theme" formatted="false">"Включить светлую тему"</string>
     <string name="daytess_switch_to_dark_theme" formatted="false">"Включить тёмную тему"</string>
-    <string name="daytess_heart_rate_during_the_session" formatted="false">"Пульс во время занятия"</string>
+    <string name="daytess_heart_rate_during_the_session" formatted="false">"Пульс на тренировке"</string>
     <string name="daytess_heart_rate_zones" formatted="false">"Пульсовые зоны"</string>
     <string name="daytess_time_in_each_zone" formatted="false">"Сколько времени в каждой зоне"</string>
     <string name="daytess_four_zone_boundaries_bpm" formatted="false">"Четыре границы зон, уд/мин"</string>
-    <string name="daytess_enter_your_thresholds_in_increasing_order_you_can_use_those_from" formatted="false">"Впиши свои пороги по возрастанию. Их можно взять из твоего тренировочного плана."</string>
+    <string name="daytess_enter_your_thresholds_in_increasing_order_you_can_use_those_from" formatted="false">"Введите значения по возрастанию"</string>
     <string name="daytess_zone_1_boundary_bpm">"Граница зоны %1$s, уд/мин"</string>
     <string name="daytess_save_boundaries" formatted="false">"Сохранить границы"</string>
     <string name="daytess_discard_changes" formatted="false">"Отменить изменения"</string>
     <string name="daytess_zone_1">"Зона %1$s"</string>
-    <string name="daytess_heart_rate_recorded_for_1_of_the_workout">"Пульс записан за %1$s %% тренировки"</string>
+    <string name="daytess_heart_rate_recorded_for_1_of_the_workout">"Данные пульса за %1$s %% тренировки"</string>
     <string name="daytess_zone_based_load_0f" formatted="false">"Нагрузка по зонам · %.0f"</string>
-    <string name="daytess_more_frequent_heart_rate_readings_during_the_session_are_needed_t" formatted="false">"Для расчёта зон нужны более частые замеры пульса во время занятия."</string>
+    <string name="daytess_more_frequent_heart_rate_readings_during_the_session_are_needed_t" formatted="false">"Для расчёта зон мало измерений пульса"</string>
     <string name="daytess_edit_zone_boundaries" formatted="false">"Изменить границы зон"</string>
-    <string name="daytess_no_heart_rate_readings_just_after_the_workout" formatted="false">"Нет измерений пульса сразу после тренировки"</string>
+    <string name="daytess_no_heart_rate_readings_just_after_the_workout" formatted="false">"Нет данных пульса для оценки восстановления"</string>
     <string name="daytess_after_the_finish" formatted="false">"После финиша"</string>
     <string name="daytess_bpm_0465" formatted="false">" уд/мин"</string>
     <string name="daytess_not_enough_readings_at_the_finish_or_a_minute_later" formatted="false">"Для сравнения не хватает замеров у финиша или через минуту"</string>
-    <string name="daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm">"Пульс у финиша %1$s, через минуту %2$s ударов в минуту"</string>
-    <string name="daytess_at_the_finish" formatted="false">"У финиша"</string>
+    <string name="daytess_heart_rate_at_the_finish_1_one_minute_later_2_bpm">"Пульс к концу тренировки: %1$s уд/мин. Через минуту: %2$s уд/мин"</string>
+    <string name="daytess_at_the_finish" formatted="false">"К концу тренировки"</string>
     <string name="daytess_after_1_min" formatted="false">"Через ≈1 мин"</string>
-    <string name="daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it" formatted="false">"Не хватает измерений в конце тренировки или сразу после неё"</string>
+    <string name="daytess_not_enough_readings_at_the_end_of_the_workout_or_just_after_it" formatted="false">"Для оценки восстановления нужны оба измерения"</string>
     <string name="daytess_other" formatted="false">"Другие"</string>
     <string name="daytess_time_by_sport" formatted="false">"Время по видам спорта"</string>
     <string name="daytess_text_1_s">"%1$s с"</string>
@@ -665,22 +662,22 @@
     <string name="daytess_resume" formatted="false">"Продолжить"</string>
     <string name="daytess_start_0665" formatted="false">"Начать"</string>
     <string name="daytess_sleep_timing" formatted="false">"Время сна"</string>
-    <string name="daytess_try_an_earlier_bedtime" formatted="false">"Попробуй лечь пораньше"</string>
-    <string name="daytess_keep_a_regular_bedtime" formatted="false">"Ложись примерно в одно время"</string>
-    <string name="daytess_try_short_walks" formatted="false">"Попробуй короткие прогулки"</string>
-    <string name="daytess_make_time_to_rest" formatted="false">"Оставь время на отдых"</string>
-    <string name="daytess_pay_attention_to_how_you_feel" formatted="false">"Прислушайся к самочувствию"</string>
-    <string name="daytess_take_a_break" formatted="false">"Сделай перерыв"</string>
+    <string name="daytess_try_an_earlier_bedtime" formatted="false">"Сон стал короче"</string>
+    <string name="daytess_keep_a_regular_bedtime" formatted="false">"Время засыпания меняется"</string>
+    <string name="daytess_try_short_walks" formatted="false">"Шагов стало меньше"</string>
+    <string name="daytess_make_time_to_rest" formatted="false">"Ночной пульс выше обычного"</string>
+    <string name="daytess_pay_attention_to_how_you_feel" formatted="false">"Ночной пульс выше обычного"</string>
+    <string name="daytess_take_a_break" formatted="false">"Дневной показатель стресса выше обычного"</string>
     <string name="daytess_sleep_is_staying_steady" formatted="false">"Сон без заметных изменений"</string>
     <string name="daytess_activity_at_your_usual_level" formatted="false">"Активность на привычном уровне"</string>
-    <string name="daytess_try_finishing_your_evening_tasks_a_little_earlier_to_leave_more_t" formatted="false">"Попробуй закончить вечерние дела чуть раньше и оставить больше времени на сон."</string>
+    <string name="daytess_try_finishing_your_evening_tasks_a_little_earlier_to_leave_more_t" formatted="false">"Чтобы оставить больше времени на сон, можно лечь пораньше."</string>
     <string name="daytess_try_waking_up_at_about_the_same_time_including_on_weekends" formatted="false">"Попробуй вставать примерно в одно время, в том числе в выходные."</string>
-    <string name="daytess_start_with_a_short_walk_at_a_convenient_time_build_up_gradually_d" formatted="false">"Начни с короткой прогулки в удобное время. Добавляй движение постепенно, по самочувствию."</string>
-    <string name="daytess_if_you_feel_tired_take_an_easier_day_and_leave_the_evening_free_t" formatted="false">"Если чувствуешь усталость, выбери спокойный день и оставь вечер свободным для отдыха."</string>
+    <string name="daytess_start_with_a_short_walk_at_a_convenient_time_build_up_gradually_d" formatted="false">"Начать можно с короткой прогулки."</string>
+    <string name="daytess_if_you_feel_tired_take_an_easier_day_and_leave_the_evening_free_t" formatted="false">"Если чувствуете усталость, можно снизить нагрузку."</string>
     <string name="daytess_check_that_your_band_fits_comfortably_if_the_change_persists_or_y" formatted="false">"Проверь, удобно ли сидит браслет. Если изменение сохраняется или беспокоит самочувствие, обсуди это с врачом."</string>
-    <string name="daytess_if_you_feel_tense_set_things_aside_for_a_few_minutes_and_breathe" formatted="false">"Если чувствуешь напряжение, отложи дела на несколько минут и подыши спокойно, без усилия."</string>
-    <string name="daytess_sleep_duration_has_barely_changed_try_to_keep_regular_bedtimes_an" formatted="false">"Продолжительность сна почти не изменилась. Старайся ложиться и вставать в одно время."</string>
-    <string name="daytess_activity_is_around_your_usual_level_keep_enjoying_your_walks" formatted="false">"Активность примерно на обычном уровне. Продолжай гулять, как тебе нравится."</string>
+    <string name="daytess_if_you_feel_tense_set_things_aside_for_a_few_minutes_and_breathe" formatted="false">"Если чувствуете напряжение, можно сделать паузу и спокойно подышать."</string>
+    <string name="daytess_sleep_duration_has_barely_changed_try_to_keep_regular_bedtimes_an" formatted="false">"Продолжительность сна близка к обычной."</string>
+    <string name="daytess_activity_is_around_your_usual_level_keep_enjoying_your_walks" formatted="false">"Число шагов близко к обычному."</string>
     <string name="daytess_who_movement" formatted="false">"ВОЗ · движение"</string>
     <string name="daytess_nhs_calm_breathing" formatted="false">"NHS · спокойное дыхание"</string>
     <string name="daytess_aha_heart_rate" formatted="false">"AHA · о пульсе"</string>
@@ -700,7 +697,7 @@
     <string name="daytess_no_new_tips" formatted="false">"Без новых советов"</string>
     <string name="daytess_recommendations_need_more_records_wear_your_band_during_the_day_a" formatted="false">"Для рекомендаций нужно больше записей. Носи браслет днём и ночью."</string>
     <string name="daytess_no_new_recommendations_this_week" formatted="false">"На этой неделе новых рекомендаций нет."</string>
-    <string name="daytess_based_on_band_records_pay_attention_to_how_you_feel" formatted="false">"По записям браслета · ориентируйся на самочувствие"</string>
+    <string name="daytess_based_on_band_records_pay_attention_to_how_you_feel" formatted="false">"По данным браслета"</string>
     <string name="daytess_open_1">"Открыть %1$s"</string>
     <string name="daytess_text_1_complete_records_for_2_of_7_days">"%1$s: полные записи за %2$s из 7 дней"</string>
     <string name="daytess_hide_observation" formatted="false">"Скрыть наблюдение"</string>
@@ -711,18 +708,18 @@
     <string name="daytess_hide" formatted="false">"Скрыть"</string>
     <string name="daytess_why" formatted="false">"Почему"</string>
     <string name="daytess_bedtime_shifted_by_an_hour_or_more_several_times_this_week" formatted="false">"Время засыпания сдвигалось на час или больше несколько раз за неделю."</string>
-    <string name="daytess_night_heart_rate_has_been_above_usual_for_several_nights" formatted="false">"Ночной пульс выше привычного несколько ночей. "</string>
+    <string name="daytess_night_heart_rate_has_been_above_usual_for_several_nights" formatted="false">"Ночной пульс был выше обычного в течение нескольких ночей. "</string>
     <string name="daytess_less_sleep_and_more_steps" formatted="false">"Сон стал короче, а шагов больше."</string>
     <string name="daytess_sleep_has_also_been_shorter" formatted="false">"При этом сон стал короче."</string>
     <string name="daytess_step_counts_are_also_noticeably_higher" formatted="false">"При этом шагов заметно больше."</string>
-    <string name="daytess_the_increase_appears_over_several_nights_your_band_cannot_identif" formatted="false">"Рост повторяется несколько ночей. Его причину по браслету определить нельзя."</string>
-    <string name="daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate" formatted="false">"Сравниваем дневные замеры с 9 до 21 часа. Оценка браслета может отличаться от твоих ощущений."</string>
-    <string name="daytess_the_dashed_line_shows_your_usual_values" formatted="false">"Пунктир показывает твои обычные значения."</string>
+    <string name="daytess_the_increase_appears_over_several_nights_your_band_cannot_identif" formatted="false">"По показаниям браслета нельзя определить причину изменений."</string>
+    <string name="daytess_we_compare_daytime_readings_from_9_am_to_9_pm_the_band_s_estimate" formatted="false">"Сравниваем измерения с 09:00 до 21:00. Показатель браслета может отличаться от ваших ощущений."</string>
+    <string name="daytess_the_dashed_line_shows_your_usual_values" formatted="false">"Пунктир — личный ориентир."</string>
     <string name="daytess_heart_rate_0720" formatted="false">"пульс"</string>
     <string name="daytess_stress_0721" formatted="false">"стресс"</string>
     <string name="daytess_text_1_open_source">"%1$s: открыть источник"</string>
     <string name="daytess_text_1_days_recorded">"%1$s дней с записями"</string>
-    <string name="daytess_sleep_timing_varies_noticeably" formatted="false">"Время сна заметно меняется"</string>
+    <string name="daytess_sleep_timing_varies_noticeably" formatted="false">"Время засыпания меняется"</string>
     <string name="daytess_text_1_2_min_of_sleep_on_average">"%1$s%2$s мин сна в среднем"</string>
     <string name="daytess_text_1_less_movement">"%1$s%% меньше движения"</string>
     <string name="daytess_text_1_bpm_at_night">"+%1$s уд/мин ночью"</string>
@@ -770,7 +767,7 @@
     <string name="daytess_hour" formatted="false">"час"</string>
     <string name="daytess_hours_0770" formatted="false">"часа"</string>
     <string name="daytess_text_1_2_of_sleep_this_year">"%1$s %2$s сна за год"</string>
-    <string name="daytess_more_time_for_sleep_in_1">"Больше времени на сон — %1$s"</string>
+    <string name="daytess_more_time_for_sleep_in_1">"Дольше всего сна в среднем — %1$s"</string>
     <string name="daytess_time_nfor_sport" formatted="false">"Время\nв спорте"</string>
     <string name="daytess_workout_0774" formatted="false">"тренировка"</string>
     <string name="daytess_workouts_0775" formatted="false">"тренировки"</string>

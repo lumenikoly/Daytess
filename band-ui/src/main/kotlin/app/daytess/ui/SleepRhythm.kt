@@ -118,37 +118,3 @@ internal fun SleepRhythm(days: List<BandDay>, date: LocalDate, period: HistoryPe
         words?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = colors.text) }
     }
 }
-
-/** Coverage is descriptive; it never converts missing observations into inactivity. */
-@Composable
-internal fun RecordCoverage(days: List<BandDay>, date: LocalDate, metric: Metric, period: HistoryPeriod) {
-    if (period != HistoryPeriod.DAY || metric !in listOf(Metric.PULSE, Metric.OXYGEN, Metric.STRESS)) return
-    val day = days.find { it.date == date } ?: return
-    val zone = ZoneId.of(day.zoneId)
-    val midnight = date.atStartOfDay(zone)
-    val end = date.plusDays(1).atStartOfDay(zone)
-    val cutoff = minOf(Instant.now(), end.toInstant())
-    val hours = generateSequence(midnight) { it.plusHours(1) }.takeWhile { it < end }.map { it.toEpochSecond() }.toList()
-    val samples = historySamples(day, metric).filter { it.epochSeconds <= cutoff.epochSecond }
-    val elapsedHours = hours.count { it <= cutoff.epochSecond }
-    if (samples.isEmpty()) return
-    val observed = samples.map { Instant.ofEpochSecond(it.epochSeconds).atZone(zone).truncatedTo(java.time.temporal.ChronoUnit.HOURS).toEpochSecond() }.toSet()
-    if (observed.size >= elapsedHours) return
-    val colors = categoryColors(metric.category())
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(l(R.string.daytess_readings_by_hour), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(l(R.string.daytess_with_gaps), style = MaterialTheme.typography.labelSmall, color = colors.text)
-        }
-        Canvas(Modifier.fillMaxWidth().height(5.dp).semantics {
-            contentDescription = l(R.string.daytess_readings_in_1_of_2_elapsed_hours_blank_areas_have_no_readings, observed.size, elapsedHours)
-        }) {
-            val slot = size.width / hours.size
-            hours.forEachIndexed { index, hour ->
-                val color = when { hour in observed -> colors.accent.copy(alpha = .6f)
-                    hour <= cutoff.epochSecond -> colors.medium.copy(alpha = .25f); else -> colors.surface }
-                drawRoundRect(color, Offset(index * slot + 1.dp.toPx(), 0f), Size(maxOf(1f, slot - 2.dp.toPx()), size.height), CornerRadius(2.dp.toPx()))
-            }
-        }
-    }
-}

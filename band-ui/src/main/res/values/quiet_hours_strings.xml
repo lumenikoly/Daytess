@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daytess_quiet_title">Do not disturb</string>
+    <string name="daytess_quiet_intro">A pause for band notifications and calls</string>
+    <string name="daytess_quiet_now">Quiet now</string>
+    <string name="daytess_quiet_schedule">On a schedule</string>
+    <string name="daytess_quiet_from">From</string>
+    <string name="daytess_quiet_until">Until</string>
+    <string name="daytess_quiet_all_day">All day</string>
+    <string name="daytess_quiet_follow_phone">Follow phone’s Do Not Disturb</string>
+    <string name="daytess_phone_sound_toggle">Phone sound toggle from band</string>
+    <string name="daytess_phone_sound_vibrate">Sound ↔ Vibrate</string>
+    <string name="daytess_phone_sound_silent">Sound ↔ Silent</string>
+    <string name="daytess_phone_vibrate_silent">Vibrate ↔ Silent</string>
+</resources>

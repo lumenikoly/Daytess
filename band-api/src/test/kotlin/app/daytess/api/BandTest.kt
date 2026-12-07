@@ -38,6 +38,28 @@ class BandTest {
             hourlySteps(samples, ZoneId.of("America/Los_Angeles")))
     }
 
+    @Test fun halfHourOffsetChangesStartNewBucketsAtTheTransition() {
+        fun step(stamp: String, count: Int) = StepInterval(Instant.parse(stamp).epochSecond, count)
+        val zone = ZoneId.of("Australia/Lord_Howe")
+        val fall = listOf(
+            step("2026-04-04T14:45:00Z", 5), // First 01:45
+            step("2026-04-04T15:00:00Z", 3), // Clock returns to 01:30
+            step("2026-04-04T15:15:00Z", 7), // Second 01:45
+            step("2026-04-04T23:35:00Z", 11), // 10:05
+        )
+        assertEquals(listOf(step("2026-04-04T14:00:00Z", 5), step("2026-04-04T15:00:00Z", 10),
+            step("2026-04-04T23:30:00Z", 11)), hourlySteps(fall, zone))
+
+        val spring = listOf(
+            step("2026-10-03T15:29:59Z", 5),
+            step("2026-10-03T15:30:00Z", 3), // Clock advances to 02:30
+            step("2026-10-03T15:35:00Z", 7),
+            step("2026-10-03T23:05:00Z", 11), // 10:05
+        )
+        assertEquals(listOf(step("2026-10-03T14:30:00Z", 5), step("2026-10-03T15:30:00Z", 10),
+            step("2026-10-03T23:00:00Z", 11)), hourlySteps(spring, zone))
+    }
+
     @Test fun missingSleepDiffersFromMeasuredZero() {
         val day = BandDay(LocalDate.of(2026, 12, 2), null, emptyList(), emptyList(), emptyList())
         assertNull(day.sleepMinutes)

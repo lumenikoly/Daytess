@@ -11,10 +11,10 @@ import app.daytess.api.*
 import java.time.*
 import kotlin.math.*
 
-private data class MetricComparison(val value: Long, val profile: PersonalProfile, val title: String, val caption: String)
+internal data class MetricComparison(val value: Long, val profile: PersonalProfile, val title: String, val caption: String)
 
 /** Match daily totals only with finished days; live samples use the same local-clock window. */
-private fun metricComparison(state: BandScreenState, metric: Metric, now: Instant): MetricComparison? {
+internal fun metricComparison(state: BandScreenState, metric: Metric, now: Instant): MetricComparison? {
     val day = state.days.find { it.date == state.through } ?: return null
     val zone = ZoneId.of(day.zoneId)
     val history = ordinaryDays(state.days, day.date, 14)
@@ -48,21 +48,32 @@ private fun metricComparison(state: BandScreenState, metric: Metric, now: Instan
             caption = l(R.string.daytess_steps_by_02d_00_on_previous_days).format(hour)
         }
         Metric.PULSE, Metric.STRESS, Metric.OXYGEN -> {
-            val samples = historySamples(day, metric).filter { it.epochSeconds <= now.epochSecond }
-            val last = samples.lastOrNull() ?: return null
+            val clock = now.atZone(zone)
+            if (day.date != clock.toLocalDate()) return null
+            // Anchor the window to the clock, not the last sync/reading. A disconnected
+            // band must not keep describing this hour using an earlier hour's samples.
+            fun window(record: BandDay): List<Measurement> {
+                val recordZone = ZoneId.of(record.zoneId)
+                val until = if (record.date == day.date) now.epochSecond
+                    else record.date.atTime(clock.toLocalTime()).atZone(recordZone).toEpochSecond()
+                val from = maxOf(record.date.atStartOfDay(recordZone).toEpochSecond(), until - 3600)
+                // A repeated/skipped clock hour has no equivalent window on ordinary
+                // days. Wait until a full comparable hour is available after the change.
+                if (recordZone.rules.getOffset(Instant.ofEpochSecond(from)) !=
+                    recordZone.rules.getOffset(Instant.ofEpochSecond(until))) return emptyList()
+                return historySamples(record, metric).filter { it.epochSeconds in from..until }
+            }
+            val recent = window(day)
+            val last = recent.lastOrNull() ?: return null
             val minimum = if (metric == Metric.OXYGEN) 1 else 3
-            val recent = samples.filter { it.epochSeconds >= last.epochSeconds - 3600 }
             if (recent.size < minimum) return null
             if (minimum > 1 && recent.last().epochSeconds - recent.first().epochSeconds < 1200) return null
             current = if (metric == Metric.OXYGEN) last.value.toLong() else distribution(recent.map { it.value })!!.median.roundToLong()
-            val until = Instant.ofEpochSecond(last.epochSeconds).atZone(zone).let { it.hour * 60 + it.minute }
-            val from = maxOf(0, until - 60)
+            val until = clock.hour * 60 + clock.minute
+            val start = Instant.ofEpochSecond(maxOf(day.date.atStartOfDay(zone).toEpochSecond(), now.epochSecond - 3600)).atZone(zone)
+            val from = start.hour * 60 + start.minute
             history.forEach { record ->
-                val localZone = ZoneId.of(record.zoneId)
-                val matching = historySamples(record, metric).filter {
-                    val clock = Instant.ofEpochSecond(it.epochSeconds).atZone(localZone)
-                    clock.hour * 60 + clock.minute in from..until
-                }
+                val matching = window(record)
                 if (matching.size >= minimum && (minimum == 1 || matching.last().epochSeconds - matching.first().epochSeconds >= 1200))
                     distribution(matching.map { it.value })?.median?.let { reference[record.date] = it }
             }
@@ -116,10 +127,9 @@ internal fun HomeMetricInsight(state: BandScreenState, metric: Metric) {
                 Text(value(comparison.value), style = MaterialTheme.typography.titleMedium)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(l(R.string.daytess_usual_range), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(comparison.caption, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(range, style = MaterialTheme.typography.titleSmall)
             }
         }
-        Text(comparison.caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

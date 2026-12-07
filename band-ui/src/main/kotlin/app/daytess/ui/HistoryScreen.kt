@@ -59,6 +59,7 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
     val end = state.through
     val colors = categoryColors(metric.category())
     val day = window.days.lastOrNull { it.date == end }
+    val zone = day?.let { ZoneId.of(it.zoneId) } ?: ZoneId.systemDefault()
     val start = end.minusDays(period.days - 1L)
     val records = window.days.filter { it.date in start..end }
     val measured = records.mapNotNull { historyValue(it, metric) }
@@ -161,29 +162,25 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
                     Text(if (night.stages.isNotEmpty()) l(R.string.daytess_sleep_and_awakenings) else l(R.string.daytess_sleep_stages), style = MaterialTheme.typography.labelSmall, color = colors.text)
                     HomeSleepRibbon(night)
                     if (night.stages.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(time(night.startMillis / 1000), style = MaterialTheme.typography.labelSmall)
-                        Text(time(night.endMillis / 1000), style = MaterialTheme.typography.labelSmall)
+                        Text(time(night.startMillis / 1000, zone), style = MaterialTheme.typography.labelSmall)
+                        Text(time(night.endMillis / 1000, zone), style = MaterialTheme.typography.labelSmall)
                     }
                     SleepPhaseLegend(night)
                 }
                 period != HistoryPeriod.DAY || points.any { it.value != null } -> {
                     key(metric, period, end) {
-                        val zone = day?.let { ZoneId.of(it.zoneId) } ?: ZoneId.systemDefault()
-                        val seconds = end.plusDays(1).atStartOfDay(zone).toEpochSecond() - end.atStartOfDay(zone).toEpochSecond()
-                        val dayTicks = (0..4).map { tick ->
-                            val stamp = if (tick == 4) end.plusDays(1).atStartOfDay(zone).toEpochSecond() else end.atTime(tick * 6, 0).atZone(zone).toEpochSecond()
-                            ((stamp - end.atStartOfDay(zone).toEpochSecond()).toFloat() / seconds) to "%02d".format(tick * 6)
-                        }
+                        val dayTicks = if (period == HistoryPeriod.DAY) historyDayTicks(end, zone) else emptyList()
                         HistoryChart(points, metric, period, selected, if (period == HistoryPeriod.DAY) null else goal,
-                            gap = 600f / seconds, dayTicks = dayTicks) { selected = it }
+                            dayTicks = dayTicks) { selected = it }
                     }
                     if (period != HistoryPeriod.DAY && goal != null) Text(l(R.string.daytess_dashed_line_1_2_per_day, number(goal.toLong()), historyUnit(metric)),
                         style = MaterialTheme.typography.labelSmall, color = colors.text)
-                    Text(if (measured.isEmpty() && !window.loading) l(R.string.daytess_no_records_for_this_period)
-                        else if (selected == null) (if (period == HistoryPeriod.DAY) l(R.string.daytess_touch_the_chart_to_view_the_time) else l(R.string.daytess_choose_a_day_on_the_chart))
-                        else if (selectedPoint?.value == null && period != HistoryPeriod.DAY && rawWindow.days.any { it.date == selectedPoint?.date && it.travelId != tripId })
+                    val note = if (measured.isEmpty() && !window.loading) l(R.string.daytess_no_records_for_this_period)
+                        else if (selectedPoint == null) null
+                        else if (selectedPoint.value == null && period != HistoryPeriod.DAY && rawWindow.days.any { it.date == selectedPoint.date && it.travelId != tripId })
                             if (tripId == null) l(R.string.daytess_travel_day) else l(R.string.daytess_outside_this_trip)
-                        else if (selectedPoint?.value == null) l(R.string.daytess_text_1_no_record, if (period == HistoryPeriod.DAY) l(R.string.daytess_this_hour) else l(R.string.daytess_this_day)) else l(R.string.daytess_slide_along_the_chart_to_compare),
+                        else if (selectedPoint.value == null) l(R.string.daytess_text_1_no_record, if (period == HistoryPeriod.DAY) l(R.string.daytess_this_hour) else l(R.string.daytess_this_day)) else null
+                    if (note != null) Text(note,
                         style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 value == null && !window.loading -> Text(l(R.string.daytess_no_data_for_this_day), style = MaterialTheme.typography.bodyMedium,
@@ -208,13 +205,12 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
                 }
             }
         }
-        RecordCoverage(window.days, end, metric, period)
         if (metric == Metric.SLEEP) SleepRhythm(context.days, end, period)
         if (metric == Metric.PULSE) PulseContext(context.days, end, period)
         PersonalInsight(context.days, end, metric) { profileOpen = true }
         if (!window.loading && observation?.comparison == true) HistoryObservationCard(observation, colors)
         if (period == HistoryPeriod.DAY && metric == Metric.SLEEP) day?.nights?.sortedBy { it.startMillis }?.forEach { night ->
-            HistoryNight(night) { nightStart = night.startMillis }
+            HistoryNight(night, zone) { nightStart = night.startMillis }
         }
         if (!context.loading && context.days.count { it.date < end && historyValue(it, metric) != null } < 5)
             HistoryAction(l(R.string.daytess_your_usual_range), l(R.string.daytess_not_enough_data_to_compare_yet), R.drawable.band_bar_chart, colors) { profileOpen = true }
@@ -227,7 +223,7 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
     if (patternsOpen) PatternInsights(state, loadHistory, windows) { patternsOpen = false }
     nightStart?.let { stamp -> day?.nights?.find { it.startMillis == stamp }?.let { night ->
         val pulse = remember(night, window.days) { app.daytess.analytics.nightPulse(night, window.days.flatMap { it.pulse }) }
-        HomeNightSheet(night, { nightStart = null }, pulse = pulse)
+        HomeNightSheet(night, zone, { nightStart = null }, pulse = pulse)
     } }
 }
 

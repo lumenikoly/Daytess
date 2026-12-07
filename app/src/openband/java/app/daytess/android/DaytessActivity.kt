@@ -93,7 +93,8 @@ class DaytessActivity : ComponentActivity() {
         enableEdgeToEdge()
         showOpenBand(model.state, model::read, ::connectBand, model::sync, model::find,
             pair = { startActivity(Intent(this, DiscoveryRequirementsActivity::class.java)) },
-            loadHistory = model::history, setSetting = model::setSetting, saveGoals = model::saveGoals, notifications = ::manageNotifications,
+            loadHistory = model::history, loadWorkoutPulse = model::workoutPulse,
+            setSetting = model::setSetting, saveGoals = model::saveGoals, notifications = ::manageNotifications,
             saveAlarm = model::saveAlarm, configureBand = ::configureBand, selectDevice = model::selectDevice, setAutoSync = model::setAutoSync, setSyncPeriod = model::setSyncPeriod,
             yearPreview = if (nodomain.freeyourgadget.gadgetbridge.BuildConfig.DEBUG && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO &&
                 (application as GBApplication).daytessBand() == null) intent.getIntExtra("daytess_year_preview", -1)
@@ -110,6 +111,10 @@ class DaytessActivity : ComponentActivity() {
     private fun configureBand(section: BandConfig) {
         val app = application as GBApplication
         val device = app.daytessBand()
+        if (section == BandConfig.QUIET) {
+            startActivity(Intent(this, BandQuietHoursActivity::class.java).putExtra("demo", device == null))
+            return
+        }
         if (section == BandConfig.CALLS) { startActivity(Intent(this, CallsActivity::class.java)); return }
         if (section == BandConfig.BACKUP) { startActivity(Intent(this, BackupActivity::class.java)); return }
         if (section == BandConfig.INSTALL_WATCHFACE || section == BandConfig.INSTALL_APP) {
@@ -124,7 +129,17 @@ class DaytessActivity : ComponentActivity() {
                 device == null && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DEBUG && nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO))
             return
         }
-        if (device == null) return
+        if (device == null) {
+            val preview = DemoBandSettings.create(app) ?: return
+            if (section in listOf(BandConfig.DISPLAY, BandConfig.QUIET, BandConfig.HEALTH, BandConfig.NOTIFICATIONS, BandConfig.ALL)) {
+                startActivity(Intent(this, BandSettingsActivity::class.java)
+                    .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, preview)
+                    .putExtra(nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity.MENU_ENTRY_POINT,
+                        nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity.MENU_ENTRY_POINTS.DEVICE_SETTINGS)
+                    .putExtra("daytess_section", section.name))
+            }
+            return
+        }
         if (section == BandConfig.WATCHFACES || section == BandConfig.APPS) {
             val coordinator = device.deviceCoordinator
             val supported = if (section == BandConfig.WATCHFACES) coordinator.supportsWatchfaceManagement(device) else coordinator.supportsInstalledAppManagement(device)
@@ -133,11 +148,6 @@ class DaytessActivity : ComponentActivity() {
                 .putExtra(nodomain.freeyourgadget.gadgetbridge.activities.appmanager.AppManagerActivity.EXTRA_INITIAL_TAB,
                     if (section == BandConfig.WATCHFACES) "watchfaces" else "apps"))
             else Toast.makeText(this, l(UiR.string.daytess_this_feature_is_not_available_on_your_band), Toast.LENGTH_LONG).show()
-            return
-        }
-        if (section == BandConfig.ALARMS) {
-            startActivity(Intent(this, nodomain.freeyourgadget.gadgetbridge.activities.ConfigureAlarms::class.java)
-                .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, device))
             return
         }
         startActivity(Intent(this, BandSettingsActivity::class.java)

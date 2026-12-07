@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="daytess_permission_app_notifications">Уведомления Daytess</string>
+    <string name="daytess_permission_call_control">Управление звонками</string>
+    <string name="daytess_permission_background">Работа в фоне</string>
+    <string name="daytess_permission_location_summary">Передавать GPS телефона на браслет во время тренировок.</string>
+    <string name="daytess_permission_dnd_summary">Управлять беззвучным режимом телефона с браслета.</string>
+    <string name="daytess_band_permissions">Разрешения</string>
+    <string name="daytess_request_permission">Разрешить доступ</string>
+    <string name="daytess_permission_granted">Доступ разрешён</string>
+    <string name="daytess_permission_settings_hint">Если запрос не появляется, разрешите доступ в настройках телефона.</string>
+    <string name="daytess_permission_settings">Настройки</string>
+    <string name="daytess_permission_background_hint">В разделе «Разрешения → Местоположение» выберите «Разрешить в любом режиме», чтобы передавать GPS на браслет, когда приложение свёрнуто.</string>
+    <string name="daytess_permission_unavailable">Этот доступ недоступен на телефоне. Остальные функции продолжат работать.</string>
+</resources>

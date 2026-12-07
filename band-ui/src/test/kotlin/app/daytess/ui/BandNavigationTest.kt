@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "ru-w390dp-h844dp-mdpi")
-class BandNavigationTest {
+class BandNavigationTest : DaytessTest() {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun personalRangeUsesSelectedHistoricalWindow() {
@@ -61,9 +61,9 @@ class BandNavigationTest {
         compose.onNodeWithContentDescription("Изменить цели").performScrollTo().performClick()
         compose.onNodeWithText("Сохранить").assertIsEnabled()
         compose.onNodeWithContentDescription("Закрыть").performClick()
-        revealMetric("Кислород в крови")
+        revealMetric(l(R.string.daytess_blood_oxygen))
         snapshot("health")
-        compose.onNodeWithText("Кислород в крови").performClick()
+        compose.onNodeWithText(l(R.string.daytess_blood_oxygen)).performClick()
         compose.onAllNodesWithText("98 %").onLast().assertExists()
         compose.onNodeWithContentDescription("Измерений: 1; диапазон: 98–98").performTouchInput { click(center) }
         compose.onNodeWithText("08:00 · 98").assertExists()
@@ -117,7 +117,7 @@ class BandNavigationTest {
         compose.onNodeWithContentDescription("Предыдущий день").assertDoesNotExist()
         compose.onNodeWithContentDescription("Следующий день").assertDoesNotExist()
         compose.onNodeWithText("1 234").assertDoesNotExist()
-        compose.onNodeWithText("День без записей").assertExists()
+        compose.onNodeWithText(l(R.string.daytess_no_records_yet)).assertExists()
         org.junit.Assert.assertEquals(today, state.through)
         compose.onNodeWithContentDescription("Статистика").performClick()
         compose.onNodeWithText("1 234").assertExists()
@@ -150,9 +150,9 @@ class BandNavigationTest {
                 BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> })
             }
         }
-        revealMetric("Кислород в крови")
+        revealMetric(l(R.string.daytess_blood_oxygen))
         snapshot("health-dark-large-font")
-        compose.onNodeWithText("Кислород в крови").performClick()
+        compose.onNodeWithText(l(R.string.daytess_blood_oxygen)).performClick()
         compose.onNodeWithText("Нет данных за этот день").assertExists()
     }
 

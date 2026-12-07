@@ -436,6 +436,8 @@ public class NotificationListener extends NotificationListenerService {
             return;
         }
 
+        if (nodomain.freeyourgadget.gadgetbridge.util.DaytessNotificationQuietHours.isActive(this)) return;
+
         final boolean hasPicture = notificationHasPicture(sbn.getNotification());
 
         if (shouldIgnoreNotification(sbn, false, hasPicture, settings, appConfig)) {

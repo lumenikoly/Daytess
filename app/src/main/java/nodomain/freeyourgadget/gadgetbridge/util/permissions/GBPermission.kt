@@ -12,6 +12,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
+import nodomain.freeyourgadget.gadgetbridge.BuildConfig
 import nodomain.freeyourgadget.gadgetbridge.R
 import nodomain.freeyourgadget.gadgetbridge.util.AndroidUtils
 import nodomain.freeyourgadget.gadgetbridge.util.AutoStartUtils
@@ -68,11 +69,14 @@ enum class GBPermission(
     CALLS(
         R.string.phone_calls,
         R.string.permission_calls_summary,
-        listOf(
-            Manifest.permission.READ_PHONE_STATE,
-            Manifest.permission.READ_CALL_LOG,
-            Manifest.permission.PROCESS_OUTGOING_CALLS
-        )
+        buildList {
+            add(Manifest.permission.READ_PHONE_STATE)
+            // Daytess also forwards calls with a hidden number; caller details are requested separately.
+            if (!BuildConfig.OPENBAND) {
+                add(Manifest.permission.READ_CALL_LOG)
+                add(Manifest.permission.PROCESS_OUTGOING_CALLS)
+            }
+        }
     ),
     CALL_CONTROL(
         R.string.permission_answer_phone_calls_title,
@@ -169,6 +173,8 @@ enum class GBPermission(
         when {
             missing.isEmpty() -> return
             isPermanentlyDenied(activity, missing) -> openAppInfo(activity)
+            // Precision upgrades also need COARSE and FINE together on Android 12+.
+            this == LOCATION -> requestAndroidPermissions(activity, androidPermissions)
             // PermissionsUtils shows the dialogs and settings pages of the special accesses
             missing.size == 1 -> {
                 saveRequested(missing)

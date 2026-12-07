@@ -13,8 +13,10 @@ import java.time.Instant
 import nodomain.freeyourgadget.gadgetbridge.activities.workouts.statistics.isStatisticsSport
 import nodomain.freeyourgadget.gadgetbridge.database.DBHelper
 import nodomain.freeyourgadget.gadgetbridge.devices.XiaomiDailySummarySampleProvider
+import nodomain.freeyourgadget.gadgetbridge.devices.xiaomi.XiaomiManualSampleProvider
 import nodomain.freeyourgadget.gadgetbridge.entities.BaseActivitySummaryDao
 import nodomain.freeyourgadget.gadgetbridge.entities.DaoSession
+import nodomain.freeyourgadget.gadgetbridge.entities.XiaomiManualSampleDao.Properties as ManualSample
 import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.model.ActivityKind
 import nodomain.freeyourgadget.gadgetbridge.model.ActivitySummaryEntries
@@ -81,7 +83,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
     private data class DayKey(val source: String, val date: LocalDate, val zone: ZoneId)
     private data class DayInput(val activity: List<Int>, val sleep: List<Night>, val workouts: List<Workout>,
                                 val summary: List<Int?>, val oxygen: List<Measurement>, val stress: List<Measurement>,
-                                val stepLength: Double)
+                                val pulse: List<Pulse>, val stepLength: Double)
     private data class CachedDay(val input: DayInput, val result: BandDay)
     private val dayCache = android.util.LruCache<DayKey, CachedDay>(21)
 
@@ -105,7 +107,11 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
     override fun setAutoSync(enabled: Boolean) = DaytessAutoSync.setEnabled(app, enabled)
 
     override fun setSetting(setting: BandSetting, enabled: Boolean) {
-        if (demo) { demoPrefs.edit().putBoolean(setting.name, enabled).apply(); return }
+        if (demo) {
+            app.scopedPrefs.getDeviceSpecificSharedPrefs(DemoBandSettings.ADDRESS).edit()
+                .putBoolean(settingKeys.getValue(setting), enabled).apply()
+            return
+        }
         val device = band()?.takeIf { it.isInitialized && !it.isBusy } ?: return
         val prefs = app.scopedPrefs.getDeviceSpecificSharedPrefs(device.address)
         val key = settingKeys.getValue(setting)
@@ -117,7 +123,10 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
     override fun status(): BandStatus {
         val device = band() ?: return if (demo) BandStatus(Connection.READY, battery = 78,
             lastTransferMillis = demoPrefs.getLong("transfer", demoInitialTransfer), notificationAccess = true, autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours(),
-            source = DEMO_SOURCE, settings = BandSetting.entries.associateWith { demoPrefs.getBoolean(it.name, it != BandSetting.MOVE_REMINDERS) },
+            source = DEMO_SOURCE, settings = settingKeys.mapValues { (setting, key) ->
+                app.scopedPrefs.getDeviceSpecificSharedPrefs(DemoBandSettings.ADDRESS)
+                    .getBoolean(key, demoPrefs.getBoolean(setting.name, setting != BandSetting.MOVE_REMINDERS))
+            },
             alarms = demoAlarms(), alarmSlots = 10, smartAlarm = true, deviceName = "Smart Band 10") else BandStatus(autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours())
         val connection = when {
             device.isInitialized -> Connection.READY
@@ -176,8 +185,29 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
             Workout(row.startTime.time, row.endTime.time, kind.getLabel(app),
                 number(ActivitySummaryEntries.DISTANCE_METERS),
                 (number(ActivitySummaryEntries.CALORIES_BURNT) ?: number(ActivitySummaryEntries.CALORIES_TOTAL))?.toInt(),
-                number(ActivitySummaryEntries.HR_AVG)?.toInt()?.takeIf { it > 0 })
+                number(ActivitySummaryEntries.HR_AVG)?.toInt()?.takeIf { it > 0 },
+                source = device.address, summaryId = row.id)
         }
+    }
+
+    override suspend fun workoutPulse(workout: Workout): List<Pulse> = withContext(Dispatchers.IO) {
+        val summaryId = workout.summaryId ?: return@withContext emptyList()
+        val device = app.daytessBands().firstOrNull { it.address == workout.source }
+            ?: return@withContext emptyList()
+        val summary = app.databaseManager.acquireReadOnly().use { db ->
+            val session = db.daoSession
+            val deviceId = DBHelper.findDevice(device, session)?.id ?: return@use null
+            session.baseActivitySummaryDao.load(summaryId)?.takeIf {
+                it.deviceId == deviceId && it.startTime?.time == workout.startMillis &&
+                    it.endTime?.time == workout.endMillis
+            }
+        } ?: return@withContext emptyList()
+        val track = device.deviceCoordinator.getActivityTrackProvider(device, app)?.getActivityTrack(summary)
+        track?.allPoints.orEmpty().mapNotNull { point ->
+            val time = point.time?.time ?: return@mapNotNull null
+            val bpm = point.heartRate
+            if (time in workout.startMillis..workout.endMillis && bpm in 1..249) Pulse(time / 1000, bpm) else null
+        }.sortedBy(Pulse::epochSeconds)
     }
 
     override fun connect() {
@@ -219,6 +249,17 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                 val workouts = workouts(device, db.daoSession, through, zone)
                 val lower = through.minusDays(8).atStartOfDay(zone).toEpochSecond()
                 val upper = through.plusDays(3).atStartOfDay(zone).toEpochSecond()
+                val validHeartRate = HeartRateUtils.getInstance()::isValidHeartRateValue
+                val allManualPulse = DBHelper.findDevice(device, db.daoSession)?.id?.let { deviceId ->
+                    db.daoSession.xiaomiManualSampleDao.queryBuilder().where(
+                        ManualSample.DeviceId.eq(deviceId),
+                        ManualSample.Type.eq(XiaomiManualSampleProvider.TYPE_HR),
+                        ManualSample.Timestamp.ge(lower * 1000),
+                        ManualSample.Timestamp.lt(upper * 1000),
+                    ).list().mapNotNull { row ->
+                        row.value?.takeIf(validHeartRate)?.let { Pulse(row.timestamp / 1000, it) }
+                    }
+                }.orEmpty()
                 val sessions = sleep.getSleepSessionsEndingIn(lower.toInt(), upper.toInt()).map {
                     Night(it.startTime, it.endTime, it.totalSleepDuration / 60, it.lightSleepDuration / 60,
                         it.deepSleepDuration / 60, it.remSleepDuration / 60, it.awakeSleepDuration / 60,
@@ -253,15 +294,18 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                     fun forDay(all: List<Measurement>) = all.filter { it.epochSeconds in start.toLong()..end.toLong() }
                     val dayOxygen = forDay(allOxygen)
                     val dayStress = forDay(allStress)
+                    val activityPulse = samples.mapNotNull { sample ->
+                        sample.heartRate.takeIf(validHeartRate)?.let { Pulse(sample.timestamp.toLong(), it) }
+                    }
+                    val manualPulse = allManualPulse.filter { it.epochSeconds in start.toLong()..end.toLong() }
+                    val pulse = mergeDailyPulse(activityPulse, manualPulse)
                     val key = DayKey(device.address, date, dayZone)
                     val input = DayInput(samples.flatMap {
                         listOf(it.timestamp, it.rawKind, it.kind.ordinal, it.steps, it.distanceCm, it.activeCalories, it.heartRate)
                     }, overlapping, dayWorkouts, summary.flatMap { listOf(it.steps, it.activeCalories, it.standing,
                         it.spo2Avg, it.stressAvg, it.hrResting, it.vitalityCurrent, it.vitalityIncreaseLight,
-                        it.vitalityIncreaseModerate, it.vitalityIncreaseHigh) }, dayOxygen, dayStress, stepLength)
+                        it.vitalityIncreaseModerate, it.vitalityIncreaseHigh) }, dayOxygen, dayStress, pulse, stepLength)
                     dayCache.get(key)?.takeIf { it.input == input }?.let { return@map it.result }
-                    val pulse = samples.filter { HeartRateUtils.getInstance().isValidHeartRateValue(it.heartRate) }
-                        .map { Pulse(it.timestamp.toLong(), it.heartRate) }.sortedBy { it.epochSeconds }
                     val steps = samples.filter { it.steps >= 0 }
                     val intervals = stepCache.hours(device.address, date, dayZone, steps.map { StepInterval(it.timestamp.toLong(), it.steps) })
                     val totals = steps.takeIf { it.isNotEmpty() }?.let { StepsDailyChartData.buildDailyTotals(samples) }
@@ -283,7 +327,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                         stillTimes = samples.filter { it.steps == 0 && it.kind == ActivityKind.ACTIVITY &&
                             HeartRateUtils.getInstance().isValidHeartRateValue(it.heartRate) }.map { it.timestamp.toLong() },
                         walkTimes = samples.filter { it.kind == ActivityKind.WALKING }.map { it.timestamp.toLong() },
-                        workouts = dayWorkouts.filter { it.startMillis in from..until },
+                        workouts = dayWorkouts.filter { it.startMillis in from..until }.map { it.copy(zoneId = dayZone.id) },
                         timelineWorkouts = dayWorkouts,
                         timelineNights = overlapping,
                         zoneId = dayZone.id,
@@ -301,3 +345,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
         }
     }
 }
+
+/** When the band records both sources in a second, prefer the explicit measurement. */
+internal fun mergeDailyPulse(activity: List<Pulse>, manual: List<Pulse>): List<Pulse> =
+    (manual + activity).distinctBy(Pulse::epochSeconds).sortedBy(Pulse::epochSeconds)

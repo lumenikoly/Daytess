@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -15,12 +16,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.text.rememberTextMeasurer
 import app.daytess.api.*
-import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.abs
 
@@ -28,7 +30,7 @@ import kotlin.math.abs
 @Composable
 internal fun SamplePlot(samples: List<Measurement>, category: Category, modifier: Modifier = Modifier,
                         dotsOnly: Boolean = false, bars: Boolean = false, interactive: Boolean = false,
-                        height: Dp = 64.dp) {
+                        height: Dp = 64.dp, zone: ZoneId = ZoneId.systemDefault()) {
     val colors = categoryColors(category)
     val surface = MaterialTheme.colorScheme.surface
     val measurer = rememberTextMeasurer()
@@ -55,7 +57,20 @@ internal fun SamplePlot(samples: List<Measurement>, category: Category, modifier
         detectHorizontalDragGestures(onDragStart = { pick(it.x) }) { change, _ -> change.consume(); pick(change.position.x) }
     } else Modifier
     Canvas(modifier.fillMaxWidth().height(height).padding(vertical = 6.dp).then(touch)
-        .semantics { contentDescription = l(R.string.daytess_readings_1_range_2_3, sorted.size, sorted.minOf { it.value }, sorted.maxOf { it.value }) }) {
+        .semantics {
+            contentDescription = l(R.string.daytess_readings_1_range_2_3, sorted.size, minimum, maximum)
+            if (interactive) customActions = listOf(
+                CustomAccessibilityAction(l(R.string.daytess_next_value)) {
+                    selected = sorted[(sorted.indexOf(selected) + 1).coerceAtMost(sorted.lastIndex)]
+                    true
+                },
+                CustomAccessibilityAction(l(R.string.daytess_previous_value)) {
+                    val index = selected?.let { sorted.indexOf(it) } ?: sorted.size
+                    selected = sorted[(index - 1).coerceAtLeast(0)]
+                    true
+                },
+            )
+        }) {
         val bottom = size.height - 2.dp.toPx()
         drawLine(colors.accent.copy(alpha = .10f), Offset(0f, bottom), Offset(size.width, bottom), .7f.dp.toPx())
         if (height >= 100.dp) drawLine(colors.accent.copy(alpha = .06f), Offset(0f, size.height * .45f), Offset(size.width, size.height * .45f), .7f.dp.toPx())
@@ -88,34 +103,40 @@ internal fun SamplePlot(samples: List<Measurement>, category: Category, modifier
         groups.forEach { drawSoftCurve(it, bottom, colors, nodes = sorted.size <= 8) }
         selectedPosition?.let { point ->
             drawChartPearl(point, colors.accent, surface)
-            selected?.let { drawChartTooltip(point, "${time(it.epochSeconds)} · ${it.value}", Rect(0f, 0f, size.width, bottom), colors,
+            selected?.let { drawChartTooltip(point, "${time(it.epochSeconds, zone)} · ${it.value}", Rect(0f, 0f, size.width, bottom), colors,
                 surface, measurer, tooltipStyle) }
         }
     }
-    if (interactive) Text(selected?.let { "${time(it.epochSeconds)} · ${it.value}" } ?: l(R.string.daytess_touch_the_chart_to_view_a_reading),
-        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (interactive) selected?.let {
+        Text("${time(it.epochSeconds, zone)} · ${it.value}",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @Composable
-internal fun StepBars(intervals: List<StepInterval>, modifier: Modifier = Modifier, barHeight: Dp = 64.dp) {
+internal fun StepBars(day: BandDay, modifier: Modifier = Modifier, barHeight: Dp = 64.dp) {
     val colors = categoryColors(Category.ACTIVITY)
-    val hours = intervals.groupBy { Instant.ofEpochSecond(it.epochSeconds).atZone(ZoneId.systemDefault()).hour }
-        .mapValues { (_, values) -> values.sumOf { it.steps.coerceAtLeast(0).toLong() } }
-    val peak = maxOf(1L, hours.values.maxOrNull() ?: 1L)
-    Canvas(modifier.fillMaxWidth().height(barHeight).semantics { contentDescription = l(R.string.daytess_hourly_steps_hours_recorded_1, hours.size) }) {
-        val slot = size.width / 24
-        repeat(24) { hour ->
-            val value = hours[hour]
+    val hours = remember(day) { historyStepPoints(day) }
+    val peak = maxOf(1L, hours.maxOfOrNull { it.value ?: 0L } ?: 0L)
+    Canvas(modifier.fillMaxWidth().height(barHeight).semantics {
+        contentDescription = l(R.string.daytess_hourly_steps_hours_recorded_1, hours.count { it.value != null })
+    }) {
+        hours.forEach { hour ->
+            val value = hour.value
             val height = if (value == null) 2.dp.toPx() else maxOf(2.dp.toPx(), value.toFloat() / peak * size.height)
-            val left = hour * slot + slot * .24f
-            val right = hour * slot + slot * .76f
+            val halfWidth = checkNotNull(hour.widthFraction) * size.width * .26f
+            val left = hour.x * size.width - halfWidth
+            val right = hour.x * size.width + halfWidth
             if (value == null) drawRoundRect(colors.text.copy(alpha = .16f), Offset(left, size.height - height), Size(right - left, height),
                 androidx.compose.ui.geometry.CornerRadius(1.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(.6f.dp.toPx()))
             else drawSoftBar(Rect(left, size.height - height, right, size.height), colors, .9f)
         }
     }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        listOf("00", "06", "12", "18", "24").forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = colors.text) }
+    Box(Modifier.fillMaxWidth()) {
+        historyDayTicks(day.date, ZoneId.of(day.zoneId)).forEach { (fraction, label) ->
+            Text(label, Modifier.align(BiasAlignment(fraction * 2 - 1, 0f)),
+                style = MaterialTheme.typography.labelSmall, color = colors.text)
+        }
     }
 }
 

@@ -1,0 +1,10 @@
+<resources>
+<string name="daytess_wellness_more_history">Нужно больше истории</string>
+<string name="daytess_wellness_history_hint">Продолжай носить браслет. Советы появятся, когда накопится история для сравнения.</string>
+<string name="daytess_wellness_comparison_history">%1$s: пока мало истории для сравнения</string>
+<string name="daytess_wellness_sleep_gap">Для анализа сна пока мало записей</string>
+<string name="daytess_wellness_movement_gap">Для анализа движения пока мало данных</string>
+<string name="daytess_wellness_pulse_gap">Для анализа ночного пульса пока мало измерений</string>
+<string name="daytess_wellness_stress_gap">Для анализа стресса пока мало измерений</string>
+<string name="daytess_wellness_bedtime_gap">Для анализа режима сна пока мало записей</string>
+</resources>

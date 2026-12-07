@@ -197,6 +197,7 @@ public class PhoneCallReceiver extends BroadcastReceiver {
     }
 
     private void scheduleOnSetCallState(final CallSpec callSpec, final int delaySeconds) {
+        if (nodomain.freeyourgadget.gadgetbridge.util.DaytessNotificationQuietHours.isActive(GBApplication.getContext())) return;
         final Runnable runnable = new Runnable() {
             @Override public void run() {
                 if (BuildConfig.OPENBAND && (mLastState != TelephonyManager.CALL_STATE_RINGING ||

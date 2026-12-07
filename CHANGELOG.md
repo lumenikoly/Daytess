@@ -2,10 +2,26 @@
 
 Changes to Daytess are listed here. Upstream attribution and licenses are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Unreleased
+## v1.0.4 — 2026-12-07
 
-- Configurable background synchronization and an updated band status notification.
-- Daytess-specific contribution guidelines and repository documentation.
+- Improved daily and workout heart-rate charts, heart-rate zones and recovery calculations.
+- Refined personal insights and pattern analysis with clearer handling of incomplete history.
+- Corrected hourly activity grouping around time-zone and clock changes.
+- Added a dedicated permissions screen and improved call permission handling.
+- Added manual, scheduled and follow-phone quiet hours for band notifications and calls.
+- Updated band settings, alarms and phone sound-mode controls.
+- Set the Daytess application version to 1.0.4 with Android versionCode 258.
+
+Full release notes are available in [Russian and English](docs/releases/1.0.4.md).
+
+## v1.0.3 — 2026-12-07
+
+- Added permanent release signing and signature verification to the manual release workflow.
+
+## v1.0.2 — 2026-12-07
+
+- Added configurable background synchronization and updated the band status notification.
+- Added Daytess-specific contribution guidelines and repository documentation.
 
 ## v1.0.1 — 2026-12-06
 

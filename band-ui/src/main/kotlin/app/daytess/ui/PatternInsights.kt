@@ -13,26 +13,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.daytess.analytics.*
 import app.daytess.api.*
+import java.time.Instant
 import java.time.LocalDate
 import kotlin.math.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private data class PatternView(val association: Association, val points: List<Pair<Double, Double>>,
+internal data class PatternView(val association: Association, val points: List<Pair<Double, Double>>,
                                val title: String, val x: String, val y: String, val category: Category)
 
-private fun patternViews(days: List<BandDay>, end: LocalDate): List<PatternView> {
-    val finished = minOf(end, LocalDate.now().minusDays(1))
-    val pulses = days.flatMap { it.pulse }
-    val records = days.filter { it.travelId == null && it.date in finished.minusDays(89)..finished }.map { day ->
-        val stress = historySamples(day, Metric.STRESS).takeIf { it.size >= 10 }?.let { distribution(it.map(Measurement::value))?.median }
-            ?: day.averageStress?.takeIf { it in 0..100 }?.toDouble()
-        val observed = day.intervals.isNotEmpty() || day.pulse.isNotEmpty() || day.activitySamples > 0
-        PatternDay(day.date, day.sleepMinutes?.takeIf { it > 0 }?.toDouble(), day.steps?.takeIf { it >= 0 }?.toDouble(), stress,
-            energy = null, workouts = if (observed) day.workouts.size.toDouble() else null,
-            nightPulse = day.nights.maxByOrNull { it.sleepMinutes }?.let { nightPulse(it, pulses)?.takeIf { it.count >= 3 }?.median })
-    }
+internal fun patternViews(days: List<BandDay>, end: LocalDate, now: Instant = Instant.now()): List<PatternView> {
+    val records = patternRecords(days, end, now)
     return associations(records).sortedByDescending { abs(it.rho) }.mapNotNull { result ->
         val up = result.rho > 0
         val wording = when (result.kind) {

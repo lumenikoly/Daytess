@@ -22,12 +22,11 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import kotlin.math.abs
 import kotlin.math.roundToLong
 
 @Composable
 internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: HistoryPeriod,
-                          selected: Int?, goal: Int?, gap: Float = 600f / 86400,
+                          selected: Int?, goal: Int?,
                           dayTicks: List<Pair<Float, String>> = listOf(0f to "00", .25f to "06", .5f to "12", .75f to "18", 1f to "24"),
                           select: (Int) -> Unit) {
     val colors = categoryColors(metric.category())
@@ -56,7 +55,7 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
     val rightPx = with(density) { 8.dp.toPx() }
     fun pick(x: Float, width: Int) {
         val fraction = ((x - leftPx) / (width - leftPx - rightPx)).coerceIn(0f, 1f)
-        points.indices.minByOrNull { abs(points[it].x - fraction) }?.let(select)
+        historyPointIndex(points, fraction)?.let(select)
     }
     val description = l(R.string.daytess_text_1_readings_recorded_2, metric.title, values.size) +
         selected?.let { points.getOrNull(it)?.let { p -> p.label + ": " + (p.value?.let { v -> historyNumber(v, metric) } ?: l(R.string.daytess_no_data)) } }.orEmpty()
@@ -109,12 +108,13 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))
             }
             val slot = width / points.size.coerceAtLeast(1)
-            val barWidth = minOf(18.dp.toPx(), slot * if (period == HistoryPeriod.WEEK) .48f else .58f)
+            fun slotWidth(point: HistoryPoint) = point.widthFraction?.let { it * width } ?: slot
             val chosen = selected?.let { points.getOrNull(it) }
-            chosen?.let { drawChartFocus(x(it), plot, if (bars) slot else 22.dp.toPx(), colors.accent) }
+            chosen?.let { drawChartFocus(x(it), plot, if (bars) slotWidth(it) else 22.dp.toPx(), colors.accent) }
             if (bars) points.forEachIndexed { index, point ->
                 val px = x(point)
                 val value = point.value
+                val barWidth = minOf(18.dp.toPx(), slotWidth(point) * if (period == HistoryPeriod.WEEK) .48f else .58f)
                 if (value == null) drawRoundRect(colors.text.copy(alpha = .16f), Offset(px - barWidth / 2, bottom - 2.dp.toPx()),
                     Size(barWidth, 2.dp.toPx()), CornerRadius(1.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(.7f.dp.toPx()))
                 else {
@@ -134,7 +134,7 @@ internal fun HistoryChart(points: List<HistoryPoint>, metric: Metric, period: Hi
                         drawCircle(scheme.surface.copy(alpha = .9f), radius + 1.3f.dp.toPx(), position)
                         drawCircle(colors.accent, radius, position)
                     } else {
-                        val connected = previous?.let { prior -> if (period == HistoryPeriod.DAY) point.x - prior.x <= gap else point.x - prior.x <= 1.01f / period.days } ?: false
+                        val connected = previous?.let { point.connectsTo(it, period) } ?: false
                         if (!connected) groups += mutableListOf<Offset>()
                         groups.last().add(Offset(x(point), y(point.value)))
                         previous = point

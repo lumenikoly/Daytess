@@ -11,7 +11,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class BandViewModelTest {
+class BandViewModelTest : DaytessTest() {
     private val dispatcher = StandardTestDispatcher()
     private val band = FakeBand()
     private lateinit var model: BandViewModel

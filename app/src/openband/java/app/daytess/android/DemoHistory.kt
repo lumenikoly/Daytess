@@ -10,8 +10,8 @@ import java.util.Random
 import kotlin.math.*
 
 /** Synthetic readings are generated per local date and never written to Gadgetbridge. */
-internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List<BandDay> {
-    val now = ZonedDateTime.now()
+internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null,
+                         now: ZonedDateTime = ZonedDateTime.now()): List<BandDay> {
     val today = now.toLocalDate()
     return (6 downTo 0).map { through.minusDays(it.toLong()) }
         .filter { it in today.minusYears(2).withDayOfYear(1)..today }
@@ -25,6 +25,9 @@ internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List
             val wellnessIndex = travelEnd?.let { java.time.temporal.ChronoUnit.DAYS.between(it.minusDays(11), date).toInt() }
                 ?.takeIf { it in 0..6 }
             val random = Random(date.toEpochDay())
+            // A stable, non-weekday signal gives the demo enough comparable history
+            // to show sleep/activity and activity/stress associations through the real analysis.
+            val activityLevel = Random(date.toEpochDay() * 1_000_003L + 17).nextInt(89)
             val start = date.atStartOfDay(now.zone)
             val end = if (date == today) now else date.plusDays(1).atStartOfDay(now.zone)
             val steps = mutableListOf<StepInterval>()
@@ -53,7 +56,9 @@ internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List
                 pulse += Pulse(stamp, bpm)
                 if (cursor.minute == 0) oxygen += Measurement(stamp, 96 + random.nextInt(4))
                 if (cursor.minute % 15 == 0) stress += Measurement(stamp, if (cursor.hour < 7) 14 + random.nextInt(10)
-                    else 22 + random.nextInt(29) + if (wellnessIndex != null && wellnessIndex >= 2) 20 else 0)
+                    else if (travelIndex != null || wellnessIndex != null) 22 + random.nextInt(29) +
+                        if (wellnessIndex != null && wellnessIndex >= 2) 20 else 0
+                    else 66 - activityLevel / 2 + random.nextInt(7) - 3)
                 cursor = cursor.plusMinutes(5)
             }
             val sleepRandom = Random(date.toEpochDay() * 31)
@@ -61,7 +66,7 @@ internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List
             val archival = date < today.minusDays(96)
             val archiveSleep = if (archival) (450 + 25 * cos((date.monthValue - 1) * PI / 6) + sleepRandom.nextInt(61) - 30).roundToLong() else null
             val asleep = travelSleep ?: archiveSleep ?: wellnessIndex?.let { listOf(452L, 401L, 398L, 405L, 410L, 402L, 420L)[it] }
-                ?: (408L + sleepRandom.nextInt(89))
+                ?: (408L + activityLevel)
             val deep = asleep / 5
             val rem = asleep / 4
             val sleepStages = mutableListOf<StageInterval>()
@@ -94,7 +99,7 @@ internal fun demoHistory(through: LocalDate, travelEnd: LocalDate? = null): List
                 date.monthValue == 8 && date.dayOfMonth in 7..16 -> (22800 + random.nextInt(7000)).toLong()
                 else -> (originalTotal * (.85 + .48 * sin((date.monthValue - 3) * PI / 6)) * (.9 + random.nextDouble() * .2)).roundToLong()
             }
-            val targetSteps = travelSteps ?: archiveSteps
+            val targetSteps = travelSteps ?: archiveSteps ?: if (date < today) 4500L + activityLevel * 110 else null
             val hours = if (targetSteps != null && originalTotal > 0) {
                 val scaled = originalHours.map { it.copy(steps = (it.steps.toLong() * targetSteps / originalTotal).toInt()) }.toMutableList()
                 val last = scaled.indexOfLast { it.steps > 0 }

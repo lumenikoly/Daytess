@@ -19,38 +19,68 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import app.daytess.ui.DeviceSettingsTheme
 import app.daytess.ui.DeviceSettingsToggle
 import app.daytess.ui.l
 import app.daytess.ui.R as UiR
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
 import nodomain.freeyourgadget.gadgetbridge.activities.AbstractGBActivity
+import nodomain.freeyourgadget.gadgetbridge.util.permissions.GBPermission
 
 class CallsActivity : AbstractGBActivity() {
     private var revision by mutableIntStateOf(0)
+    private var pendingEnablePhone = false
+    private var lastGranted: Set<String>? = null
     private val prefs get() = GBApplication.getPrefs().preferences
     private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     private val phonePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         prefs.edit().putBoolean("daytess_phone_permission_asked", true)
             .putString("notification_mode_calls", if (granted) "always" else "never").apply()
-        revision++
+        pendingEnablePhone = false
+        refresh()
     }
     private val callerPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         prefs.edit().putBoolean("daytess_caller_permissions_asked", true).apply()
+        refresh()
+    }
+    private val settingsRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (pendingEnablePhone && granted(Manifest.permission.READ_PHONE_STATE)) {
+            prefs.edit().putString("notification_mode_calls", "always").apply()
+        }
+        pendingEnablePhone = false
+        refresh()
+    }
+    private fun refresh() {
+        val current = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS)
+            .filter(::granted).toSet()
+        if ((current - (lastGranted ?: current)).isNotEmpty()) {
+            LocalBroadcastManager.getInstance(this).sendBroadcast(Intent(GBPermission.ACTION_PERMISSIONS_GRANTED)
+                .putStringArrayListExtra(GBPermission.EXTRA_PERMISSIONS, arrayListOf(GBPermission.CALLS.name, GBPermission.CONTACTS.name)))
+        }
+        lastGranted = current
         revision++
     }
-    override fun onResume() { super.onResume(); revision++ }
-    private fun appSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    override fun onResume() { super.onResume(); refresh() }
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("pendingEnablePhone", pendingEnablePhone)
+        super.onSaveInstanceState(outState)
+    }
+    private fun appSettings() = settingsRequest.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
     private fun enablePhone(enabled: Boolean) {
         if (!enabled || granted(Manifest.permission.READ_PHONE_STATE)) {
+            pendingEnablePhone = false
             prefs.edit().putString("notification_mode_calls", if (enabled) "always" else "never").apply()
             revision++
-        } else if (prefs.getBoolean("daytess_phone_permission_asked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE)) {
-            appSettings()
-        } else phonePermission.launch(Manifest.permission.READ_PHONE_STATE)
+        } else {
+            pendingEnablePhone = true
+            phonePermission.launch(Manifest.permission.READ_PHONE_STATE)
+        }
     }
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        pendingEnablePhone = state?.getBoolean("pendingEnablePhone") ?: false
+        refresh()
         supportActionBar?.hide()
         setContentView(ComposeView(this).apply { setContent { DeviceSettingsTheme {
             val version = revision
@@ -71,10 +101,19 @@ class CallsActivity : AbstractGBActivity() {
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         CallCard(l(UiR.string.daytess_calls_phone), l(UiR.string.daytess_calls_phone_hint), enabled && phone, ::enablePhone)
-                        if (!phone) Surface(onClick = { enablePhone(true) }, color = scheme.primaryContainer, shape = RoundedCornerShape(22.dp)) {
+                        if (!phone) Surface(color = scheme.primaryContainer, shape = RoundedCornerShape(22.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(l(UiR.string.daytess_calls_allow), style = MaterialTheme.typography.titleSmall)
                                 Text(l(UiR.string.daytess_calls_permission), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    TextButton(onClick = { enablePhone(true) }, contentPadding = PaddingValues(0.dp)) {
+                                        Text(l(UiR.string.daytess_calls_allow))
+                                    }
+                                    if (prefs.getBoolean("daytess_phone_permission_asked", false) && !shouldShowRequestPermissionRationale(Manifest.permission.READ_PHONE_STATE)) {
+                                        TextButton(onClick = { pendingEnablePhone = true; appSettings() }, contentPadding = PaddingValues(0.dp)) {
+                                            Text(l(UiR.string.daytess_permission_settings))
+                                        }
+                                    }
+                                }
                             }
                         }
                         Surface(color = scheme.surface, shape = RoundedCornerShape(24.dp)) {
@@ -83,11 +122,15 @@ class CallsActivity : AbstractGBActivity() {
                                 Text(l(if (missing.isNotEmpty() && prefs.getBoolean("daytess_caller_permissions_asked", false)) UiR.string.daytess_calls_caller_partial else UiR.string.daytess_calls_caller_hint),
                                     style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                                 if (missing.isEmpty()) Text(l(UiR.string.daytess_calls_ready), color = scheme.primary)
-                                else TextButton(onClick = {
-                                    if (prefs.getBoolean("daytess_caller_permissions_asked", false) && missing.all { !shouldShowRequestPermissionRationale(it) }) appSettings()
-                                    else callerPermissions.launch(missing.toTypedArray())
-                                }, contentPadding = PaddingValues(0.dp)) {
-                                    Text(l(UiR.string.daytess_calls_caller_allow) + " ↗")
+                                else Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                    TextButton(onClick = { callerPermissions.launch(missing.toTypedArray()) }, contentPadding = PaddingValues(0.dp)) {
+                                        Text(l(UiR.string.daytess_calls_caller_allow))
+                                    }
+                                    if (prefs.getBoolean("daytess_caller_permissions_asked", false) && missing.all { !shouldShowRequestPermissionRationale(it) }) {
+                                        TextButton(onClick = { appSettings() }, contentPadding = PaddingValues(0.dp)) {
+                                            Text(l(UiR.string.daytess_permission_settings))
+                                        }
+                                    }
                                 }
                             }
                         }

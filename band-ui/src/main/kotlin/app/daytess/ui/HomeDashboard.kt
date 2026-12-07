@@ -59,8 +59,6 @@ internal fun Today(state: BandScreenState, onMetric: (Metric) -> Unit, pair: () 
             Box(Modifier.padding(DaytessSpace.page)) { SummarySurface {
                 Icon(painterResource(R.drawable.band_watch), null, Modifier.size(32.dp), MaterialTheme.colorScheme.primary)
                 Text(l(R.string.daytess_connect_your_band), style = MaterialTheme.typography.headlineMedium)
-                Text(l(R.string.daytess_activity_sleep_and_heart_rate_in_one_place),
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = pair, shape = CircleShape, modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp)) {
                     Text(l(R.string.daytess_add_a_band))
                 }
@@ -201,7 +199,7 @@ private fun ActivitySummary(day: BandDay?, goals: DailyGoals, open: () -> Unit, 
                 Text(l(R.string.daytess_steps), Modifier.padding(bottom = 6.dp), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (!day?.intervals.isNullOrEmpty()) StepBars(day.intervals, barHeight = 48.dp)
+            if (!day?.intervals.isNullOrEmpty()) StepBars(day, barHeight = 48.dp)
         }
         Text(l(R.string.daytess_goal) + number(goals.steps.toLong()), style = MaterialTheme.typography.labelSmall, color = colors.text)
         LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth().height(4.dp).clip(CircleShape),
@@ -231,6 +229,7 @@ private fun MetricLabel(title: String, icon: Int, category: Category) {
 
 @Composable
 private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
+    val zone = day?.let { ZoneId.of(it.zoneId) } ?: ZoneId.systemDefault()
     val night = day?.nights?.maxByOrNull { it.endMillis }
     MetricSurface(Category.SLEEP, Modifier.fillMaxWidth(), { open(Metric.SLEEP) }) {
         MetricLabel(l(R.string.daytess_sleep), R.drawable.band_nights_stay, Category.SLEEP)
@@ -240,7 +239,7 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(day?.sleepMinutes?.let(::duration) ?: "—",
                     style = MaterialTheme.typography.headlineMedium.copy(fontSize = DaytessSpace.metricValue))
-                Text(night?.let { time(it.startMillis / 1000) + " — " + time(it.endMillis / 1000) } ?: l(R.string.daytess_no_readings),
+                Text(night?.let { time(it.startMillis / 1000, zone) + " — " + time(it.endMillis / 1000, zone) } ?: l(R.string.daytess_no_readings),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (wide && night != null) Box(Modifier.weight(.85f)) { HomeSleepRibbon(night) }
@@ -254,18 +253,19 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
         MetricSurface(Category.PULSE, modifier, { open(Metric.PULSE) }) {
             MetricLabel(l(R.string.daytess_heart_rate), R.drawable.band_heart, Category.PULSE)
             Text(pulse?.let { it.bpm.toString() } ?: "—", style = MaterialTheme.typography.headlineMedium)
-            Text(pulse?.let { l(R.string.daytess_bpm_0295) + time(it.epochSeconds) } ?: l(R.string.daytess_no_readings),
+            Text(pulse?.let { l(R.string.daytess_bpm_0295) + time(it.epochSeconds, zone) } ?: l(R.string.daytess_no_readings),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (pulse != null) SamplePlot(day.pulse.sortedBy { it.epochSeconds }.takeLast(40).map { Measurement(it.epochSeconds, it.bpm) }, Category.PULSE, height = 32.dp)
+            if (pulse != null) SamplePlot(day.pulse.sortedBy { it.epochSeconds }.takeLast(40).map { Measurement(it.epochSeconds, it.bpm) },
+                Category.PULSE, height = 32.dp, zone = zone)
         }
     }
     val stressCard: @Composable (Modifier) -> Unit = { modifier ->
         MetricSurface(Category.STRESS, modifier, { open(Metric.STRESS) }) {
             MetricLabel(l(R.string.daytess_stress), R.drawable.band_stress, Category.STRESS)
             Text((stress?.value ?: day?.averageStress)?.toString() ?: "—", style = MaterialTheme.typography.headlineMedium)
-            Text(stress?.let { l(R.string.daytess_out_of_100_0297) + time(it.epochSeconds) } ?: if (day?.averageStress != null) l(R.string.daytess_daily_average_0298) else l(R.string.daytess_no_readings),
+            Text(stress?.let { l(R.string.daytess_out_of_100_0297) + time(it.epochSeconds, zone) } ?: if (day?.averageStress != null) l(R.string.daytess_daily_average_0298) else l(R.string.daytess_no_readings),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (!day?.stress.isNullOrEmpty()) SamplePlot(day.stress.sortedBy { it.epochSeconds }.takeLast(20), Category.STRESS, bars = true, height = 32.dp)
+            if (!day?.stress.isNullOrEmpty()) SamplePlot(day.stress.sortedBy { it.epochSeconds }.takeLast(20), Category.STRESS, bars = true, height = 32.dp, zone = zone)
         }
     }
     if (narrow) {
@@ -283,7 +283,7 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
             Icon(painterResource(R.drawable.band_spo2), null, Modifier.size(19.dp), categoryColors(Category.OXYGEN).accent)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(l(R.string.daytess_blood_oxygen), style = MaterialTheme.typography.labelMedium)
-                Text(oxygen?.let { time(it.epochSeconds) } ?: if (day?.averageOxygen != null) l(R.string.daytess_daily_average_0298) else l(R.string.daytess_no_readings),
+                Text(oxygen?.let { time(it.epochSeconds, zone) } ?: if (day?.averageOxygen != null) l(R.string.daytess_daily_average_0298) else l(R.string.daytess_no_readings),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text((oxygen?.value ?: day?.averageOxygen)?.let { "${it} %" } ?: "—", style = MaterialTheme.typography.titleLarge)

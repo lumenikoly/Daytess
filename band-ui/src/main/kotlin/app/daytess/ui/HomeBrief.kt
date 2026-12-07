@@ -25,9 +25,8 @@ internal fun homeBrief(day: BandDay?, days: List<BandDay>, goals: DailyGoals, no
         history.mapNotNull { record -> value(record)?.let { record.date to it } }.toMap(), day.date, 90)
     val sleep = day.sleepMinutes?.takeIf { it > 0 }
     val usualSleep = profile { it.sleepMinutes?.takeIf { minutes -> minutes > 0 }?.toDouble() }
-    if (morning && sleep != null) {
+    if (morning && sleep != null && usualSleep != null) {
         return HomeBrief(when {
-            usualSleep == null -> l(R.string.daytess_a_new_day_after_a_night_of_sleep)
             sleep - usualSleep.median <= -40 -> l(R.string.daytess_less_sleep_than_usual_take_the_morning_slowly)
             sleep - usualSleep.median >= 40 -> l(R.string.daytess_a_little_more_time_for_sleep_last_night)
             else -> l(R.string.daytess_about_as_much_sleep_as_usual)
@@ -60,7 +59,6 @@ internal fun homeBrief(day: BandDay?, days: List<BandDay>, goals: DailyGoals, no
             goalMet -> HomeBrief(l(R.string.daytess_step_goal_reached_time_to_rest), Metric.STEPS)
             hour >= 22 && sleep != null && usualSleep != null && sleep - usualSleep.median <= -40 ->
                 HomeBrief(l(R.string.daytess_last_night_was_short_an_earlier_bedtime_could_help), Metric.SLEEP)
-            hour >= 22 && steps != null && steps > 0 -> HomeBrief(l(R.string.daytess_the_day_is_behind_you_time_to_slow_down), Metric.STEPS)
             else -> HomeBrief("")
         }
     }

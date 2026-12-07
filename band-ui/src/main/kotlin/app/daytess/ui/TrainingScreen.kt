@@ -53,11 +53,11 @@ internal fun TrainingScreen(state: BandScreenState, read: (LocalDate) -> Unit, l
     val start = state.through.minusDays(period.days - 1L)
     LaunchedEffect(start, state.through) { if (selectedDay?.let { it !in start..state.through } == true) selectedDay = null }
     val records = window.days.filter { it.date in start..state.through && it.travelId == tripId }
-    val zone = ZoneId.systemDefault()
-    val sessions = records.flatMap { it.workouts }.filter { it.endMillis > it.startMillis &&
-        Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() in start..state.through }
+    val sessions = records.flatMap { day -> day.workouts.map { it.copy(zoneId = it.zoneId ?: day.zoneId) } }
+        .filter { it.endMillis > it.startMillis &&
+        Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.of(it.zoneId!!)).toLocalDate() in start..state.through }
         .distinctBy { Triple(it.startMillis, it.endMillis, it.sport) }
-    val grouped = sessions.groupBy { Instant.ofEpochMilli(it.startMillis).atZone(zone).toLocalDate() }
+    val grouped = sessions.groupBy { Instant.ofEpochMilli(it.startMillis).atZone(ZoneId.of(it.zoneId!!)).toLocalDate() }
         .filterKeys { it in start..state.through }
     val visible = if (selectedDay == null) grouped else grouped.filterKeys { it == selectedDay }
     val colors = categoryColors(Category.ACTIVITY)
@@ -88,9 +88,10 @@ internal fun TrainingScreen(state: BandScreenState, read: (LocalDate) -> Unit, l
                     Text(start.format(dateText), style = MaterialTheme.typography.labelSmall, color = colors.text)
                     Text(state.through.format(dateText), style = MaterialTheme.typography.labelSmall, color = colors.text)
                 }
-                Text(selectedDay?.let { date -> date.format(dateText) + " · " + trainingDuration(grouped[date].orEmpty().sumOf(::workoutSeconds)) }
-                    ?: l(R.string.daytess_choose_a_day_to_see_workouts), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                selectedDay?.let { date ->
+                    Text(date.format(dateText) + " · " + trainingDuration(grouped[date].orEmpty().sumOf(::workoutSeconds)),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (sessions.any { it.meters == null || it.kcal == null }) Text(l(R.string.daytess_distance_and_calories_are_not_recorded_for_every_workout),
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -158,7 +159,7 @@ private fun TrainingTile(workout: Workout, open: () -> Unit) {
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(workout.sport, style = MaterialTheme.typography.titleMedium)
-                    Text(time(workout.startMillis / 1000) + " · " + trainingDuration(workoutSeconds(workout)),
+                    Text(time(workout.startMillis / 1000, workout.zoneId?.let(ZoneId::of) ?: ZoneId.systemDefault()) + " · " + trainingDuration(workoutSeconds(workout)),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_open_workout), Modifier.size(18.dp), tint = colors.accent)

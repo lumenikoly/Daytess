@@ -7,7 +7,7 @@ import java.time.LocalDate
 import org.junit.Assert.*
 import org.junit.Test
 
-class BandMetricsTest {
+class BandMetricsTest : DaytessTest() {
     private val day = BandDay(LocalDate.of(2026, 12, 2), null, emptyList(), emptyList(), emptyList())
 
     @Test fun russianDateUsesTheGenitiveMonth() {
@@ -20,6 +20,15 @@ class BandMetricsTest {
         assertEquals(0L, metricValue(day.copy(kcal = 0), Metric.ENERGY))
     }
 
+    @Test fun morningWithoutSleepHistoryStillReportsReachedStepGoal() {
+        val current = day.copy(steps = 8000, nights = listOf(Night(0, 0, 480)), zoneId = "UTC")
+        val now = day.date.atTime(10, 0).toInstant(java.time.ZoneOffset.UTC)
+        val brief = homeBrief(current, listOf(current), app.daytess.api.DailyGoals(8000, 350, 12), now)
+        assertEquals(Metric.STEPS, brief.metric)
+        assertEquals(l(R.string.daytess_today_s_step_goal_is_already_reached), brief.text)
+        assertEquals("", homeBrief(current.copy(steps = null), listOf(current), app.daytess.api.DailyGoals(8000, 350, 12), now).text)
+    }
+
     @Test fun weeklyChartUsesBandAverageOrFallsBackToRecordedSamples() {
         val records = listOf(Measurement(0, 94), Measurement(1800, 97))
         assertNull(metricValue(day, Metric.OXYGEN))
@@ -29,7 +38,7 @@ class BandMetricsTest {
     }
 
     @Test fun insightDistinguishesMissingDataFromRecordedZero() {
-        assertTrue(dailyInsight(day, emptyList()).body.contains("Синхронизируйте"))
+        assertEquals(l(R.string.daytess_sync_data_from_your_band), dailyInsight(day, emptyList()).body)
         assertTrue(dailyInsight(day.copy(steps = 0), emptyList()).body.contains("0 шагов"))
     }
 

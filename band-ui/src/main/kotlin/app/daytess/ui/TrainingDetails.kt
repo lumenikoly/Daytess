@@ -20,32 +20,33 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.daytess.analytics.*
 import app.daytess.api.*
+import java.time.ZoneId
 
 @Composable
-internal fun TrainingDetails(workout: Workout, days: List<BandDay>) {
-    val readings = remember(days, workout) {
-        seriesQuality(days.flatMap { it.pulse }.filter { it.epochSeconds * 1000 in workout.startMillis until workout.endMillis && it.bpm in 1..249 }
+internal fun TrainingDetails(workout: Workout, pulses: List<Pulse>, zone: ZoneId) {
+    val readings = remember(pulses, workout) {
+        seriesQuality(pulses.filter { it.epochSeconds in workout.startMillis / 1000..workout.endMillis / 1000 && it.bpm in 1..249 }
             .map { Measurement(it.epochSeconds, it.bpm) }).clean
     }
-    val recovery = remember(workout, days) { pulseRecovery(workout, days.flatMap { it.pulse }) }
+    val recovery = remember(workout, pulses) { pulseRecovery(workout, pulses) }
     if (readings.isEmpty() && recovery.finish == null && recovery.after == null) return
     val colors = categoryColors(Category.PULSE)
     var zones by rememberSaveable { mutableStateOf(false) }
     if (readings.size >= 2) HistoryCard(colors) {
         Text(l(R.string.daytess_heart_rate_during_the_session), style = MaterialTheme.typography.titleMedium, color = colors.text)
-        SamplePlot(readings, Category.PULSE, interactive = true, height = 120.dp)
+        SamplePlot(readings, Category.PULSE, interactive = true, height = 120.dp, zone = zone)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             HistoryFact(l(R.string.daytess_minimum), l(R.string.daytess_text_1_bpm, readings.minOf { it.value }), Modifier.weight(1f))
             HistoryFact(l(R.string.daytess_maximum), l(R.string.daytess_text_1_bpm, readings.maxOf { it.value }), Modifier.weight(1f))
         }
     }
     RecoveryCard(recovery)
-    if (readings.size >= 2) HistoryAction(l(R.string.daytess_heart_rate_zones), l(R.string.daytess_time_in_each_zone), R.drawable.band_heart, colors) { zones = true }
-    if (zones) HistoryDetailsSheet(l(R.string.daytess_heart_rate_zones), { zones = false }) { TrainingZones(workout, days) }
+    if (readings.size >= 2) HistoryAction(l(R.string.daytess_heart_rate_zones), null, R.drawable.band_heart, colors) { zones = true }
+    if (zones) HistoryDetailsSheet(l(R.string.daytess_heart_rate_zones), { zones = false }) { TrainingZones(workout, pulses) }
 }
 
 @Composable
-private fun TrainingZones(workout: Workout, days: List<BandDay>) {
+private fun TrainingZones(workout: Workout, pulses: List<Pulse>) {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences("daytess_training", 0) }
     var stored by remember { mutableStateOf(prefs.getString("zones", "").orEmpty()) }
@@ -88,7 +89,7 @@ private fun TrainingZones(workout: Workout, days: List<BandDay>) {
         }
     } else {
         val limits = stored.split(',').mapNotNull { it.toIntOrNull() }
-        val analysis = remember(days, workout, stored) { trainingPulse(workout, days.flatMap { it.pulse }, limits) }
+        val analysis = remember(pulses, workout, stored) { trainingPulse(workout, pulses, limits) }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (analysis != null && analysis.covered > 0) {
                 analysis.zoneSeconds.forEachIndexed { index, seconds -> if (seconds > 0) {
