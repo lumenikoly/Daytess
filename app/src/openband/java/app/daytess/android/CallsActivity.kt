@@ -21,10 +21,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import app.daytess.ui.DeviceSettingsTheme
+import app.daytess.ui.DeviceSettingsNotice
 import app.daytess.ui.DeviceSettingsToggle
 import app.daytess.ui.l
 import app.daytess.ui.R as UiR
 import nodomain.freeyourgadget.gadgetbridge.GBApplication
+import nodomain.freeyourgadget.gadgetbridge.BuildConfig
 import nodomain.freeyourgadget.gadgetbridge.activities.AbstractGBActivity
 import nodomain.freeyourgadget.gadgetbridge.util.permissions.GBPermission
 
@@ -32,11 +34,15 @@ class CallsActivity : AbstractGBActivity() {
     private var revision by mutableIntStateOf(0)
     private var pendingEnablePhone = false
     private var lastGranted: Set<String>? = null
-    private val prefs get() = GBApplication.getPrefs().preferences
+    private val demo by lazy { BuildConfig.DEBUG && BuildConfig.DAYTESS_DEMO && intent.getBooleanExtra("demo", false) }
+    private val prefs by lazy {
+        if (demo) getSharedPreferences("daytess_demo_calls", 0) else GBApplication.getPrefs().preferences
+    }
     private fun granted(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     private val phonePermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         prefs.edit().putBoolean("daytess_phone_permission_asked", true)
             .putString("notification_mode_calls", if (granted) "always" else "never").apply()
+        if (granted) app.daytess.ui.showSettingsFeedback(this)
         pendingEnablePhone = false
         refresh()
     }
@@ -47,11 +53,13 @@ class CallsActivity : AbstractGBActivity() {
     private val settingsRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (pendingEnablePhone && granted(Manifest.permission.READ_PHONE_STATE)) {
             prefs.edit().putString("notification_mode_calls", "always").apply()
+            app.daytess.ui.showSettingsFeedback(this)
         }
         pendingEnablePhone = false
         refresh()
     }
     private fun refresh() {
+        if (demo) return
         val current = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS)
             .filter(::granted).toSet()
         if ((current - (lastGranted ?: current)).isNotEmpty()) {
@@ -67,10 +75,20 @@ class CallsActivity : AbstractGBActivity() {
         super.onSaveInstanceState(outState)
     }
     private fun appSettings() = settingsRequest.launch(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    private fun saveVoip(enabled: Boolean) {
+        prefs.edit().putBoolean("notification_support_voip_calls", enabled).apply()
+        app.daytess.ui.showSettingsFeedback(this)
+        revision++
+    }
+    private val notificationSettings = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (packageName in NotificationManagerCompat.getEnabledListenerPackages(this)) saveVoip(true)
+        else app.daytess.ui.showSettingsFeedback(this, l(UiR.string.daytess_grant_permission_on_your_phone))
+    }
     private fun enablePhone(enabled: Boolean) {
-        if (!enabled || granted(Manifest.permission.READ_PHONE_STATE)) {
+        if (demo || !enabled || granted(Manifest.permission.READ_PHONE_STATE)) {
             pendingEnablePhone = false
             prefs.edit().putString("notification_mode_calls", if (enabled) "always" else "never").apply()
+            app.daytess.ui.showSettingsFeedback(this)
             revision++
         } else {
             pendingEnablePhone = true
@@ -84,10 +102,10 @@ class CallsActivity : AbstractGBActivity() {
         supportActionBar?.hide()
         setContentView(ComposeView(this).apply { setContent { DeviceSettingsTheme {
             val version = revision
-            val phone = granted(Manifest.permission.READ_PHONE_STATE)
+            val phone = demo || granted(Manifest.permission.READ_PHONE_STATE)
             val enabled = prefs.getString("notification_mode_calls", "always") != "never"
-            val missing = listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS).filterNot(::granted)
-            val notificationAccess = packageName in NotificationManagerCompat.getEnabledListenerPackages(this@CallsActivity)
+            val missing = if (demo) emptyList() else listOf(Manifest.permission.READ_CALL_LOG, Manifest.permission.READ_CONTACTS).filterNot(::granted)
+            val notificationAccess = demo || packageName in NotificationManagerCompat.getEnabledListenerPackages(this@CallsActivity)
             val voip = prefs.getBoolean("notification_support_voip_calls", false)
             val scheme = MaterialTheme.colorScheme
             Surface(Modifier.fillMaxSize(), color = scheme.background) {
@@ -100,11 +118,12 @@ class CallsActivity : AbstractGBActivity() {
                     }
                     Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                        if (demo) DeviceSettingsNotice(l(UiR.string.daytess_settings_preview), l(UiR.string.daytess_settings_demo_detail))
                         CallCard(l(UiR.string.daytess_calls_phone), l(UiR.string.daytess_calls_phone_hint), enabled && phone, ::enablePhone)
                         if (!phone) Surface(color = scheme.primaryContainer, shape = RoundedCornerShape(22.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(l(UiR.string.daytess_calls_permission), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                Column {
                                     TextButton(onClick = { enablePhone(true) }, contentPadding = PaddingValues(0.dp)) {
                                         Text(l(UiR.string.daytess_calls_allow))
                                     }
@@ -121,8 +140,8 @@ class CallsActivity : AbstractGBActivity() {
                                 Text(l(UiR.string.daytess_calls_caller), style = MaterialTheme.typography.titleMedium)
                                 Text(l(if (missing.isNotEmpty() && prefs.getBoolean("daytess_caller_permissions_asked", false)) UiR.string.daytess_calls_caller_partial else UiR.string.daytess_calls_caller_hint),
                                     style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
-                                if (missing.isEmpty()) Text(l(UiR.string.daytess_calls_ready), color = scheme.primary)
-                                else Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                                if (!demo && missing.isEmpty()) Text(l(UiR.string.daytess_calls_ready), color = scheme.primary)
+                                else if (!demo) Column {
                                     TextButton(onClick = { callerPermissions.launch(missing.toTypedArray()) }, contentPadding = PaddingValues(0.dp)) {
                                         Text(l(UiR.string.daytess_calls_caller_allow))
                                     }
@@ -135,9 +154,13 @@ class CallsActivity : AbstractGBActivity() {
                             }
                         }
                         CallCard(l(UiR.string.daytess_calls_voip), l(UiR.string.daytess_calls_voip_hint), voip && notificationAccess) { value ->
-                            prefs.edit().putBoolean("notification_support_voip_calls", value).apply()
-                            revision++
-                            if (value && !notificationAccess) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                            if (value && !notificationAccess) {
+                                try {
+                                    notificationSettings.launch(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                                } catch (_: android.content.ActivityNotFoundException) {
+                                    app.daytess.ui.showSettingsFeedback(this@CallsActivity, l(UiR.string.daytess_grant_permission_on_your_phone))
+                                }
+                            } else saveVoip(value)
                         }
                         Spacer(Modifier.height(12.dp))
                     }

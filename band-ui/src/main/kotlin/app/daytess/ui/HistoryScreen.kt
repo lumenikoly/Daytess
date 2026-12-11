@@ -91,9 +91,12 @@ internal fun HistoryScreen(state: BandScreenState, metric: Metric, period: Histo
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            WellnessEntry(recommendations, Modifier.weight(1f))
-            WeeklyEntry(weekly, Modifier.weight(1f))
+        if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.2f) {
+            WellnessEntry(recommendations)
+            WeeklyEntry(weekly)
+        } else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            WellnessEntry(recommendations, Modifier.weight(1f).fillMaxHeight())
+            WeeklyEntry(weekly, Modifier.weight(1f).fillMaxHeight())
         }
         HistoryMetrics(metric, selectMetric)
         HistorySegments(HistoryPeriod.entries, period, HistoryPeriod::title, colors, selectPeriod)

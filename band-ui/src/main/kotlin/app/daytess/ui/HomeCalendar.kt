@@ -9,6 +9,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -42,7 +44,7 @@ internal fun HomeDatePicker(date: LocalDate, dismiss: () -> Unit, read: (LocalDa
     Dialog(onDismissRequest = dismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(modifier = Modifier.widthIn(max = 352.dp).fillMaxWidth(.94f),
             shape = DaytessSpace.metric, color = scheme.surface, shadowElevation = 8.dp) {
-            Column(Modifier.padding(14.dp).animateContentSize(tween(200)),
+            Column(Modifier.verticalScroll(rememberScrollState()).padding(14.dp).animateContentSize(tween(200)),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (years) yearStart -= 12 else monthIndex-- },

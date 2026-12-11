@@ -8,22 +8,21 @@ import java.util.Locale
 
 /** Resource access shared by Compose, analytics copy and background operations. */
 object DaytessStrings {
-    @Volatile private var context: Context? = null
-    @Volatile private var cached: Pair<Locale, Resources>? = null
+    private val russian = Locale.forLanguageTag("ru")
+    @Volatile private var localized: Map<Locale, Resources> = emptyMap()
 
     fun initialize(context: Context) {
-        this.context = context.applicationContext ?: context
-        cached = null
+        val app = context.applicationContext ?: context
+        localized = listOf(russian, Locale.ENGLISH).associateWith { language ->
+            val config = Configuration(app.resources.configuration).apply { setLocale(language) }
+            app.createConfigurationContext(config).resources
+        }
     }
 
-    val locale: Locale get() = if (Locale.getDefault().language == "ru") Locale.forLanguageTag("ru") else Locale.ENGLISH
+    val locale: Locale get() = if (Locale.getDefault().language == "ru") russian else Locale.ENGLISH
 
-    internal fun resources(): Resources {
-        val selected = locale
-        cached?.takeIf { it.first == selected }?.let { return it.second }
-        val app = checkNotNull(context) { "DaytessStrings must be initialized before reading app text" }
-        val config = Configuration(app.resources.configuration).apply { setLocale(selected) }
-        return app.createConfigurationContext(config).resources.also { cached = selected to it }
+    internal fun resources(): Resources = checkNotNull(localized[locale]) {
+        "DaytessStrings must be initialized before reading app text"
     }
 }
 

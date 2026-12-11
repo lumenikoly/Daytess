@@ -22,7 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -41,7 +42,7 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeSheet(title: String, dismiss: () -> Unit, content: @Composable ColumnScope.(close: () -> Unit) -> Unit) {
-    val maximumHeight = LocalConfiguration.current.screenHeightDp.dp * .85f
+    val maximumHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() * .85f }
     val navigationBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
@@ -242,7 +243,8 @@ internal fun HomeDeviceSheet(state: BandScreenState, dismiss: () -> Unit, connec
                              pair: () -> Unit, openDevice: () -> Unit) {
     val status = state.status
     val colors = categoryColors(Category.DEVICE)
-    val busy = status.busy != null || state.awaitingSync || status.connection == Connection.CONNECTING
+    val busy = status.connection == Connection.CONNECTING ||
+        (status.connection == Connection.READY && (status.busy != null || state.awaitingSync))
     HomeSheet(l(R.string.daytess_my_band), dismiss) {
         Text(status.deviceName, style = MaterialTheme.typography.titleMedium, color = colors.text)
         status.battery?.let {
@@ -258,6 +260,9 @@ internal fun HomeDeviceSheet(state: BandScreenState, dismiss: () -> Unit, connec
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         state.error?.let { Text(l(R.string.daytess_could_not_sync_data), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+        state.syncMessage?.takeIf { !busy }?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
         Button(onClick = {
             when (status.connection) {
                 Connection.UNPAIRED -> { dismiss(); pair() }

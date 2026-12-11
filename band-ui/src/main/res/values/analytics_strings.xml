@@ -5,6 +5,6 @@
     <string name="analytics_profile_median">Median · %1$s</string>
     <string name="analytics_history_retry">Could not load history · Retry</string>
     <string name="analytics_daily_coverage">Days recorded: %1$d of %2$d.</string>
-    <string name="analytics_minimum_days">At least %1$d are needed for comparison.</string>
+    <string name="analytics_minimum_days">Minimum days for comparison: %1$d.</string>
     <string name="analytics_personal_reference">Based on your previous readings.</string>
 </resources>

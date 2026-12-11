@@ -13,7 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,7 +33,7 @@ internal fun alarmDays(mask: Int): String = when (mask) {
 
 @Composable
 internal fun BandAlarmsScreen(status: BandStatus, editable: Boolean, message: String?,
-                              dismiss: () -> Unit, save: (BandAlarm, Boolean) -> Unit) {
+                              dismiss: () -> Unit, save: (BandAlarm, Boolean) -> Boolean) {
     var editing by rememberSaveable(status.source) { mutableIntStateOf(-1) }
     var adding by rememberSaveable(status.source) { mutableStateOf(false) }
     var requested by rememberSaveable(status.source) { mutableStateOf(false) }
@@ -53,6 +53,9 @@ internal fun BandAlarmsScreen(status: BandStatus, editable: Boolean, message: St
                 }
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    if (status.source == DEMO_SOURCE) item {
+                        DeviceSettingsNotice(l(R.string.daytess_settings_preview), l(R.string.daytess_alarm_preview))
+                    }
                     if (!editable) item {
                         Text(l(R.string.daytess_connect_your_band_to_edit_alarms), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
                     }
@@ -94,22 +97,35 @@ internal fun BandAlarmsScreen(status: BandStatus, editable: Boolean, message: St
         }
         if (editing >= 0) {
             val original = status.alarms.find { it.slot == editing }
-            AlarmEditor(original ?: BandAlarm(editing, 7, 30, 31), !adding, editable, status.smartAlarm,
-                dismiss = { editing = -1 }, save = { alarm, delete -> requested = true; save(alarm, delete); editing = -1 })
+            val unchanged = remember(editing) { original } == original && adding == (original == null) && editing < status.alarmSlots
+            AlarmEditor(original ?: BandAlarm(editing, 7, 30, 31), !adding, editable && unchanged, status.smartAlarm,
+                notice = when {
+                    !unchanged -> l(R.string.daytess_alarm_changed)
+                    !editable -> l(R.string.daytess_settings_offline_detail)
+                    status.source == DEMO_SOURCE -> l(R.string.daytess_alarm_preview)
+                    else -> null
+                },
+                dismiss = { editing = -1 }, save = { alarm, delete ->
+                    requested = true
+                    save(alarm, delete).also { if (it) editing = -1 }
+                })
         }
     }
 }
 
 @Composable
 private fun AlarmEditor(initial: BandAlarm, existing: Boolean, editable: Boolean, smartSupported: Boolean,
-                        dismiss: () -> Unit, save: (BandAlarm, Boolean) -> Unit) {
+                        notice: String?, dismiss: () -> Unit, save: (BandAlarm, Boolean) -> Boolean) {
     var hour by rememberSaveable(initial.slot) { mutableIntStateOf(initial.hour) }
     var minute by rememberSaveable(initial.slot) { mutableIntStateOf(initial.minute) }
     var days by rememberSaveable(initial.slot) { mutableIntStateOf(initial.days) }
     var smart by rememberSaveable(initial.slot) { mutableStateOf(initial.smart) }
+    var confirmDelete by rememberSaveable(initial.slot) { mutableStateOf(false) }
+    var failed by rememberSaveable(initial.slot) { mutableStateOf(false) }
     val colors = categoryColors(Category.SLEEP)
     HomeSheet(if (existing) l(R.string.daytess_alarm) else l(R.string.daytess_new_alarm), dismiss) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (notice != null) Text(notice, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             AlarmTimeWheels(hour, minute, editable, { hour = it }, { minute = it })
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(l(R.string.daytess_repeat), Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
@@ -119,7 +135,7 @@ private fun AlarmEditor(initial: BandAlarm, existing: Boolean, editable: Boolean
                 listOf(l(R.string.daytess_mon), l(R.string.daytess_tue), l(R.string.daytess_wed), l(R.string.daytess_thu), l(R.string.daytess_fri), l(R.string.daytess_sat), l(R.string.daytess_sun)).forEachIndexed { index, label ->
                     val checked = days and (1 shl index) != 0
                     Box(Modifier.weight(1f).clip(CircleShape).background(if (checked) colors.accent else colors.surface)
-                        .selectable(checked, enabled = editable, role = Role.Checkbox) { days = days xor (1 shl index) }
+                        .toggleable(checked, enabled = editable, role = Role.Checkbox) { days = days xor (1 shl index) }
                         .heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
                         Text(label, style = MaterialTheme.typography.labelSmall,
                             color = if (checked) MaterialTheme.colorScheme.surface else colors.text)
@@ -130,13 +146,24 @@ private fun AlarmEditor(initial: BandAlarm, existing: Boolean, editable: Boolean
                 Text(l(R.string.daytess_smart_wake_up), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 SoftToggle(smart, { smart = it }, editable, Category.SLEEP, l(R.string.daytess_smart_wake_up))
             }
+            if (failed) Text(l(R.string.daytess_could_not_save_alarm), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (existing) ActionIcon(R.drawable.band_delete, l(R.string.daytess_delete_alarm), { save(initial, true) },
+                if (existing) ActionIcon(R.drawable.band_delete, l(R.string.daytess_delete_alarm), { confirmDelete = true },
                     enabled = editable, destructive = true)
-                Button(onClick = { save(initial.copy(hour = hour, minute = minute, days = days, smart = smart,
+                Button(onClick = { failed = !save(initial.copy(hour = hour, minute = minute, days = days, smart = smart,
                     enabled = if (existing) initial.enabled else true), false) }, enabled = editable,
                     modifier = Modifier.weight(1f).heightIn(min = 46.dp), shape = CircleShape) { Text(l(R.string.daytess_save)) }
             }
         }
     }
+    if (confirmDelete && editable) AlertDialog(
+        onDismissRequest = { confirmDelete = false },
+        title = { Text(l(R.string.daytess_confirm_delete_alarm, "%02d:%02d".format(initial.hour, initial.minute))) },
+        confirmButton = {
+            TextButton(onClick = { confirmDelete = false; failed = !save(initial, true) }) {
+                Text(l(R.string.daytess_delete), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(l(R.string.daytess_cancel)) } }
+    )
 }

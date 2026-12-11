@@ -99,7 +99,12 @@ internal fun BandTheme(content: @Composable () -> Unit) {
     var mode by remember(prefs) { mutableStateOf(prefs?.getString("theme", "system") ?: "system") }
     val systemDark = isSystemInDarkTheme()
     val dark = when (mode) { "dark" -> true; "light" -> false; else -> systemDark }
-    fun setMode(value: String) { prefs?.edit()?.putString("theme", value)?.apply(); mode = value }
+    fun setMode(value: String) {
+        if (mode == value) return
+        prefs?.edit()?.putString("theme", value)?.apply()
+        mode = value
+        if (!preview) showSettingsFeedback(context)
+    }
     val controls = ThemeControl(dark, { setMode(if (dark) "light" else "dark") }, { setMode("system") })
     val view = LocalView.current
     if (!view.isInEditMode) SideEffect {

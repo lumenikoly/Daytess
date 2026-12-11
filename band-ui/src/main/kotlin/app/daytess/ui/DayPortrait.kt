@@ -96,45 +96,45 @@ internal fun DayPortrait(state: BandScreenState, open: (Metric) -> Unit, now: In
             // Crop the transparent sky, keeping the landscape at its original width and scale.
             // The trees and winding path stay visible directly beneath the brief.
             val sceneHeight = (maxWidth * .42f).coerceIn(144.dp, 184.dp)
-                Canvas(Modifier.matchParentSize()) {
-                    val center = Offset(size.width * sunX, sunY.dp.toPx())
-                    val radius = size.width * .075f
-                    drawEveningStars(starlight, dark, center, radius, sceneHeight.toPx())
-                    drawCircle(Brush.radialGradient(listOf(sun.copy(alpha = .46f), Color.Transparent),
-                        center, radius * 3.8f), radius * 3.8f, center)
-                    val orbLight = Brush.radialGradient(listOf(Color.White.copy(alpha = .85f), sun),
-                        center - Offset(radius * .3f, radius * .4f), radius * 1.6f)
-                    drawCircle(orbLight, radius, center, alpha = 1f - night)
-                    if (night > 0) {
-                        val disc = Path().apply { addOval(Rect(center, radius)) }
-                        val cutout = Path().apply { addOval(Rect(center + Offset(radius * .48f, -radius * .3f), radius * .92f)) }
-                        drawPath(Path.combine(PathOperation.Difference, disc, cutout), orbLight, alpha = night)
-                    }
-                    val cloudX = size.width * (.12f + sunX * .16f)
-                    val cloudY = size.height - sceneHeight.toPx() * .6f
-                    val cloud = Path().apply {
-                        moveTo(cloudX - 36.dp.toPx(), cloudY)
-                        cubicTo(cloudX - 40.dp.toPx(), cloudY - 17.dp.toPx(), cloudX - 17.dp.toPx(), cloudY - 21.dp.toPx(), cloudX - 9.dp.toPx(), cloudY - 15.dp.toPx())
-                        cubicTo(cloudX + 1.dp.toPx(), cloudY - 40.dp.toPx(), cloudX + 32.dp.toPx(), cloudY - 29.dp.toPx(), cloudX + 31.dp.toPx(), cloudY - 13.dp.toPx())
-                        cubicTo(cloudX + 54.dp.toPx(), cloudY - 14.dp.toPx(), cloudX + 54.dp.toPx(), cloudY + 9.dp.toPx(), cloudX + 33.dp.toPx(), cloudY + 9.dp.toPx())
-                        lineTo(cloudX - 22.dp.toPx(), cloudY + 9.dp.toPx())
-                        quadraticTo(cloudX - 36.dp.toPx(), cloudY + 9.dp.toPx(), cloudX - 36.dp.toPx(), cloudY)
-                        close()
-                    }
-                    drawPath(cloud, Brush.verticalGradient(listOf(Color.White.copy(alpha = .5f), Color.White.copy(alpha = .05f)),
-                        cloudY - 35.dp.toPx(), cloudY + 9.dp.toPx()), alpha = 1f - night * .65f)
+            Canvas(Modifier.matchParentSize()) {
+                val center = Offset(size.width * sunX, sunY.dp.toPx())
+                val radius = size.width * .075f
+                drawEveningStars(starlight, dark, center, radius, sceneHeight.toPx())
+                drawCircle(Brush.radialGradient(listOf(sun.copy(alpha = .46f), Color.Transparent),
+                    center, radius * 3.8f), radius * 3.8f, center)
+                val orbLight = Brush.radialGradient(listOf(Color.White.copy(alpha = .85f), sun),
+                    center - Offset(radius * .3f, radius * .4f), radius * 1.6f)
+                drawCircle(orbLight, radius, center, alpha = 1f - night)
+                if (night > 0) {
+                    val disc = Path().apply { addOval(Rect(center, radius)) }
+                    val cutout = Path().apply { addOval(Rect(center + Offset(radius * .48f, -radius * .3f), radius * .92f)) }
+                    drawPath(Path.combine(PathOperation.Difference, disc, cutout), orbLight, alpha = night)
                 }
-                Column {
+                val cloudX = size.width * (.12f + sunX * .16f)
+                val cloudY = size.height - sceneHeight.toPx() * .6f
+                val cloud = Path().apply {
+                    moveTo(cloudX - 36.dp.toPx(), cloudY)
+                    cubicTo(cloudX - 40.dp.toPx(), cloudY - 17.dp.toPx(), cloudX - 17.dp.toPx(), cloudY - 21.dp.toPx(), cloudX - 9.dp.toPx(), cloudY - 15.dp.toPx())
+                    cubicTo(cloudX + 1.dp.toPx(), cloudY - 40.dp.toPx(), cloudX + 32.dp.toPx(), cloudY - 29.dp.toPx(), cloudX + 31.dp.toPx(), cloudY - 13.dp.toPx())
+                    cubicTo(cloudX + 54.dp.toPx(), cloudY - 14.dp.toPx(), cloudX + 54.dp.toPx(), cloudY + 9.dp.toPx(), cloudX + 33.dp.toPx(), cloudY + 9.dp.toPx())
+                    lineTo(cloudX - 22.dp.toPx(), cloudY + 9.dp.toPx())
+                    quadraticTo(cloudX - 36.dp.toPx(), cloudY + 9.dp.toPx(), cloudX - 36.dp.toPx(), cloudY)
+                    close()
+                }
+                drawPath(cloud, Brush.verticalGradient(listOf(Color.White.copy(alpha = .5f), Color.White.copy(alpha = .05f)),
+                    cloudY - 35.dp.toPx(), cloudY + 9.dp.toPx()), alpha = 1f - night * .65f)
+            }
+            Column {
                 BriefWords(brief, open, caption = current.greeting)
                 Box(Modifier.fillMaxWidth().height(sceneHeight).clipToBounds()) {
-                Image(painterResource(R.drawable.daytess_landscape_soft), null, Modifier.matchParentSize()
-                    .graphicsLayer { translationX = (sunX - .5f) * 10.dp.toPx(); scaleX = 1.04f },
-                    contentScale = ContentScale.FillWidth, alignment = Alignment.BottomCenter,
-                    colorFilter = ColorFilter.tint(tint, BlendMode.Modulate))
-                Canvas(Modifier.matchParentSize()) { drawLandscapeMist(background) }
-                }
+                    Image(painterResource(R.drawable.daytess_landscape_soft), null, Modifier.matchParentSize()
+                        .graphicsLayer { translationX = (sunX - .5f) * 10.dp.toPx(); scaleX = 1.04f },
+                        contentScale = ContentScale.FillWidth, alignment = Alignment.BottomCenter,
+                        colorFilter = ColorFilter.tint(tint, BlendMode.Modulate))
+                    Canvas(Modifier.matchParentSize()) { drawLandscapeMist(background) }
                 }
             }
+        }
     }
 }
 

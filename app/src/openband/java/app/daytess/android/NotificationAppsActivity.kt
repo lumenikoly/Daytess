@@ -35,6 +35,7 @@ import nodomain.freeyourgadget.gadgetbridge.activities.notifications.apps.Notifi
 import nodomain.freeyourgadget.gadgetbridge.externalevents.notifications.apps.*
 import app.daytess.ui.DeviceSettingsTheme
 import app.daytess.ui.DeviceSettingsToggle
+import app.daytess.ui.showSettingsFeedback
 
 class NotificationAppsActivity : AbstractGBActivity() {
     private val model: NotificationAppListViewModel by viewModels()
@@ -57,6 +58,7 @@ class NotificationAppsActivity : AbstractGBActivity() {
 
 @Composable
 private fun NotificationAppPicker(model: NotificationAppListViewModel, prefs: SharedPreferences, demo: Boolean, access: Boolean, permission: () -> Unit, back: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val rows by model.items.collectAsState()
     val query by model.query.collectAsState()
     val system by model.showSystemApps.collectAsState()
@@ -81,11 +83,14 @@ private fun NotificationAppPicker(model: NotificationAppListViewModel, prefs: Sh
     LaunchedEffect(rows) {
         if (!demo) apps.forEach { app ->
             val expected = when (app.config?.sendState) { NotificationAppSendState.ALWAYS -> true; NotificationAppSendState.NEVER -> false; else -> null }
-            if (pending[app.packageName] == expected) pending.remove(app.packageName)
+            if (pending.containsKey(app.packageName) && pending[app.packageName] == expected) {
+                pending.remove(app.packageName)
+                showSettingsFeedback(context)
+            }
         }
     }
     fun change(app: NotificationAppListItem.App, value: Boolean) {
-        if (demo) { prefs.edit().putBoolean(app.packageName, value).apply(); version++ }
+        if (demo) { prefs.edit().putBoolean(app.packageName, value).apply(); version++; showSettingsFeedback(context) }
         else {
             pending[app.packageName] = value
             NotificationAppEditor.update(app.packageName, onFailure = { pending.remove(app.packageName) }) {
@@ -135,11 +140,12 @@ private fun NotificationAppPicker(model: NotificationAppListViewModel, prefs: Sh
                                 if (demo) prefs.edit().putString(NotificationAppRepository.PREF_DEFAULT_ACTION, action.name).apply()
                                 else model.setDefaultAction(action)
                                 version++
+                                showSettingsFeedback(context)
                             }, true, l(UiR.string.daytess_other_apps))
                         }
                     }
                 }
-                item { Text(l(UiR.string.daytess_your_selection_applies_to_all_bands), Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+                item { Text(l(if (demo) UiR.string.daytess_settings_demo_detail else UiR.string.daytess_your_selection_applies_to_all_bands), Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
                     style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant) }
                 }
                 if (rows == null) item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) } }

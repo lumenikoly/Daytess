@@ -111,7 +111,7 @@ fun ComponentActivity.showOpenBand(
     sync: () -> Unit, find: (Boolean) -> Unit, pair: () -> Unit, notifications: () -> Unit,
     saveGoals: (DailyGoals) -> Unit, setSetting: (BandSetting, Boolean) -> Unit,
     loadHistory: suspend (LocalDate) -> List<BandDay>,
-    saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
+    saveAlarm: (BandAlarm, Boolean) -> Boolean = { _, _ -> false }, configureBand: (BandConfig) -> Unit = {},
     selectDevice: (String) -> Unit = {}, yearPreview: Int? = null,
     language: String = "default", changeLanguage: (String) -> Unit = {}, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {},
     loadWorkoutPulse: suspend (Workout) -> List<Pulse> = { emptyList() },
@@ -128,10 +128,17 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                      sync: () -> Unit, find: (Boolean) -> Unit, pair: () -> Unit, notifications: () -> Unit,
                      saveGoals: (DailyGoals) -> Unit, setSetting: (BandSetting, Boolean) -> Unit,
                      rawLoadHistory: suspend (LocalDate) -> List<BandDay> = { emptyList() },
-                     saveAlarm: (BandAlarm, Boolean) -> Unit = { _, _ -> }, configureBand: (BandConfig) -> Unit = {},
+                     saveAlarm: (BandAlarm, Boolean) -> Boolean = { _, _ -> false }, configureBand: (BandConfig) -> Unit = {},
                      selectDevice: (String) -> Unit = {}, yearPreview: Int? = null, setAutoSync: (Boolean) -> Unit = {}, setSyncPeriod: (Int) -> Unit = {},
                      loadWorkoutPulse: suspend (Workout) -> List<Pulse> = { emptyList() }) {
     val appContext = androidx.compose.ui.platform.LocalContext.current
+    var shownFeedback by remember { mutableLongStateOf(rawData.settingsFeedbackId) }
+    LaunchedEffect(rawData.settingsFeedbackId) {
+        if (rawData.settingsFeedbackId > shownFeedback) {
+            rawData.settingsFeedback?.let { showSettingsFeedback(appContext, it) }
+            shownFeedback = rawData.settingsFeedbackId
+        }
+    }
     val travel = remember(appContext) { TravelStore(appContext) }
     val source = rawData.status.source
     LaunchedEffect(source) {
@@ -155,8 +162,9 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     var page by rememberSaveable { mutableStateOf(Page.TODAY) }
     var metric by rememberSaveable { mutableStateOf(Metric.STEPS) }
     var historyPeriod by rememberSaveable { mutableStateOf(HistoryPeriod.DAY) }
-    var historyDate by rememberSaveable { mutableLongStateOf(data.through.toEpochDay()) }
-    var trainingDate by rememberSaveable { mutableLongStateOf(data.through.toEpochDay()) }
+    // A current period follows midnight. Explicit past dates stay selected across tabs.
+    var historyDate by rememberSaveable { mutableStateOf<Long?>(null) }
+    var trainingDate by rememberSaveable { mutableStateOf<Long?>(null) }
     var workoutRecord by rememberSaveable(source) { mutableStateOf<Bundle?>(null) }
     val pageStates = rememberSaveableStateHolder()
     val historyWindows = remember(source, travelRevision) { HistoryWindowCache() }
@@ -191,8 +199,8 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
         ?: trips.lastOrNull { date < today && date in it.startDate..it.endDate }?.id
     val selectedDate = when (page) {
         Page.TODAY -> today
-        Page.HISTORY -> LocalDate.ofEpochDay(historyDate)
-        Page.SPORT -> LocalDate.ofEpochDay(trainingDate)
+        Page.HISTORY -> historyDate?.let { minOf(today, LocalDate.ofEpochDay(it)) } ?: today
+        Page.SPORT -> trainingDate?.let { minOf(today, LocalDate.ofEpochDay(it)) } ?: today
         Page.BAND -> null
     }
     LaunchedEffect(page, selectedDate, data.through) {
@@ -202,11 +210,11 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     val pageData = if (selectedDate == null || selectedDate == data.through) data else data.copy(
         through = selectedDate, days = data.days.filter { it.date <= selectedDate }, loading = true, error = null)
     fun selectHistoryDate(date: LocalDate) {
-        historyDate = date.toEpochDay()
+        historyDate = date.takeIf { it < today }?.toEpochDay()
         if (date == data.through) read(date)
     }
     fun selectTrainingDate(date: LocalDate) {
-        trainingDate = date.toEpochDay()
+        trainingDate = date.takeIf { it < today }?.toEpochDay()
         if (date == data.through) read(date)
     }
     fun navigate(next: Page) {
@@ -216,7 +224,7 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
         pageStates.removeState(Page.HISTORY)
         metric = selected
         historyPeriod = period
-        historyDate = date.toEpochDay()
+        historyDate = date.takeIf { it < today }?.toEpochDay()
         navigate(Page.HISTORY)
     }
     fun openWorkout(workout: Workout) {
@@ -224,27 +232,35 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     }
 
     BandTheme {
-        val (travelLoading, travelError) = TravelRecorder(travel, data, loadHistory, travelDetail, travelRetry)
+        val (travelLoading, travelError) = travelRecorder(travel, data, loadHistory, travelDetail, travelRetry)
         val workout = workoutRecord?.let { restoreWorkout(it, source) }
         if (workout != null) {
             WorkoutDetails(workout, data.days, loadHistory, loadWorkoutPulse, data.status.lastTransferMillis) { workoutRecord = null }
             return@BandTheme
         }
         BackHandler(page != Page.TODAY) { navigate(Page.TODAY) }
-        // The island overlays the full-height viewport. Its clearance belongs to the
-        // scrolling content, so only the end of the page stops above the controls.
-        val navigationClearance = 84.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+        // Keep focused rows and chart labels above both navigation bars, even mid-scroll.
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+            var lastJourney by rememberSaveable(source) { mutableStateOf(activeJourney?.id) }
+            var scrollToTop by remember { mutableStateOf(false) }
             pageStates.SaveableStateProvider(page) {
                 val pageScroll = rememberScrollState()
-                LaunchedEffect(activeJourney?.id, startingTravel, travelDetail) {
-                    if (page == Page.TODAY && !startingTravel && travelDetail == null) pageScroll.scrollTo(0)
+                LaunchedEffect(scrollToTop) {
+                    if (scrollToTop) {
+                        try { pageScroll.animateScrollTo(0) } finally { scrollToTop = false }
+                    }
+                }
+                LaunchedEffect(activeJourney?.id, page) {
+                    if (page == Page.TODAY && lastJourney != activeJourney?.id) {
+                        pageScroll.scrollTo(0)
+                        lastJourney = activeJourney?.id
+                    }
                 }
                 Column(Modifier.fillMaxSize()
-                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(bottom = navigationHeight)
                     .verticalScroll(pageScroll)
-                    .padding(if (page == Page.TODAY) 0.dp else DaytessSpace.page)
-                    .padding(bottom = navigationClearance),
+                    .padding(if (page == Page.TODAY) 0.dp else DaytessSpace.page),
                     verticalArrangement = Arrangement.spacedBy(DaytessSpace.gap)) {
                     when (page) {
                         Page.TODAY -> {
@@ -282,7 +298,9 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                     }
                 }
             }
-            DaytessNavigation(page, metric, ::navigate, Modifier.align(Alignment.BottomCenter))
+            DaytessNavigation(page, metric, { next ->
+                if (next == page) scrollToTop = true else navigate(next)
+            }, Modifier.align(Alignment.BottomCenter))
             AnimatedVisibility(recommendationsOpen, modifier = Modifier.fillMaxSize(),
                 enter = fadeIn(tween(280)) + slideInVertically(tween(500, easing = LinearOutSlowInEasing)) { it / 12 },
                 exit = fadeOut(tween(200)) + slideOutVertically(tween(320)) { it / 16 }) {
@@ -371,6 +389,8 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
     }
 }
 
+private val navigationHeight = 84.dp
+
 @Composable
 private fun DaytessNavigation(page: Page, metric: Metric, navigate: (Page) -> Unit, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
@@ -383,7 +403,7 @@ private fun DaytessNavigation(page: Page, metric: Metric, navigate: (Page) -> Un
         targetValue = page.ordinal.toFloat(),
         animationSpec = tween(240, easing = LinearOutSlowInEasing),
         label = "Navigation indicator position")
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp),
+    Box(modifier.fillMaxWidth().navigationBarsPadding().height(navigationHeight).padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center) {
         Surface(modifier = Modifier.widthIn(max = 280.dp).fillMaxWidth(),
             shape = CircleShape, color = scheme.surface.copy(alpha = .90f),

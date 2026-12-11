@@ -81,17 +81,137 @@ class BandViewModelTest : DaytessTest() {
         assertNull(model.state.value.syncMessage)
     }
 
+    @Test fun everySettingChangeProducesFeedbackEvenWhenTheMessageIsUnchanged() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.READY, lastTransferMillis = 1234L)
+        model.refresh()
+        model.setSetting(BandSetting.MOVE_REMINDERS, true)
+        val first = model.state.value
+        model.setSetting(BandSetting.MOVE_REMINDERS, false)
+        assertEquals(2, band.settingWrites)
+        assertEquals(first.settingsFeedbackId + 1, model.state.value.settingsFeedbackId)
+        assertEquals(l(R.string.daytess_settings_saved_short), model.state.value.settingsFeedback)
+        assertEquals(l(R.string.daytess_settings_sent_unconfirmed), model.state.value.settingsMessage)
+    }
+
+    @Test fun alarmsConfirmCreateToggleAndDeleteAndReportFailures() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.READY, lastTransferMillis = 1234L)
+        model.refresh()
+        val alarm = BandAlarm(0, 7, 30, 31)
+        model.saveAlarm(alarm, false)
+        model.saveAlarm(alarm.copy(enabled = false), false)
+        model.saveAlarm(alarm, true)
+        assertEquals(3, band.alarmWrites)
+        assertEquals(3L, model.state.value.settingsFeedbackId)
+        assertEquals(l(R.string.daytess_alarm_settings_sent), model.state.value.settingsFeedback)
+        band.failAlarm = true
+        assertFalse(model.saveAlarm(alarm, false))
+        assertEquals(l(R.string.daytess_could_not_save_alarm), model.state.value.settingsFeedback)
+    }
+
+    @Test fun offlineAndBusySettingsNeverReportSuccessOrWriteToTheBand() = runTest(dispatcher) {
+        for (status in listOf(BandStatus(Connection.OFFLINE), BandStatus(Connection.READY, busy = "Sync"))) {
+            band.current = status
+            model.setSetting(BandSetting.MOVE_REMINDERS, true)
+            model.saveAlarm(BandAlarm(0, 7, 30, 31), false)
+            assertEquals(l(R.string.daytess_settings_failed_short), model.state.value.settingsFeedback)
+        }
+        assertEquals(0, band.settingWrites)
+        assertEquals(0, band.alarmWrites)
+    }
+
+    @Test fun failedCommandsAreRecoverableAndDoNotLeaveProgressRunning() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.READY, lastTransferMillis = 1234L)
+        band.failCommands = true
+        model.refresh()
+        model.connect()
+        assertNotNull(model.state.value.syncMessage)
+        model.find(true)
+        assertFalse(model.state.value.finding)
+        model.sync()
+        assertFalse(model.state.value.awaitingSync)
+        assertEquals(l(R.string.daytess_could_not_sync_data), model.state.value.syncMessage)
+        band.failCommands = false
+        model.sync()
+        assertTrue(model.state.value.awaitingSync)
+        band.current = band.current.copy(lastTransferMillis = 2345L)
+        model.refresh()
+        assertFalse(model.state.value.awaitingSync)
+        assertNull(model.state.value.syncMessage)
+    }
+
+    @Test fun longSyncDetectsMissedDisconnectEvenWithStaleBusyFlag() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.READY)
+        model.refresh()
+        band.current = band.current.copy(busy = "Sync")
+        advanceTimeBy(46_000)
+        assertTrue(model.state.value.awaitingSync)
+        band.current = band.current.copy(connection = Connection.OFFLINE)
+        advanceTimeBy(5_000)
+        assertFalse(model.state.value.awaitingSync)
+        assertEquals(Connection.OFFLINE, model.state.value.status.connection)
+    }
+
+    @Test fun staleBusyFlagCannotPollForeverAndLateTransferClearsTimeout() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.READY)
+        model.refresh()
+        band.current = band.current.copy(busy = "Sync")
+        advanceTimeBy(181_000)
+        assertFalse(model.state.value.awaitingSync)
+        assertNotNull(model.state.value.syncMessage)
+        band.current = band.current.copy(busy = null, lastTransferMillis = 300L)
+        model.refresh()
+        assertNull(model.state.value.syncMessage)
+        assertEquals(1, band.requests)
+    }
+
+    @Test fun openSyncCoalescesForegroundEventsAndWaitsForConnection() = runTest(dispatcher) {
+        band.current = BandStatus(Connection.OFFLINE, source = "watch", lastTransferMillis = 100L)
+        assertTrue(model.onAppForeground())
+        assertFalse(model.onAppForeground())
+        assertEquals(0, band.requests)
+        band.current = band.current.copy(connection = Connection.READY)
+        model.refresh()
+        model.refresh()
+        assertEquals(1, band.requests)
+        band.current = band.current.copy(lastTransferMillis = 200L)
+        model.refresh()
+        model.onAppBackground()
+        assertTrue(model.onAppForeground())
+        assertEquals(2, band.requests)
+        band.current = band.current.copy(lastTransferMillis = 300L)
+        model.refresh()
+    }
+
+    @Test fun alarmCannotOverwriteANewlyOccupiedSlotOrAnotherDevice() = runTest(dispatcher) {
+        val alarm = BandAlarm(0, 7, 30)
+        band.current = BandStatus(Connection.READY, source = "first", alarmSlots = 1, lastTransferMillis = 1L)
+        model.refresh()
+        band.current = band.current.copy(alarms = listOf(alarm.copy(hour = 9)))
+        assertFalse(model.saveAlarm(alarm, false))
+        band.current = band.current.copy(source = "second", alarms = emptyList())
+        assertFalse(model.saveAlarm(alarm, false))
+        assertEquals(0, band.alarmWrites)
+    }
+
     private class FakeBand : BandRepository {
         var saved = DailyGoals(8000, 350, 12)
-        override fun setSetting(setting: BandSetting, enabled: Boolean) {}
+        var settingWrites = 0
+        var alarmWrites = 0
+        var failAlarm = false
+        override fun setSetting(setting: BandSetting, enabled: Boolean) { settingWrites++ }
+        override fun saveAlarm(alarm: BandAlarm, delete: Boolean) {
+            check(!failAlarm)
+            alarmWrites++
+        }
         override fun goals() = saved
         override fun saveGoals(goals: DailyGoals) { saved = goals }
         var current = BandStatus()
         var requests = 0
         override fun status() = current
-        override fun connect() {}
-        override fun sync() { requests++ }
-        override fun find(start: Boolean) {}
+        var failCommands = false
+        override fun connect() { check(!failCommands) }
+        override fun sync() { check(!failCommands); requests++ }
+        override fun find(start: Boolean) { check(!failCommands) }
         override fun selectDevice(source: String) {
             current = BandStatus(Connection.OFFLINE, source = source)
         }

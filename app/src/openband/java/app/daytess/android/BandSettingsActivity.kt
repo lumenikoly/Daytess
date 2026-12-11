@@ -36,13 +36,48 @@ import com.mobeta.android.dslv.DragSortListPreference
 import androidx.recyclerview.widget.RecyclerView
 import app.daytess.ui.DeviceSettingsTheme
 import app.daytess.ui.DeviceSettingsToggle
+import app.daytess.ui.DeviceSettingsNotice
+import nodomain.freeyourgadget.gadgetbridge.GBApplication
+import nodomain.freeyourgadget.gadgetbridge.impl.GBDevice
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSettingsActivity
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettings
+import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsScreen
+import nodomain.freeyourgadget.gadgetbridge.R as BridgeR
 import nodomain.freeyourgadget.gadgetbridge.activities.devicesettings.DeviceSpecificSettingsFragment
 
 /** Keep the coordinator's actual preferences and command handlers; replace their presentation. */
 class BandSettingsActivity : DeviceSettingsActivity() {
+    internal var feedback by mutableStateOf<Pair<String, String>?>(null)
+    private val feedbackHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var feedbackToast: Runnable? = null
+    internal fun report(title: String, detail: String, toast: Int) {
+        feedback = title to detail
+        feedbackToast?.let(feedbackHandler::removeCallbacks)
+        feedbackToast = Runnable { app.daytess.ui.showSettingsFeedback(this, l(toast)) }
+            .also { feedbackHandler.postDelayed(it, 150) }
+    }
+    override fun onDestroy() {
+        feedbackToast?.let(feedbackHandler::removeCallbacks)
+        super.onDestroy()
+    }
     override fun newFragment(): PreferenceFragmentCompat = BandSettingsFragment().apply {
         arguments = super.newFragment().arguments
+        // Open a known section directly so the full settings list isn't inflated and drawn first.
+        val settings = arguments?.getParcelable<DeviceSpecificSettings>("deviceSpecificSettings") ?: return@apply
+        val screen = when (intent.getStringExtra("daytess_section")) {
+            "NOTIFICATIONS" -> listOf(DeviceSpecificSettingsScreen.CALLS_AND_NOTIFICATIONS, DeviceSpecificSettingsScreen.NOTIFICATIONS)
+                .firstOrNull { it.xml in settings.rootScreens }?.key
+            "DISPLAY" -> DeviceSpecificSettingsScreen.DISPLAY.takeIf { it.xml in settings.rootScreens }?.key
+            "HEALTH" -> when {
+                DeviceSpecificSettingsScreen.HEALTH.xml in settings.rootScreens -> DeviceSpecificSettingsScreen.HEALTH.key
+                BridgeR.xml.devicesettings_heartrate_sleep_alert_activity_stress_spo2 in settings.rootScreens -> "pref_screen_heartrate_monitoring"
+                BridgeR.xml.devicesettings_heartrate_sleep_alert_activity_stress in settings.rootScreens ||
+                    BridgeR.xml.devicesettings_heartrate_sleep_activity in settings.rootScreens -> "heartrate_monitoring_key"
+                else -> null
+            }
+            else -> null
+        }
+        if (screen != null) arguments?.putString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT, screen)
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,7 +93,6 @@ class BandSettingsActivity : DeviceSettingsActivity() {
 class BandSettingsFragment : DeviceSpecificSettingsFragment() {
     private var revision by mutableIntStateOf(0)
     private var editor by mutableStateOf<Preference?>(null)
-    private var information by mutableStateOf<Preference?>(null)
     private var routed = false
     private var observedAdapter: RecyclerView.Adapter<*>? = null
     override fun onResume() {
@@ -66,7 +100,51 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
         revision++
     }
     override fun notifyPreferenceChanged(preferenceKey: String) {
-        if (!DemoBandSettings.isFixture(getDevice())) super.notifyPreferenceChanged(preferenceKey)
+        // The preference listener runs before persistence. Dispatch only after the value is stored.
+        listView.post {
+            if (!isAdded) return@post
+            val activity = requireActivity() as BandSettingsActivity
+            val title = findPreference<Preference>(preferenceKey)?.let(::settingsTitle)
+                ?: l(UiR.string.daytess_band_settings)
+            val detail = when {
+                DemoBandSettings.isFixture(getDevice()) -> l(UiR.string.daytess_settings_demo_saved)
+                !canSend() -> l(UiR.string.daytess_settings_not_sent)
+                else -> runCatching {
+                    GBApplication.deviceService(getDevice()).onSendConfiguration(preferenceKey)
+                    l(UiR.string.daytess_settings_sent_unconfirmed)
+                }.getOrElse { l(UiR.string.daytess_settings_send_failed) }
+            }
+            val toast = if (detail == l(UiR.string.daytess_settings_send_failed) || detail == l(UiR.string.daytess_settings_not_sent))
+                UiR.string.daytess_settings_failed_short else UiR.string.daytess_settings_saved_short
+            activity.report(title, detail, toast)
+            revision++
+        }
+    }
+    private fun canSend(): Boolean = (requireContext().applicationContext as GBApplication).deviceManager.devices
+        .any { it.address == getDevice().address && it.isInitialized && !it.isBusy }
+
+    private fun editable(pref: Preference): Boolean = pref.isEnabled &&
+        (DemoBandSettings.isFixture(getDevice()) || canSend() || pref is PreferenceScreen ||
+            pref.key in localSettingKeys || pref.key?.endsWith("_permission_hint") == true ||
+            pref.key == "pref_xiaomi_vibration_patterns")
+
+    private fun localFeedback(pref: Preference) {
+        (requireActivity() as BandSettingsActivity).report(settingsTitle(pref), l(
+            if (DemoBandSettings.isFixture(getDevice())) UiR.string.daytess_settings_demo_saved
+            else if (pref.key in localSettingKeys) UiR.string.daytess_settings_phone_saved else UiR.string.daytess_settings_saved_unconfirmed),
+            UiR.string.daytess_settings_saved_short)
+    }
+
+    private fun click(pref: Preference) {
+        if (pref.key == "pref_xiaomi_vibration_patterns") {
+            startActivity(android.content.Intent(requireContext(), BandVibrationsActivity::class.java)
+                .putExtra(GBDevice.EXTRA_DEVICE, getDevice()))
+        } else if (editable(pref)) {
+            val old = (pref as? TwoStatePreference)?.isChecked
+            pref.performClick()
+            if (old != null && old != (pref as TwoStatePreference).isChecked) localFeedback(pref)
+        }
+        revision++
     }
     private val observer = object : RecyclerView.AdapterDataObserver() {
         override fun onChanged() { revision++ }
@@ -93,11 +171,11 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
             findPreference<Preference>("phone_silent_mode")?.setOnPreferenceChangeListener { _, _ -> true }
         }
         view.post {
-            if (this.view == null) return@post
+            if (this.view !== view || !isAdded) return@post
             observedAdapter = listView.adapter
             observedAdapter?.registerAdapterDataObserver(observer)
             revision++
-            if (!routed && savedInstanceState == null && arguments?.containsKey(ARG_PREFERENCE_ROOT) != true) {
+            if (!routed && savedInstanceState == null && !parentFragmentManager.isStateSaved && arguments?.containsKey(ARG_PREFERENCE_ROOT) != true) {
                 routed = true
                 val keys = when (requireActivity().intent.getStringExtra("daytess_section")) {
                     "HEALTH" -> listOf("pref_screen_health", "pref_screen_heartrate_monitoring", "heartrate_monitoring_key")
@@ -107,7 +185,16 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                     else -> emptyList()
                 }
                 keys.firstNotNullOfOrNull { findPreference<Preference>(it) as? PreferenceScreen }?.let {
-                    (requireActivity() as BandSettingsActivity).onPreferenceStartScreen(this, it)
+                    // This section is the entry point, not a child of an invisible settings root.
+                    // Back returns to Bracelet; deeper user-opened screens retain their normal stack.
+                    val next = BandSettingsFragment().apply {
+                        arguments = Bundle(this@BandSettingsFragment.requireArguments()).apply {
+                            putString(ARG_PREFERENCE_ROOT, it.key)
+                        }
+                    }
+                    parentFragmentManager.beginTransaction()
+                        .replace(nodomain.freeyourgadget.gadgetbridge.R.id.settings_container, next)
+                        .commit()
                 }
             }
         }
@@ -138,56 +225,53 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
         val advanced = if (screen.key.isNullOrBlank()) entries.filter { it.key in advancedSettingsKeys } else emptyList()
         var advancedExpanded by rememberSaveable { mutableStateOf(false) }
         val scheme = MaterialTheme.colorScheme
+        val fixture = DemoBandSettings.isFixture(getDevice())
+        val feedback = (requireActivity() as BandSettingsActivity).feedback
+        DisposableEffect(Unit) {
+            val broadcasts = androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
+            val receiver = object : android.content.BroadcastReceiver() {
+                override fun onReceive(context: android.content.Context, intent: android.content.Intent) { revision++ }
+            }
+            broadcasts.registerReceiver(receiver, android.content.IntentFilter(GBDevice.ACTION_DEVICE_CHANGED))
+            onDispose { broadcasts.unregisterReceiver(receiver) }
+        }
         Surface(Modifier.fillMaxSize(), color = scheme.background) {
             Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-                Row(Modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(scheme.primaryContainer.copy(alpha = .45f), scheme.background)))
+                Row(Modifier.fillMaxWidth()
                     .padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { requireActivity().onBackPressedDispatcher.onBackPressed() }) {
                         Icon(painterResource(UiR.drawable.band_chevron_left), l(UiR.string.daytess_back), Modifier.size(20.dp))
                     }
                     Column(Modifier.weight(1f)) {
                         Text(settingsTitle(screen), style = MaterialTheme.typography.titleLarge)
+                        Text(getDevice().aliasOrName, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
                     }
                 }
                 LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (screen.key in listOf("pref_screen_notifications", "pref_screen_calls_and_notifications") || screen.key == null) {
-                        item {
-                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), BandQuietHoursActivity::class.java)
-                                .putExtra("demo", DemoBandSettings.isFixture(getDevice()))) },
-                                shape = RoundedCornerShape(22.dp), color = scheme.secondaryContainer, modifier = Modifier.fillMaxWidth()) {
-                                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    Icon(painterResource(UiR.drawable.band_nights_stay), null, Modifier.size(22.dp))
-                                    Text(l(UiR.string.daytess_quiet_title), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                                    Icon(painterResource(UiR.drawable.band_chevron_left), null, Modifier.size(15.dp).graphicsLayer { rotationZ = 180f })
-                                }
-                            }
-                        }
-                        item {
-                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), NotificationAppsActivity::class.java)
-                                .putExtra("demo", DemoBandSettings.isFixture(getDevice()))) },
-                                shape = RoundedCornerShape(22.dp), color = scheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
-                                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(l(UiR.string.daytess_apps), style = MaterialTheme.typography.bodyLarge)
-                                        Text(l(UiR.string.daytess_choose_notification_apps), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                                    }
-                                    Icon(painterResource(UiR.drawable.band_chevron_left), null, Modifier.size(15.dp).graphicsLayer { rotationZ = 180f })
-                                }
-                            }
-                        }
+                    item(key = "delivery") {
+                        if (entries.isEmpty()) DeviceSettingsNotice(l(UiR.string.daytess_settings_empty), l(UiR.string.daytess_settings_empty_detail))
+                        else DeviceSettingsNotice(
+                            feedback?.first ?: l(if (fixture) UiR.string.daytess_settings_preview else if (canSend()) UiR.string.daytess_settings_connected else UiR.string.daytess_settings_offline),
+                            feedback?.second ?: l(if (fixture) UiR.string.daytess_settings_demo_detail else if (canSend()) UiR.string.daytess_settings_delivery_detail else UiR.string.daytess_settings_offline_detail))
                     }
                     if (screen.key in listOf("pref_screen_notifications", "pref_screen_calls_and_notifications") || screen.key == null) {
                         item {
-                            Surface(onClick = { startActivity(android.content.Intent(requireContext(), CallsActivity::class.java)) },
-                                shape = RoundedCornerShape(22.dp), color = scheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text(l(UiR.string.daytess_calls_title), style = MaterialTheme.typography.bodyLarge)
-                                    Text(l(UiR.string.daytess_calls_summary), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
-                                }
+                            SettingsLink(l(UiR.string.daytess_quiet_title), l(UiR.string.daytess_do_not_disturb_and_schedule), UiR.drawable.band_nights_stay) {
+                                startActivity(android.content.Intent(requireContext(), BandQuietHoursActivity::class.java).putExtra("demo", fixture))
+                            }
+                        }
+                        item {
+                            SettingsLink(l(UiR.string.daytess_apps), l(UiR.string.daytess_choose_notification_apps), UiR.drawable.band_dashboard) {
+                                startActivity(android.content.Intent(requireContext(), NotificationAppsActivity::class.java).putExtra("demo", fixture))
+                            }
+                        }
+                        item {
+                            SettingsLink(l(UiR.string.daytess_calls_title), l(UiR.string.daytess_calls_summary), UiR.drawable.band_watch) {
+                                startActivity(android.content.Intent(requireContext(), CallsActivity::class.java).putExtra("demo", fixture))
                             }
                         }
                     }
-                    items(entries.filterNot { it in advanced }) { pref ->
+                    items(entries.filterNot { it in advanced }, key = { it.key ?: "pref_${entries.indexOf(it)}" }) { pref ->
                         if (pref is PreferenceCategory) Text(pref.title?.toString().orEmpty(), Modifier.padding(top = 16.dp, bottom = 4.dp),
                             style = MaterialTheme.typography.titleSmall, color = scheme.primary)
                         else SettingRow(pref, version)
@@ -209,40 +293,28 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
             }
         }
         editor?.let { pref -> key(pref) { Editor(pref) } }
-        information?.let { pref ->
-            AlertDialog(onDismissRequest = { information = null }, shape = RoundedCornerShape(28.dp),
-                title = { Text(settingsTitle(pref), style = MaterialTheme.typography.titleLarge) },
-                text = { Text(pref.summary?.toString().orEmpty(), style = MaterialTheme.typography.bodyMedium) },
-                confirmButton = { IconButton(onClick = { information = null }) { Icon(painterResource(UiR.drawable.band_close), l(UiR.string.daytess_close), Modifier.size(20.dp)) } })
-        }
     }
     @Composable private fun SettingRow(pref: Preference, version: Int) {
         val colors = MaterialTheme.colorScheme
         val hint = pref.key?.endsWith("_permission_hint") == true
         val hardwareOnly = DemoBandSettings.isFixture(getDevice()) && pref.key in setOf(
-            "pref_xiaomi_vibration_patterns", "canned_messages_dismisscall_send", "canned_messages_generic_send", "reprocess_activity_files")
+            "canned_messages_dismisscall_send", "canned_messages_generic_send", "reprocess_activity_files")
+        val enabled = (editable(pref) || pref.key == "pref_xiaomi_vibration_patterns") && !hardwareOnly
         val summary = when {
             pref.key == "phone_silent_mode" && pref is ListPreference -> phoneSoundLabel(pref.value)
             hardwareOnly -> l(UiR.string.daytess_connect_your_band_to_save)
+            pref.key == "pref_xiaomi_vibration_patterns" -> l(UiR.string.daytess_vibration_summary)
             hint -> l(UiR.string.daytess_grant_on_phone)
             pref.key == "navigation_update_rate" && pref is EditTextPreference -> pref.text?.toLongOrNull()?.let {
                 java.math.BigDecimal.valueOf(it).movePointLeft(3).stripTrailingZeros().toPlainString().replace('.', ',') + l(UiR.string.daytess_s)
             }.orEmpty()
             else -> pref.summary?.toString().orEmpty()
         }
-        val valueSummary = pref is ListPreference || pref is MultiSelectListPreference || pref is EditTextPreference ||
-            pref is SeekBarPreference || pref is nodomain.freeyourgadget.gadgetbridge.util.XTimePreference
-        val explanation = !hint && !valueSummary && summary.length > 44
-        Surface(onClick = {
-            if (pref.key == "pref_xiaomi_vibration_patterns") startActivity(android.content.Intent(requireContext(), BandVibrationsActivity::class.java)
-                .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, getDevice()))
-            else pref.performClick()
-            revision++
-        }, enabled = pref.isEnabled && pref.isSelectable && !hardwareOnly,
+        Surface(onClick = { click(pref) }, enabled = enabled && pref.isSelectable,
             shape = RoundedCornerShape(22.dp), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (pref is PreferenceScreen) pref.icon?.let { icon ->
+                    pref.icon?.let { icon ->
                         val bitmap = remember(pref, icon) { icon.toBitmap(64, 64).asImageBitmap() }
                         Surface(shape = RoundedCornerShape(14.dp), color = colors.primaryContainer.copy(alpha = .65f)) {
                             Image(bitmap, null, Modifier.padding(10.dp).size(21.dp), colorFilter = ColorFilter.tint(colors.primary))
@@ -250,15 +322,12 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                     }
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(settingsTitle(pref), style = MaterialTheme.typography.bodyLarge,
-                            color = colors.onSurface.copy(alpha = if (pref.isEnabled) 1f else .5f))
-                        if (summary.isNotBlank() && !explanation) Text(summary, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                            color = colors.onSurface.copy(alpha = if (enabled) 1f else .5f))
+                        if (summary.isNotBlank()) Text(summary,
                             style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                     }
-                    if (explanation || (valueSummary && summary.length > 60)) IconButton(onClick = { information = pref }, Modifier.size(36.dp)) {
-                        Icon(painterResource(nodomain.freeyourgadget.gadgetbridge.R.drawable.ic_info), l(UiR.string.daytess_details), Modifier.size(19.dp), tint = colors.primary)
-                    }
                     when (pref) {
-                        is TwoStatePreference -> DeviceSettingsToggle(pref.isChecked, { pref.performClick(); revision++ }, pref.isEnabled, settingsTitle(pref))
+                        is TwoStatePreference -> DeviceSettingsToggle(pref.isChecked, { click(pref) }, enabled, settingsTitle(pref))
                         is SeekBarPreference -> Text(pref.value.toString(), style = MaterialTheme.typography.labelLarge, color = colors.primary)
                         else -> if (pref.isSelectable) Icon(painterResource(UiR.drawable.band_chevron_left), null,
                             Modifier.size(15.dp).graphicsLayer { rotationZ = 180f }, tint = colors.onSurfaceVariant)
@@ -266,10 +335,10 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                 }
                 if (pref is SeekBarPreference) {
                     var value by remember(pref, version) { mutableFloatStateOf(pref.value.toFloat()) }
-                    if (pref.max > pref.min) Slider(value, { value = it }, enabled = pref.isEnabled,
+                    if (pref.max > pref.min) Slider(value, { value = it }, enabled = enabled,
                         valueRange = pref.min.toFloat()..pref.max.toFloat(), onValueChangeFinished = {
                             val next = value.toInt()
-                            if (pref.callChangeListener(next)) pref.value = next
+                            if (editable(pref) && next != pref.value && pref.callChangeListener(next)) { pref.value = next; localFeedback(pref) }
                             revision++
                         })
                 }
@@ -282,43 +351,53 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
         val inputStroke = MaterialTheme.colorScheme.outlineVariant.toArgb()
         var selected by remember { mutableStateOf((pref as? MultiSelectListPreference)?.values?.toSet().orEmpty()) }
         val orderedPref = pref as? DragSortListPreference
-        val initialOrder = remember(pref) { orderedPref?.value?.split(',')?.filter(String::isNotEmpty).orEmpty() }
+        val initialOrder = remember(pref) {
+            val known = orderedPref?.entryValues.orEmpty().map(CharSequence::toString).toSet()
+            orderedPref?.value?.split(',')?.filter { it in known }.orEmpty()
+        }
         var order by remember { mutableStateOf((initialOrder + orderedPref?.entryValues.orEmpty().map(CharSequence::toString)).distinct()) }
         var orderedSelection by remember { mutableStateOf(initialOrder.toSet()) }
         var text by remember { mutableStateOf((pref as? EditTextPreference)?.text.orEmpty()) }
         var time by remember { mutableStateOf((pref as? nodomain.freeyourgadget.gadgetbridge.util.XTimePreference)?.prefValue ?: "07:00") }
         fun changed(value: Any, save: () -> Unit) {
-            if (!pref.isEnabled) { editor = null; return }
-            if (pref.callChangeListener(value)) { save(); editor = null; revision++ }
+            if (!editable(pref)) { editor = null; return }
+            if (pref.callChangeListener(value)) { save(); localFeedback(pref); editor = null; revision++ }
         }
         AlertDialog(onDismissRequest = { editor = null }, shape = RoundedCornerShape(28.dp),
             title = { Text(when (pref.key) {
                 "navigation_update_rate" -> l(UiR.string.daytess_interval_ms)
                 "phone_silent_mode" -> settingsTitle(pref)
-                else -> pref.dialogTitle()
+                else -> settingsTitle(pref)
             }, style = MaterialTheme.typography.titleLarge) },
             text = {
                 when (pref) {
                     is DragSortListPreference -> LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(order, key = { it }) { value ->
-                            val index = order.indexOf(value)
+                        // Anchor scrolling to the row position when the first visible item moves.
+                        items(order.size) { index ->
+                            val value = order[index]
                             val entryIndex = pref.entryValues.indexOfFirst { it.toString() == value }
                             if (entryIndex >= 0) Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
-                                Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    Text(pref.entries[entryIndex].toString(), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                    IconButton(onClick = {
-                                        order = order.toMutableList().apply { add(index - 1, removeAt(index)) }
-                                    }, enabled = index > 0) {
-                                        Icon(painterResource(UiR.drawable.band_chevron_left), l(UiR.string.daytess_up), Modifier.size(14.dp).graphicsLayer { rotationZ = 90f })
+                                val label = pref.entries[entryIndex].toString()
+                                Column(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 10.dp)) {
+                                    Text(label, style = MaterialTheme.typography.bodyMedium)
+                                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                        IconButton(onClick = {
+                                            order = order.toMutableList().apply { add(index - 1, removeAt(index)) }
+                                        }, enabled = index > 0) {
+                                            Icon(painterResource(UiR.drawable.band_chevron_left), "$label · ${l(UiR.string.daytess_up)}", Modifier.size(16.dp).graphicsLayer { rotationZ = 90f })
+                                        }
+                                        IconButton(onClick = {
+                                            order = order.toMutableList().apply { add(index + 1, removeAt(index)) }
+                                        }, enabled = index < order.lastIndex) {
+                                            Icon(painterResource(UiR.drawable.band_chevron_left), "$label · ${l(UiR.string.daytess_down)}", Modifier.size(16.dp).graphicsLayer { rotationZ = -90f })
+                                        }
+                                        Spacer(Modifier.weight(1f))
+                                        key(value) {
+                                            DeviceSettingsToggle(value in orderedSelection, {
+                                                orderedSelection = if (it) orderedSelection + value else orderedSelection - value
+                                            }, true, label)
+                                        }
                                     }
-                                    IconButton(onClick = {
-                                        order = order.toMutableList().apply { add(index + 1, removeAt(index)) }
-                                    }, enabled = index < order.lastIndex) {
-                                        Icon(painterResource(UiR.drawable.band_chevron_left), l(UiR.string.daytess_down), Modifier.size(14.dp).graphicsLayer { rotationZ = -90f })
-                                    }
-                                    DeviceSettingsToggle(value in orderedSelection, {
-                                        orderedSelection = if (it) orderedSelection + value else orderedSelection - value
-                                    }, true)
                                 }
                             }
                         }
@@ -326,7 +405,7 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                     is ListPreference -> LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         items(pref.entries.indices.toList()) { index ->
                             val value = pref.entryValues[index].toString()
-                            Surface(onClick = { changed(value) { pref.value = value } }, shape = RoundedCornerShape(16.dp),
+                            Surface(onClick = { if (pref.value == value) editor = null else changed(value) { pref.value = value } }, shape = RoundedCornerShape(16.dp),
                                 color = if (pref.value == value) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
                                 modifier = Modifier.fillMaxWidth()) {
                                 Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -385,12 +464,29 @@ class BandSettingsFragment : DeviceSpecificSettingsFragment() {
                             val parts = time.split(':'); pref.setValue(parts[0].toInt(), parts[1].toInt())
                         }
                     }
-                }) { Text(l(UiR.string.daytess_done)) }
-            }, dismissButton = { IconButton(onClick = { editor = null }) { Icon(painterResource(UiR.drawable.band_close), l(UiR.string.daytess_cancel), Modifier.size(20.dp)) } })
+                }) { Text(l(UiR.string.daytess_save)) }
+            }, dismissButton = { TextButton(onClick = { editor = null }) { Text(l(UiR.string.daytess_cancel)) } })
     }
 }
 
-private fun Preference.dialogTitle() = ((this as? DialogPreference)?.dialogTitle ?: title)?.toString().orEmpty()
+@Composable
+private fun SettingsLink(title: String, summary: String, icon: Int, click: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Surface(onClick = click, shape = RoundedCornerShape(22.dp), color = colors.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Surface(shape = RoundedCornerShape(14.dp), color = colors.primaryContainer.copy(alpha = .65f)) {
+                Icon(painterResource(icon), null, Modifier.padding(10.dp).size(21.dp), tint = colors.primary)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+            }
+            Icon(painterResource(UiR.drawable.band_chevron_left), null,
+                Modifier.size(15.dp).graphicsLayer { rotationZ = 180f }, tint = colors.onSurfaceVariant)
+        }
+    }
+}
 
 private fun settingsTitle(pref: Preference): String = when {
     pref.key?.endsWith("_permission_hint") == true -> when (pref.key?.removeSuffix("_permission_hint")) {
@@ -429,3 +525,6 @@ private fun phoneSoundLabel(value: String?) = l(when (value) {
 
 private val advancedSettingsKeys = setOf("pref_screen_developer", "pref_screen_authentication", "pref_screen_connection",
     "pref_screen_advanced_settings", "pref_screen_experimental", "pref_screen_activity_info")
+
+private val localSettingKeys = setOf("send_app_notifications", "autoremove_notifications", "transliteration",
+    "send_sms_notifications", "send_call_notifications", "sync_calendar", "sync_birthdays", "notification_filter")

@@ -28,6 +28,18 @@ import org.robolectric.annotation.GraphicsMode
 class BandNavigationTest : DaytessTest() {
     @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
+    @Test fun changingLanguageUsesTheSelectedResourcesWithoutRestarting() {
+        val previous = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale.ENGLISH)
+            org.junit.Assert.assertEquals("Alarms", l(R.string.daytess_alarms))
+            java.util.Locale.setDefault(java.util.Locale.forLanguageTag("ru"))
+            org.junit.Assert.assertEquals("Будильники", l(R.string.daytess_alarms))
+        } finally {
+            java.util.Locale.setDefault(previous)
+        }
+    }
+
     @Test fun personalRangeUsesSelectedHistoricalWindow() {
         val date = LocalDate.of(2026, 11, 1)
         val state = BandScreenState(through = date, goals = DailyGoals(8000, 350, 12), loading = false)
@@ -191,12 +203,60 @@ class BandNavigationTest : DaytessTest() {
         compose.onNodeWithText("Экспериментальная поддержка").assertExists()
     }
 
+    @Test fun offlineBandKeepsVibrationAndNotificationMenusAccessible() {
+        val state = BandScreenState(BandStatus(Connection.OFFLINE, notificationAccess = false),
+            goals = DailyGoals(8000, 350, 12), loading = false)
+        val opened = mutableListOf<BandConfig>()
+        compose.setContent { BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }, configureBand = { opened += it }) }
+        compose.onNodeWithContentDescription("Браслет").performClick()
+        compose.onNodeWithText(l(R.string.daytess_vibration)).performScrollTo().assertIsEnabled().performClick()
+        compose.onNodeWithText(l(R.string.daytess_notifications)).performScrollTo().assertIsEnabled().performClick()
+        org.junit.Assert.assertEquals(listOf(BandConfig.VIBRATIONS, BandConfig.NOTIFICATIONS), opened)
+    }
+
+    @Test
+    @Config(qualifiers = "ru-w740dp-h320dp-land-mdpi")
+    fun calendarActionsAreReachableInLandscapeWithLargeText() {
+        var result: LocalDate? = null
+        compose.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale = 1.4f)) {
+                BandTheme { HomeDatePicker(LocalDate.of(2025, 3, 5), {}) { result = it } }
+            }
+        }
+        compose.onNodeWithText(l(R.string.daytess_today_0120)).performScrollTo().assertIsDisplayed().performClick()
+        org.junit.Assert.assertEquals(LocalDate.now(), result)
+    }
+
+    @Test fun alarmPreviewRequiresConfirmationAndKeepsDraftOnFailure() {
+        val alarm = BandAlarm(0, 7, 30, 31)
+        val writes = mutableListOf<Pair<BandAlarm, Boolean>>()
+        compose.setContent {
+            BandTheme {
+                BandAlarmsScreen(BandStatus(Connection.READY, source = DEMO_SOURCE, alarms = listOf(alarm),
+                    alarmSlots = 2), true, null, {}) { value, delete ->
+                    writes += value to delete
+                    delete
+                }
+            }
+        }
+        compose.onNodeWithText(l(R.string.daytess_alarm_preview)).assertExists()
+        compose.onNodeWithText("07:30").performClick()
+        compose.onNodeWithContentDescription(l(R.string.daytess_delete_alarm)).performClick()
+        compose.onNodeWithText(l(R.string.daytess_cancel)).performClick()
+        org.junit.Assert.assertTrue(writes.isEmpty())
+        compose.onNodeWithText(l(R.string.daytess_mon)).performClick()
+        compose.onNodeWithText(l(R.string.daytess_save)).performClick()
+        compose.onNodeWithText(l(R.string.daytess_could_not_save_alarm)).assertExists()
+        compose.onNodeWithText(l(R.string.daytess_mon)).assertIsOff()
+        org.junit.Assert.assertEquals(alarm.copy(days = 30) to false, writes.single())
+        compose.onNodeWithContentDescription(l(R.string.daytess_delete_alarm)).performClick()
+        compose.onNodeWithText(l(R.string.daytess_delete)).performClick()
+        org.junit.Assert.assertEquals(alarm to true, writes.last())
+        compose.onNodeWithText(l(R.string.daytess_save)).assertDoesNotExist()
+    }
+
     private fun revealMetric(title: String) {
         compose.onNodeWithText(title).performScrollTo()
-        // ScrollTo sees the scroll container, but cannot account for the floating navigation bar.
-        // Bring the card above that overlay before testing a real pointer click.
-        compose.onNode(hasScrollAction() and hasAnyDescendant(hasText(title)))
-            .performTouchInput { swipeUp(startY = height * .8f, endY = height * .55f) }
         compose.onNodeWithText(title).assertIsDisplayed()
     }
 

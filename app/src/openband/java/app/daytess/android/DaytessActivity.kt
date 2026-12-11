@@ -23,6 +23,9 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import app.daytess.ui.showOpenBand
 import app.daytess.ui.BandViewModel
@@ -71,6 +74,13 @@ class DaytessActivity : ComponentActivity() {
     private val model: BandViewModel by viewModels {
         viewModelFactory { initializer { BandViewModel(GadgetbridgeBand(application as GBApplication)) } }
     }
+    private val foregroundObserver = LifecycleEventObserver { _, event ->
+        when (event) {
+            Lifecycle.Event.ON_START -> if (!isFinishing && !DaytessBackup.pending(this) && model.onAppForeground()) connectForForegroundSync()
+            Lifecycle.Event.ON_STOP -> model.onAppBackground()
+            else -> Unit
+        }
+    }
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             model.refresh(reload = intent.action == GBApplication.ACTION_NEW_DATA)
@@ -88,6 +98,7 @@ class DaytessActivity : ComponentActivity() {
                 .withEndAction { screen.remove() }.start()
         }
         if (redirectPendingRestore()) return
+        ProcessLifecycleOwner.get().lifecycle.addObserver(foregroundObserver)
         installAddress = savedInstanceState?.getString("installAddress")
         installKind = savedInstanceState?.getString("installKind")
         enableEdgeToEdge()
@@ -103,6 +114,7 @@ class DaytessActivity : ComponentActivity() {
             changeLanguage = { code ->
                 GBApplication.getPrefs().preferences.edit().putString("language", code).apply()
                 GBApplication.setLanguage(code)
+                app.daytess.ui.showSettingsFeedback(this)
                 nodomain.freeyourgadget.gadgetbridge.util.GB.refreshDaytessNotification(this)
                 model.refresh(reload = true)
                 recreate()
@@ -111,11 +123,20 @@ class DaytessActivity : ComponentActivity() {
     private fun configureBand(section: BandConfig) {
         val app = application as GBApplication
         val device = app.daytessBand()
+        if (section == BandConfig.VIBRATIONS) {
+            val target = device ?: DemoBandSettings.create(app) ?: return
+            startActivity(Intent(this, BandVibrationsActivity::class.java)
+                .putExtra(nodomain.freeyourgadget.gadgetbridge.impl.GBDevice.EXTRA_DEVICE, target))
+            return
+        }
         if (section == BandConfig.QUIET) {
             startActivity(Intent(this, BandQuietHoursActivity::class.java).putExtra("demo", device == null))
             return
         }
-        if (section == BandConfig.CALLS) { startActivity(Intent(this, CallsActivity::class.java)); return }
+        if (section == BandConfig.CALLS) {
+            startActivity(Intent(this, CallsActivity::class.java).putExtra("demo", device == null))
+            return
+        }
         if (section == BandConfig.BACKUP) { startActivity(Intent(this, BackupActivity::class.java)); return }
         if (section == BandConfig.INSTALL_WATCHFACE || section == BandConfig.INSTALL_APP) {
             if (device == null && !nodomain.freeyourgadget.gadgetbridge.BuildConfig.DAYTESS_DEMO || device != null && (!device.isInitialized || device.isBusy)) {
@@ -171,6 +192,26 @@ class DaytessActivity : ComponentActivity() {
         val adapter = getSystemService(BluetoothManager::class.java)?.adapter ?: return
         if (adapter.isEnabled) model.connect()
         else enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+    }
+
+    private fun connectForForegroundSync() {
+        if (DaytessBackup.pending(this)) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) return
+        val device = (application as GBApplication).daytessBand() ?: return
+        if (device.isInitialized || device.isConnecting || device.isConnected || device.isBusy) return
+        try {
+            if (getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true) model.connect()
+        } catch (failure: SecurityException) {
+            android.util.Log.w("Daytess", "Bluetooth permission changed before foreground sync", failure)
+        } catch (failure: IllegalStateException) {
+            android.util.Log.w("Daytess", "Bluetooth service unavailable for foreground sync", failure)
+        }
+    }
+
+    override fun onDestroy() {
+        ProcessLifecycleOwner.get().lifecycle.removeObserver(foregroundObserver)
+        super.onDestroy()
     }
 
     private fun manageNotifications() {

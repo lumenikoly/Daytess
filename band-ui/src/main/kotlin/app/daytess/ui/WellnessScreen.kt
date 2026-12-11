@@ -88,6 +88,7 @@ internal fun WellnessEntry(open: () -> Unit, modifier: Modifier = Modifier) {
                 Icon(painterResource(R.drawable.band_arrow_forward), null, Modifier.size(15.dp))
             }
             Text(l(R.string.daytess_recommendations), style = MaterialTheme.typography.titleSmall)
+            Text(l(R.string.daytess_wellness_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

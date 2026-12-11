@@ -46,6 +46,7 @@ public final class XiaomiVibrationManager {
     public static final int CMD_REMOVE = 61;
 
     public static final String PREF_PATTERNS = "vibration_patterns"; // value is a protobuf hex string
+    public static final String PREF_PATTERNS_RECEIVED = "vibration_patterns_received";
     public static final String PREF_PATTERNS_SCREEN = "pref_xiaomi_vibration_patterns"; // settings screen key
     public static final String PREF_REFRESH = "vibration_refresh"; // action: re-fetch patterns from the band
     public static final String PREF_ADD = "vibration_add"; // action: create PREF_ADD_PATTERN
@@ -110,7 +111,9 @@ public final class XiaomiVibrationManager {
         }
 
         support.evaluateGBDeviceEvent(new GBDeviceEventUpdatePreferences()
-                .withPreference(PREF_PATTERNS, GB.hexdump(vibrationPatterns.toByteArray())));
+                .withPreference(PREF_PATTERNS, GB.hexdump(vibrationPatterns.toByteArray()))
+                // A refresh can return an identical list. Still expose the actual device response.
+                .withPreference(PREF_PATTERNS_RECEIVED, System.currentTimeMillis()));
     }
 
     private void addPattern() {

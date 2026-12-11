@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import app.daytess.ui.DeviceSettingsTheme
 import app.daytess.ui.DeviceSettingsTime
 import app.daytess.ui.DeviceSettingsToggle
+import app.daytess.ui.DeviceSettingsNotice
 import app.daytess.ui.l
 import app.daytess.ui.R as UiR
 import java.time.LocalTime
@@ -28,11 +29,9 @@ import nodomain.freeyourgadget.gadgetbridge.util.DaytessNotificationQuietHours a
 
 class BandQuietHoursActivity : AbstractGBActivity() {
     private var revision by mutableIntStateOf(0)
+    private val demo by lazy { BuildConfig.DEBUG && BuildConfig.DAYTESS_DEMO && intent.getBooleanExtra("demo", false) }
     private val prefs: SharedPreferences by lazy {
-        val app = application as GBApplication
-        if (BuildConfig.DEBUG && BuildConfig.DAYTESS_DEMO && intent.getBooleanExtra("demo", false) && app.daytessBand() == null)
-            getSharedPreferences("daytess_demo_quiet_hours", 0)
-        else GBApplication.getPrefs().preferences
+        if (demo) getSharedPreferences("daytess_demo_quiet_hours", 0) else GBApplication.getPrefs().preferences
     }
     override fun onResume() { super.onResume(); revision++ }
     override fun onCreate(state: Bundle?) {
@@ -41,16 +40,19 @@ class BandQuietHoursActivity : AbstractGBActivity() {
         setContentView(ComposeView(this).apply { setContent { DeviceSettingsTheme {
             val version = revision
             var editTime by remember { mutableStateOf<String?>(null) }
+            var changed by remember { mutableStateOf(false) }
             val schedule = prefs.getBoolean(Quiet.SCHEDULE, false)
             val start = Quiet.start(prefs)
             val end = Quiet.end(prefs)
             fun toggle(key: String, enabled: Boolean) {
                 prefs.edit().putBoolean(key, enabled).apply()
                 revision++
+                changed = true
+                app.daytess.ui.showSettingsFeedback(this@BandQuietHoursActivity)
             }
             val colors = MaterialTheme.colorScheme
             Surface(Modifier.fillMaxSize(), color = colors.background) {
-                Column(Modifier.fillMaxSize()) {
+                Column(Modifier.fillMaxSize().navigationBarsPadding()) {
                     Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = { finish() }) { Icon(painterResource(UiR.drawable.band_chevron_left), l(UiR.string.daytess_back), Modifier.size(20.dp)) }
                         Text(l(UiR.string.daytess_quiet_title), style = MaterialTheme.typography.titleLarge)
@@ -62,6 +64,8 @@ class BandQuietHoursActivity : AbstractGBActivity() {
                             Icon(painterResource(UiR.drawable.band_nights_stay), null, Modifier.size(38.dp), tint = colors.onPrimaryContainer)
                             Text(l(UiR.string.daytess_quiet_intro), style = MaterialTheme.typography.titleMedium, color = colors.onPrimaryContainer)
                         }
+                        if (demo) DeviceSettingsNotice(l(UiR.string.daytess_settings_preview), l(UiR.string.daytess_settings_demo_detail))
+                        else DeviceSettingsNotice(l(UiR.string.daytess_settings_phone), l(if (changed) UiR.string.daytess_settings_phone_saved else UiR.string.daytess_settings_phone_detail))
                         QuietToggle(l(UiR.string.daytess_quiet_now), prefs.getBoolean(Quiet.NOW, false), { toggle(Quiet.NOW, it) })
                         Surface(shape = RoundedCornerShape(24.dp), color = colors.surfaceContainer) {
                             Column {
@@ -94,9 +98,11 @@ class BandQuietHoursActivity : AbstractGBActivity() {
                     confirmButton = { TextButton(onClick = {
                         prefs.edit().putString(timeKey, time.toString()).apply()
                         revision++
+                        changed = true
+                        app.daytess.ui.showSettingsFeedback(this@BandQuietHoursActivity)
                         editTime = null
                     }) { Text(l(UiR.string.daytess_done)) } },
-                    dismissButton = { IconButton(onClick = { editTime = null }) { Icon(painterResource(UiR.drawable.band_close), l(UiR.string.daytess_close), Modifier.size(20.dp)) } })
+                    dismissButton = { TextButton(onClick = { editTime = null }) { Text(l(UiR.string.daytess_cancel)) } })
             } }
         } } })
     }

@@ -18,7 +18,7 @@ import kotlinx.coroutines.withContext
 
 /** Refresh aggregates without changing the app's selected history date. */
 @Composable
-internal fun TravelRecorder(store: TravelStore, state: BandScreenState, load: suspend (LocalDate) -> List<BandDay>,
+internal fun travelRecorder(store: TravelStore, state: BandScreenState, load: suspend (LocalDate) -> List<BandDay>,
                             selected: String?, retry: Int): Pair<Boolean, String?> {
     val source = state.status.source
     val revisions = store.journeys.filter { it.source == source }.map { it.id to (it.started to it.ended) }

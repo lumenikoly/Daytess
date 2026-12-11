@@ -68,8 +68,8 @@ internal fun PatternInsights(state: BandScreenState, load: suspend (LocalDate) -
             }
             views.isNullOrEmpty() -> {
                 PatternMotif()
-                Text(l(R.string.daytess_no_patterns_yet), style = MaterialTheme.typography.headlineSmall)
-                Text(l(R.string.daytess_keep_wearing_your_band_to_build_up_data_for_comparison), style = MaterialTheme.typography.bodyMedium,
+                Text(l(R.string.daytess_no_associations_found), style = MaterialTheme.typography.headlineSmall)
+                Text(l(R.string.daytess_no_consistent_associations_in_history), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             else -> {

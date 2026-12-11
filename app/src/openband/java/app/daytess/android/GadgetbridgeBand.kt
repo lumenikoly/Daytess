@@ -112,10 +112,10 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                 .putBoolean(settingKeys.getValue(setting), enabled).apply()
             return
         }
-        val device = band()?.takeIf { it.isInitialized && !it.isBusy } ?: return
+        val device = checkNotNull(band()?.takeIf { it.isInitialized && !it.isBusy }) { "Band is not ready" }
         val prefs = app.scopedPrefs.getDeviceSpecificSharedPrefs(device.address)
         val key = settingKeys.getValue(setting)
-        if (!prefs.contains(key)) return
+        check(prefs.contains(key)) { "Setting is not supported" }
         prefs.edit().putBoolean(key, enabled).apply()
         app.deviceServiceInstance.forDevice(device).onSendConfiguration(key)
     }

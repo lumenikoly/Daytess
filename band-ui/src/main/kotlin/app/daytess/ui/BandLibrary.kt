@@ -27,10 +27,17 @@ internal fun BandLibrary(kind: BandConfig, demo: Boolean, editable: Boolean, con
     var selected by remember { mutableStateOf(prefs.getString("library_active_${kind}", l(R.string.daytess_soft_glow))) }
     HomeSheet(if (faces) l(R.string.daytess_watch_faces) else l(R.string.daytess_apps), dismiss) {
         if (demo) {
+            Text(l(R.string.daytess_settings_demo_detail), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             val names = (if (faces) listOf(l(R.string.daytess_soft_glow), l(R.string.daytess_digits), l(R.string.daytess_heart_rate)) else listOf(l(R.string.daytess_timer), l(R.string.daytess_notes))) +
                 remember(revision, faces) { prefs.getStringSet(if (faces) "watchface_files" else "app_files", emptySet()).orEmpty().sorted() }
             names.forEachIndexed { index, name ->
-                Surface(onClick = { selected = name; prefs.edit().putString("library_active_${kind}", name).apply() },
+                Surface(onClick = {
+                    if (selected != name) {
+                        selected = name
+                        prefs.edit().putString("library_active_${kind}", name).apply()
+                        showSettingsFeedback(context)
+                    }
+                },
                     shape = DaytessSpace.metric, color = if (selected == name) colors.surface else MaterialTheme.colorScheme.surface,
                     modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {

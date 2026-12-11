@@ -29,7 +29,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -127,8 +127,9 @@ private fun HomeStatus(state: BandScreenState, device: () -> Unit, retry: () -> 
     val stale = stamp != null && System.currentTimeMillis() - stamp > 24 * 60 * 60 * 1000L
     val message = when {
         state.error != null -> l(R.string.daytess_could_not_sync_data)
-        state.status.busy != null || state.awaitingSync -> l(R.string.daytess_syncing_data)
+        state.status.connection == Connection.READY && (state.status.busy != null || state.awaitingSync) -> l(R.string.daytess_syncing_data)
         state.status.connection == Connection.CONNECTING -> l(R.string.daytess_connecting_your_band)
+        state.syncMessage != null -> state.syncMessage
         state.status.connection == Connection.OFFLINE || stale -> stamp?.let {
             val date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate()
             l(R.string.daytess_data_as_of) + (if (date != LocalDate.now()) date.format(dateText) + ", " else "") + time(it / 1000)
@@ -231,9 +232,9 @@ private fun MetricLabel(title: String, icon: Int, category: Category) {
 private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
     val zone = day?.let { ZoneId.of(it.zoneId) } ?: ZoneId.systemDefault()
     val night = day?.nights?.maxByOrNull { it.endMillis }
+    val wide = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() >= 360.dp && fontScale <= 1.2f }
     MetricSurface(Category.SLEEP, Modifier.fillMaxWidth(), { open(Metric.SLEEP) }) {
         MetricLabel(l(R.string.daytess_sleep), R.drawable.band_nights_stay, Category.SLEEP)
-        val wide = LocalConfiguration.current.screenWidthDp >= 360 && LocalDensity.current.fontScale <= 1.2f
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -248,7 +249,6 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
     }
     val pulse = day?.pulse?.maxByOrNull { it.epochSeconds }
     val stress = day?.stress?.maxByOrNull { it.epochSeconds }
-    val narrow = LocalConfiguration.current.screenWidthDp < 360 || LocalDensity.current.fontScale > 1.2f
     val pulseCard: @Composable (Modifier) -> Unit = { modifier ->
         MetricSurface(Category.PULSE, modifier, { open(Metric.PULSE) }) {
             MetricLabel(l(R.string.daytess_heart_rate), R.drawable.band_heart, Category.PULSE)
@@ -268,7 +268,7 @@ private fun HomeHealth(day: BandDay?, open: (Metric) -> Unit) {
             if (!day?.stress.isNullOrEmpty()) SamplePlot(day.stress.sortedBy { it.epochSeconds }.takeLast(20), Category.STRESS, bars = true, height = 32.dp, zone = zone)
         }
     }
-    if (narrow) {
+    if (!wide) {
         pulseCard(Modifier.fillMaxWidth())
         stressCard(Modifier.fillMaxWidth())
     } else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
