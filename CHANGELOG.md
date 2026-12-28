@@ -2,9 +2,12 @@
 
 Changes to Daytess are listed here. Upstream attribution and licenses are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-## Unreleased
+## v1.0.5+259 — 2026-12-28
 
 - Log walking missed by your band in an active trip. Enter kilometres or steps, preview the conversion and edit or remove each daily entry. Trip totals and Travel Recap include these walks.
+- Set the Android version to 1.0.5 (versionCode 259). The earlier v1.0.5 tag shipped Android 1.0.4 (versionCode 258).
+
+Full release notes are available in [Russian and English](docs/releases/1.0.5.md).
 
 ## v1.0.4 — 2026-12-07
 

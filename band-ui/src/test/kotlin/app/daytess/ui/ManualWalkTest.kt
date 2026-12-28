@@ -32,6 +32,29 @@ class ManualWalkTest : DaytessTest() {
         assertNull(ManualWalk.parse("3", true, 0))
     }
 
+    @Test fun updatingAnExistingTripPreservesTheLegacyArchive() {
+        // The release with versionCode 258 saved only band measurements, with no manual field.
+        val prefs = context.getSharedPreferences("daytess_travel", 0)
+        val yesterday = today.minusDays(1)
+        val start = yesterday.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        val archive = """
+            [{"id":"old","source":"watch","name":"Trip","started":$start,"zone":"UTC","planned":3,
+              "baseline":{"steps":7000,"count":10},"sleepGoal":480,
+              "days":[{"date":"$yesterday","steps":3200,"km":2.4,"sleep":420,"pulse":61.0},
+                      {"date":"$today","steps":500,"km":0.4}]}]
+        """.trimIndent()
+        assertTrue(prefs.edit().putString("journeys", archive).commit())
+        val store = TravelStore(context)
+        val before = store.journeys.single()
+        assertEquals(3700L, analyzeTravel(before).steps)
+        val walk = ManualWalk(1500, true, 75)
+        store.setManualWalk("old", today, walk)
+        val updated = TravelStore(context).journeys.single()
+        assertEquals(before.copy(days = listOf(before.days.first(), before.days.last().copy(manual = walk))), updated)
+        assertEquals(5700L, analyzeTravel(updated).steps)
+        assertEquals(4.3, analyzeTravel(updated).km!!, 0.000001)
+    }
+
     @Test fun manualOnlyDaySurvivesRestartAndFinishing() {
         val store = TravelStore(context)
         val trip = store.start("a", "Trip", 0, baseline, null)
