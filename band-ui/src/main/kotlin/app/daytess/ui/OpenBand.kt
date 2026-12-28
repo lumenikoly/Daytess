@@ -352,6 +352,8 @@ internal fun BandApp(rawData: BandScreenState, read: (LocalDate) -> Unit, connec
                                             .onFailure { travelActionError = l(R.string.daytess_could_not_resume_the_trip) }
                                     }, openDay = { date, selected -> travelDetail = null; travelRecapPreview = false; openMetricHistory(selected, HistoryPeriod.DAY, date) })
                                     else TravelScreen(trip, now, travelLoading, travelActionError ?: travelError,
+                                        stepLengthCm = data.status.stepLengthCm,
+                                        saveWalk = { date, walk -> travel.setManualWalk(trip.id, date, walk) },
                                         back = ::closeTravel,
                                         finish = { origin ->
                                             try {

@@ -108,6 +108,10 @@ internal fun TravelRecapScreen(trip: Journey, error: String?, firstPageHeight: D
                     style = MaterialTheme.typography.labelMedium, color = colors.text)
             }
         }
+        val manual = trip.days.mapNotNull { it.manual }
+        if (manual.isNotEmpty()) Text(l(R.string.daytess_manual_walk_recap,
+            walkingSummary(manual.sumOf { it.steps }, manual.sumOf { it.km })),
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (recorded.size >= 2) Column(Modifier.travelReveal({ motion.value }, .28f, .72f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(l(R.string.daytess_steps_by_day), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)

@@ -2,6 +2,10 @@
 
 Changes to Daytess are listed here. Upstream attribution and licenses are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
+## Unreleased
+
+- Log walking missed by your band in an active trip. Enter kilometres or steps, preview the conversion and edit or remove each daily entry. Trip totals and Travel Recap include these walks.
+
 ## v1.0.4 — 2026-12-07
 
 - Improved daily and workout heart-rate charts, heart-rate zones and recovery calculations.

@@ -10,7 +10,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.*
 
-internal data class TravelDay(val date: LocalDate, val steps: Long?, val km: Double?, val sleep: Long?, val pulse: Double?)
+internal data class TravelDay(
+    val date: LocalDate, val bandSteps: Long?, val bandKm: Double?, val sleep: Long?, val pulse: Double?,
+    val manual: ManualWalk? = null,
+) {
+    val steps = manual?.let { (bandSteps ?: 0L) + it.steps } ?: bandSteps
+    val km = manual?.let { (bandKm ?: 0.0) + it.km } ?: bandKm
+}
 internal data class TravelBaseline(val steps: Double?, val sleep: Double?, val pulse: Double?, val mad: Double?, val count: Int)
 internal enum class TravelScope(private val titleRes: Int) {
     ORDINARY(R.string.daytess_ordinary_days_0489), TRAVEL(R.string.daytess_trips), ALL(R.string.daytess_all);
@@ -73,7 +79,10 @@ internal class TravelStore(context: Context) {
                 row.optInt("planned", 0), row.number("ended")?.toLong(), TravelBaseline(base.number("steps"), base.number("sleep"),
                     base.number("pulse"), base.number("mad"), base.optInt("count")), row.number("sleepGoal")?.toLong(),
                 (0 until data.length()).map { j -> val d = data.getJSONObject(j)
-                    TravelDay(LocalDate.parse(d.getString("date")), d.number("steps")?.toLong(), d.number("km"), d.number("sleep")?.toLong(), d.number("pulse")) },
+                    TravelDay(LocalDate.parse(d.getString("date")), d.number("steps")?.toLong(), d.number("km"), d.number("sleep")?.toLong(), d.number("pulse"),
+                        d.optJSONObject("manual")?.let { walk ->
+                            ManualWalk(walk.getLong("amount"), walk.getBoolean("byDistance"), walk.getInt("stepLengthCm"))
+                        }) },
                 row.optString("finishDate").takeIf { it.isNotBlank() }?.let(LocalDate::parse))
         }
     }.getOrElse { readFailed = true; emptyList() }
@@ -84,8 +93,15 @@ internal class TravelStore(context: Context) {
             val baseline = JSONObject().put("steps", trip.baseline.steps).put("sleep", trip.baseline.sleep)
                 .put("pulse", trip.baseline.pulse).put("mad", trip.baseline.mad).put("count", trip.baseline.count)
             val days = JSONArray()
-            trip.days.forEach { day -> days.put(JSONObject().put("date", day.date.toString()).put("steps", day.steps)
-                .put("km", day.km).put("sleep", day.sleep).put("pulse", day.pulse)) }
+            trip.days.forEach { day ->
+                val record = JSONObject().put("date", day.date.toString()).put("steps", day.bandSteps)
+                    .put("km", day.bandKm).put("sleep", day.sleep).put("pulse", day.pulse)
+                day.manual?.let { walk ->
+                    record.put("manual", JSONObject().put("amount", walk.amount).put("byDistance", walk.byDistance)
+                        .put("stepLengthCm", walk.stepLengthCm))
+                }
+                days.put(record)
+            }
             json.put(JSONObject().put("id", trip.id).put("source", trip.source).put("name", trip.name).put("started", trip.started)
                 .put("zone", trip.homeZone).put("planned", trip.planned).put("ended", trip.ended).put("baseline", baseline)
                 .put("sleepGoal", trip.sleepGoal).put("days", days).put("finishDate", trip.finishDate?.toString()))
@@ -127,13 +143,25 @@ internal class TravelStore(context: Context) {
         persist(if (existing == null) journeys + trip else journeys.map { if (it.id == existing.id) trip else it })
         check(prefs.edit().putInt("demo_five_day_fixture", 1).commit())
     }
+    fun setManualWalk(id: String, date: LocalDate, walk: ManualWalk?) {
+        val trip = journeys.first { it.id == id }
+        require(trip.ended == null && date in trip.startDate..trip.endDate && date <= LocalDate.now())
+        val days = trip.days.associateBy { it.date }.toMutableMap()
+        val current = days[date] ?: TravelDay(date, null, null, null, null)
+        if (current.manual == walk) return
+        val updated = current.copy(manual = walk)
+        if (updated.steps == null && updated.km == null && updated.sleep == null && updated.pulse == null)
+            days.remove(date)
+        else days[date] = updated
+        persist(journeys.map { if (it.id == id) it.copy(days = days.values.sortedBy { day -> day.date }) else it })
+    }
     fun record(id: String, records: List<TravelDay>) {
         val trip = journeys.find { it.id == id } ?: return
         val merged = trip.days.associateBy { it.date }.toMutableMap()
         records.filter { it.date in trip.startDate..trip.endDate }.forEach { day ->
             val old = merged[day.date]
-            merged[day.date] = day.copy(steps = day.steps ?: old?.steps, km = day.km ?: old?.km,
-                sleep = day.sleep ?: old?.sleep, pulse = day.pulse ?: old?.pulse)
+            merged[day.date] = day.copy(bandSteps = day.bandSteps ?: old?.bandSteps, bandKm = day.bandKm ?: old?.bandKm,
+                sleep = day.sleep ?: old?.sleep, pulse = day.pulse ?: old?.pulse, manual = old?.manual)
         }
         val sorted = merged.values.sortedBy { it.date }
         if (trip.days != sorted) persist(journeys.map { if (it.id == id) it.copy(days = sorted) else it })

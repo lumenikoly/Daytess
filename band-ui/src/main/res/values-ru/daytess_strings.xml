@@ -572,6 +572,17 @@
     <string name="daytess_text_7_days_steps" formatted="false">"за 7 дней · шагов"</string>
     <string name="daytess_active_days_in_a_row" formatted="false">"активных дней подряд"</string>
     <string name="daytess_text_1_d_0576">"%1$s дн."</string>
+    <string name="daytess_add_walk">"Добавить прогулку вручную"</string>
+    <string name="daytess_edit_walk">"Изменить прогулку"</string>
+    <string name="daytess_walk_hint">"Укажите, сколько вы прошли за день без браслета. Запись прибавится к данным браслета только в этой поездке."</string>
+    <string name="daytess_invalid_walk_km">"Введите от 0,001 до 300 км, до трёх знаков после запятой"</string>
+    <string name="daytess_invalid_walk_steps">"Введите целое число от 1 до 300 000"</string>
+    <string name="daytess_step_length_cm">"Длина шага %1$d см"</string>
+    <string name="daytess_walk_day_total">"Итого за день в поездке — %1$s"</string>
+    <string name="daytess_delete_walk">"Удалить ручную запись"</string>
+    <string name="daytess_confirm_delete_walk">"Удалить ручную запись за %1$s?"</string>
+    <string name="daytess_manual_walk_entry">"Вручную · %1$s · Изменить"</string>
+    <string name="daytess_manual_walk_recap">"Из них добавлено вручную — %1$s"</string>
     <string name="daytess_travel_journal" formatted="false">"Дневник поездки"</string>
     <string name="daytess_all_days" formatted="false">"Все дни"</string>
     <string name="daytess_records_will_appear_after_syncing_your_band" formatted="false">"Записи появятся после синхронизации браслета"</string>

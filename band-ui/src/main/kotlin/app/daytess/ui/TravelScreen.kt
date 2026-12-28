@@ -35,11 +35,13 @@ import kotlin.math.*
 
 @Composable
 internal fun TravelScreen(trip: Journey, now: Instant, loading: Boolean, error: String?,
+                          stepLengthCm: Int, saveWalk: (LocalDate, ManualWalk?) -> Unit,
                           back: () -> Unit, finish: (Offset) -> Boolean, finishCovered: Boolean,
                           recap: () -> Unit, retry: () -> Unit, openDay: (LocalDate, Metric) -> Unit) {
     val analysis = remember(trip, now.atZone(ZoneId.systemDefault()).toLocalDate()) { analyzeTravel(trip) }
     val colors = categoryColors(Category.SLEEP)
     val days = (ChronoUnit.DAYS.between(trip.startDate, trip.endDate) + 1).coerceAtLeast(1)
+    var walkDate by rememberSaveable(trip.id) { mutableStateOf<Long?>(null) }
     var confirmFinish by rememberSaveable(trip.id) { mutableStateOf(false) }
     LaunchedEffect(finishCovered) { if (finishCovered) confirmFinish = false }
     var diaryExpanded by rememberSaveable(trip.id) { mutableStateOf(false) }
@@ -66,6 +68,15 @@ internal fun TravelScreen(trip: Journey, now: Instant, loading: Boolean, error: 
             }
         }
         TravelHero(trip, analysis)
+        val todayWalk = trip.days.find { it.date == trip.endDate }?.manual
+        FilledTonalButton(onClick = { walkDate = trip.endDate.toEpochDay() },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            if (todayWalk == null) {
+                Icon(painterResource(R.drawable.band_add), null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+            }
+            Text(l(if (todayWalk == null) R.string.daytess_add_walk else R.string.daytess_edit_walk))
+        }
         if (loading) LinearProgressIndicator(Modifier.fillMaxWidth().height(3.dp).clip(CircleShape), color = colors.accent)
         if (error != null) Surface(shape = DaytessSpace.softControl, color = MaterialTheme.colorScheme.errorContainer) {
             Row(Modifier.padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -124,6 +135,12 @@ internal fun TravelScreen(trip: Journey, now: Instant, loading: Boolean, error: 
                         Text(listOfNotNull(day.steps?.let { l(R.string.daytess_text_1_steps, number(it)) }, day.km?.let { l(R.string.daytess_text_1_km, km(it)) },
                             day.sleep?.let { l(R.string.daytess_sleep_1, duration(it)) }).joinToString(" · ").ifBlank { l(R.string.daytess_no_records) },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        day.manual?.let { walk ->
+                            TextButton(onClick = { walkDate = day.date.toEpochDay() }, contentPadding = PaddingValues(0.dp)) {
+                                Text(l(R.string.daytess_manual_walk_entry, walkingSummary(walk.steps, walk.km)),
+                                    style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     }
                     Icon(painterResource(R.drawable.band_arrow_forward), l(R.string.daytess_open_day), Modifier.size(17.dp), colors.accent)
                 }
@@ -133,6 +150,9 @@ internal fun TravelScreen(trip: Journey, now: Instant, loading: Boolean, error: 
         FilledTonalButton(onClick = recap, shape = CircleShape, modifier = Modifier.fillMaxWidth().height(48.dp)) {
             Text(l(R.string.daytess_travel_recap))
         }
+    }
+    walkDate?.let { stamp ->
+        ManualWalkSheet(trip, LocalDate.ofEpochDay(stamp), stepLengthCm, dismiss = { walkDate = null }, save = saveWalk)
     }
     if (confirmFinish && !finishCovered) TravelFinishSheet(trip, error, dismiss = { confirmFinish = false }, confirm = finish)
 }

@@ -40,6 +40,48 @@ class BandNavigationTest : DaytessTest() {
         }
     }
 
+    @Test fun offlineTripCanLogAndRemoveAWalkWithoutBandHistory() {
+        TravelStore(compose.activity).start("watch", "Trip", 0, TravelBaseline(null, null, null, null, 0), null)
+        val state = BandScreenState(BandStatus(Connection.OFFLINE, source = "watch", stepLengthCm = 80),
+            goals = DailyGoals(8000, 350, 12), loading = false)
+        compose.setContent { BandApp(state, {}, {}, {}, {}, {}, {}, {}, { _, _ -> }) }
+        compose.onNodeWithContentDescription("Вся поездка").performScrollTo().performClick()
+        compose.onNodeWithText("Добавить прогулку вручную").performScrollTo().performClick()
+        compose.onNode(hasSetTextAction()).performTextInput("4")
+        compose.onNodeWithText("Сохранить").performScrollTo().performClick()
+        compose.onNodeWithText("Вручную · " + walkingSummary(5000, 4.0) + " · Изменить").performScrollTo().performClick()
+        compose.onNodeWithText("Удалить ручную запись").performScrollTo().performClick()
+        compose.onNodeWithText("Удалить").performClick()
+        compose.onNodeWithText("Добавить прогулку вручную").assertExists()
+        org.junit.Assert.assertTrue(TravelStore(compose.activity).journeys.single().days.isEmpty())
+    }
+
+    @Test fun logAndCorrectWalkOnAnEarlierTripDay() {
+        val today = LocalDate.now()
+        val yesterday = today.minusDays(1)
+        val zone = java.time.ZoneId.systemDefault()
+        val start = yesterday.atStartOfDay(zone).toInstant().toEpochMilli()
+        val trip = Journey("test", "watch", "Trip", start, zone.id, 0, null,
+            TravelBaseline(null, null, null, null, 0), null, listOf(TravelDay(yesterday, 1000L, 0.75, null, null)))
+        var saved: Pair<LocalDate, ManualWalk?>? = null
+        compose.setContent {
+            BandTheme {
+                ManualWalkSheet(trip, today, 75, dismiss = {}, save = { date, walk -> saved = date to walk })
+            }
+        }
+        compose.onNodeWithContentDescription("Следующий день").assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Предыдущий день").performClick()
+        compose.onNodeWithText("Сохранить").assertIsNotEnabled()
+        compose.onNode(hasSetTextAction()).performTextInput("1,5")
+        compose.onNodeWithText("Итого за день в поездке — " + walkingSummary(3000, 2.25)).assertExists()
+        compose.onNodeWithText("Сохранить").performScrollTo().performClick()
+        org.junit.Assert.assertEquals(yesterday to ManualWalk(1500, true, 75), saved)
+        compose.onNodeWithText("Шаги").performClick()
+        compose.onNode(hasSetTextAction()).performTextReplacement("2500")
+        compose.onNodeWithText("Сохранить").performScrollTo().performClick()
+        org.junit.Assert.assertEquals(yesterday to ManualWalk(2500, false, 75), saved)
+    }
+
     @Test fun personalRangeUsesSelectedHistoricalWindow() {
         val date = LocalDate.of(2026, 11, 1)
         val state = BandScreenState(through = date, goals = DailyGoals(8000, 350, 12), loading = false)

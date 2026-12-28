@@ -572,6 +572,17 @@
     <string name="daytess_text_7_days_steps" formatted="false">"7 days · steps"</string>
     <string name="daytess_active_days_in_a_row" formatted="false">"active days in a row"</string>
     <string name="daytess_text_1_d_0576">"%1$s d"</string>
+    <string name="daytess_add_walk">"Log a walk manually"</string>
+    <string name="daytess_edit_walk">"Edit walk"</string>
+    <string name="daytess_walk_hint">"Enter the total you walked without your band that day. This adds to your band readings for this trip only."</string>
+    <string name="daytess_invalid_walk_km">"Enter 0.001 to 300 km with up to three decimal places"</string>
+    <string name="daytess_invalid_walk_steps">"Enter a whole number from 1 to 300,000"</string>
+    <string name="daytess_step_length_cm">"Step length %1$d cm"</string>
+    <string name="daytess_walk_day_total">"Trip total for this day — %1$s"</string>
+    <string name="daytess_delete_walk">"Delete manual entry"</string>
+    <string name="daytess_confirm_delete_walk">"Delete the manual entry for %1$s?"</string>
+    <string name="daytess_manual_walk_entry">"Manual · %1$s · Edit"</string>
+    <string name="daytess_manual_walk_recap">"Includes %1$s logged manually"</string>
     <string name="daytess_travel_journal" formatted="false">"Travel journal"</string>
     <string name="daytess_all_days" formatted="false">"All days"</string>
     <string name="daytess_records_will_appear_after_syncing_your_band" formatted="false">"Records will appear after syncing your band"</string>

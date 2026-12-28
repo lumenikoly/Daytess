@@ -123,7 +123,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
     override fun status(): BandStatus {
         val device = band() ?: return if (demo) BandStatus(Connection.READY, battery = 78,
             lastTransferMillis = demoPrefs.getLong("transfer", demoInitialTransfer), notificationAccess = true, autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours(),
-            source = DEMO_SOURCE, settings = settingKeys.mapValues { (setting, key) ->
+            source = DEMO_SOURCE, stepLengthCm = 73, settings = settingKeys.mapValues { (setting, key) ->
                 app.scopedPrefs.getDeviceSpecificSharedPrefs(DemoBandSettings.ADDRESS)
                     .getBoolean(key, demoPrefs.getBoolean(setting.name, setting != BandSetting.MOVE_REMINDERS))
             },
@@ -144,6 +144,7 @@ internal class GadgetbridgeBand(private val app: GBApplication) : BandRepository
                 BandAlarm(it.position, it.hour, it.minute, it.repetition, it.enabled, it.smartWakeup) },
             alarmSlots = device.deviceCoordinator.getAlarmSlotCount(device), smartAlarm = device.deviceCoordinator.supportsSmartWakeup(device, 0),
             deviceName = app.getString(device.deviceCoordinator.deviceNameResource),
+            stepLengthCm = ActivityUser().stepLengthCm,
             devices = app.daytessBands().map { BandDevice(it.address, it.aliasOrName) },
             experimental = device.deviceCoordinator.isExperimental, autoSync = DaytessAutoSync.enabled(), syncPeriodHours = DaytessAutoSync.periodHours())
     }

@@ -39,6 +39,7 @@ data class BandStatus(
     val experimental: Boolean = false,
     val autoSync: Boolean = true,
     val syncPeriodHours: Int = 3,
+    val stepLengthCm: Int = 75,
 )
 
 data class Pulse(val epochSeconds: Long, val bpm: Int)
