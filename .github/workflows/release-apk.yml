@@ -1,19 +1,15 @@
 name: Build release APK
-run-name: Daytess release ${{ inputs.release_tag }}
+run-name: Daytess release v1.0.5+259
 
 on:
-  workflow_dispatch:
-    inputs:
-      release_tag:
-        description: "Release tag, for example v1.0.1 (created automatically if missing)"
-        required: true
-        type: string
+  push:
+    branches: [release/build-259]
 
 permissions:
   contents: write
 
 concurrency:
-  group: daytess-release-${{ inputs.release_tag }}
+  group: daytess-release-v1.0.5+259
   cancel-in-progress: false
 
 jobs:
@@ -26,17 +22,20 @@ jobs:
       - name: Check out selected branch or tag
         uses: actions/checkout@v7
         with:
+          ref: 5ede61c2bdf634530102b60533d8cf2e60c5352f
           fetch-depth: 0
           persist-credentials: false
 
       - name: Select release source
         env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_TAG: v1.0.5+259
         run: |
           git check-ref-format "refs/tags/$RELEASE_TAG"
           if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
-            git checkout --detach "refs/tags/$RELEASE_TAG"
+            echo "::error::Tag already exists"
+            exit 1
           fi
+          test "$(git rev-parse HEAD)" = "5ede61c2bdf634530102b60533d8cf2e60c5352f"
           echo "Building $(git rev-parse HEAD)"
 
       - name: Check release signing configuration
@@ -70,7 +69,7 @@ jobs:
       - name: Sign and verify release APK
         id: apk
         env:
-          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_TAG: v1.0.5+259
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -95,6 +94,9 @@ jobs:
             --key-pass env:KEY_PASSWORD \
             --out "$path" "$aligned"
           "$tools/apksigner" verify --verbose --print-certs "$path"
+          "$tools/apksigner" verify --print-certs "$path" | grep -Fx 'Signer #1 certificate SHA-256 digest: 7951d138d9eca5cbf0ee200d7938f676630e94385922999fe0a91a171c125f23'
+          "$tools/aapt" dump badging "$path" > "$signing_dir/badging.txt"
+          grep -F "package: name='app.daytess.android' versionCode='259' versionName='1.0.5'" "$signing_dir/badging.txt"
           "$tools/zipalign" -c -P 16 4 "$path"
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "path=$path" >> "$GITHUB_OUTPUT"
@@ -112,14 +114,14 @@ jobs:
           APK_PATH: ${{ steps.apk.outputs.path }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_TAG: v1.0.5+259
         run: |
           apk="$APK_PATH"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" "$apk" --clobber
+            exit 1
           else
             gh release create "$RELEASE_TAG" "$apk" \
               --target "$(git rev-parse HEAD)" \
               --title "Daytess $RELEASE_TAG" \
-              --generate-notes
+              --notes-file docs/releases/1.0.5.md
           fi
